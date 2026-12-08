@@ -169,8 +169,13 @@ describe("MatchScreen pending bomb", () => {
       { timeout: 2000 },
     );
 
+    // The engine commits at the burst start; input unlocks only after the
+    // 400ms burst has finished.
+    await waitFor(
+      () => expect(boardGroup().getAttribute("aria-disabled")).toBeNull(),
+      { timeout: 2000 },
+    );
     expect(statusText()).toMatch(/bomb hit Alice's mark on square 1/i);
-    expect(boardGroup().getAttribute("aria-disabled")).toBeNull();
 
     // The same player can now place.
     await user.click(square(1));
@@ -189,6 +194,10 @@ describe("MatchScreen end screen", () => {
     await user.click(square(0));
     await waitFor(
       () => expect(square(0).getAttribute("aria-label")).toBe("Square 1, empty"),
+      { timeout: 2000 },
+    );
+    await waitFor(
+      () => expect(boardGroup().getAttribute("aria-disabled")).toBeNull(),
       { timeout: 2000 },
     );
 

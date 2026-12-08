@@ -1,7 +1,7 @@
 {
   "runId": "9ad67f10-e438-4940-b218-07a5324498c8",
   "startedAt": "2026-12-08T22:30:11.024Z",
-  "lastUpdatedAt": "2026-12-08T23:13:36.602Z",
+  "lastUpdatedAt": "2026-12-08T23:18:13.336Z",
   "manifestPath": "/home/mcfuzzysquirrel/Projects/tic-tac-boom/docs/EXECUTION-MANIFEST.json",
   "manifestVersion": "1.0",
   "harness": "freehand",
@@ -607,10 +607,48 @@
     },
     "FX-3": {
       "taskId": "FX-3",
-      "status": "pending",
+      "status": "complete",
       "ownerAgent": "presentation-engineer",
-      "attempt": 0,
-      "outputFiles": []
+      "attempt": 1,
+      "outputFiles": [
+        "src/ui/BombSequence.tsx",
+        "src/ui/BombSequence.test.tsx",
+        "src/ui/MatchScreen.tsx",
+        "src/styles/motion.css",
+        "src/ui/MatchScreen.test.tsx",
+        "src/ui/ui.css"
+      ],
+      "startedAt": "2026-12-08T23:13:36.634Z",
+      "usage": {
+        "inputTokens": 2535027,
+        "outputTokens": 54324,
+        "cacheReadTokens": 2475776,
+        "cacheWriteTokens": 0,
+        "costUsd": 0,
+        "source": "harness"
+      },
+      "attemptHistory": [
+        {
+          "attempt": 1,
+          "outcome": "passed",
+          "resultPath": "docs/artifacts/FX-3.2026-12-08T23-18-13-328Z.attempt-1.result.json",
+          "usage": {
+            "inputTokens": 2535027,
+            "outputTokens": 54324,
+            "cacheReadTokens": 2475776,
+            "cacheWriteTokens": 0,
+            "costUsd": 0,
+            "source": "harness"
+          }
+        }
+      ],
+      "completedAt": "2026-12-08T23:18:13.330Z",
+      "agentOutput": "Implemented the bomb telegraph → fuse → burst sequence and integrated it into the match screen.\n\n### Files created\n- `src/ui/BombSequence.tsx`\n- `src/ui/BombSequence.test.tsx`\n\n### Files changed\n- `src/ui/MatchScreen.tsx` — wires the sequence run, keeps the board locked through the burst, cancels on quit.\n- `src/ui/MatchScreen.test.tsx` — waits for the post-burst unlock before continuing.\n- `src/styles/motion.css` — target pulse, shake, burst, particle, label and fizzle animations (transform/opacity/filter only).\n- `src/ui/ui.css` — bomb-stage overlay layout, target glow, burst and label styling.\n\n### Verification\n- `npm test -- src/ui/BombSequence.test.tsx` — 7 tests passed.\n- `npm run typecheck` — exit 0.\n- `npm run build` — exit 0.\n- Full `npm test` — 298 tests passed across 16 files.\n- `npm run test:e2e -- tests/game.spec.ts` — 2 browser journeys passed.\n- Browser geometry check confirmed the target overlay aligns with the engine's board square within 0.01px.\n\n```forge-result\n{\"summary\":\"Sequenced the bomb theatre in one timer-driven BombSequence component: 900ms glowing fuse, commit exactly at burst start, 400ms KA-BOOM burst or FIZZLE puff, board locked until finish, 250ms static reduced-motion telegraph, and full timer cleanup on unmount or quit.\",\"unresolved\":[],\"decisions\":[\"MatchScreen holds the fixed BombEvent in a sequence run that outlives the engine commit, so the burst keeps the board disabled after pendingBomb clears.\",\"BombSequence drives both fuse and burst with JS timers and calls onCommit exactly once at the 900ms boundary; CSS animations only style the result.\",\"Reduced motion always caps the fuse at 250ms and suppresses shake, particles and burst scaling while keeping the static target glow, KA-BOOM/FIZZLE labels and turn status.\"],\"interfaces\":[\"BombSequence exports BOMB_FUSE_MS, BOMB_BURST_MS, BOMB_REDUCED_FUSE_MS and BOMB_SEQUENCE_MS (1300ms).\",\"BombSequenceProps: event, reducedMotion, onCommit, onFinish, fuseMs and children; the stage exposes data-bomb-phase, data-bomb-outcome, data-bomb-target and data-motion.\",\"MatchScreen keeps its DEFAULT_BOMB_LOCK_MS export (now 900ms) and optional bombLockMs test override.\"],\"tests\":[\"npm test -- src/ui/BombSequence.test.tsx: exit 0, 7 passed\",\"npm run typecheck: exit 0\",\"npm run build: exit 0\",\"npm test: exit 0, 298 passed\",\"npm run test:e2e -- tests/game.spec.ts: exit 0, 2 passed\"]}\n```",
+      "artifactId": "work-fx-3-001",
+      "inputArtifactIds": [
+        "work-fx-2-001",
+        "work-fx-1-001"
+      ]
     },
     "FX-4": {
       "taskId": "FX-4",

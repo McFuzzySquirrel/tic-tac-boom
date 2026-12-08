@@ -20,15 +20,16 @@ import {
 } from "../game/match";
 import { createRngFromSeedParam, type Rng } from "../game/rng";
 import Board, { useReducedMotion } from "./Board";
+import BombSequence, { BOMB_FUSE_MS } from "./BombSequence";
 import { Mark as MarkVisual } from "./Mark";
 import "../styles/motion.css";
 
 /**
- * How long a fixed bomb stays pending before its outcome is committed.
- * GAME-4 only needs an observable lock; Presentation replaces this window with
- * the designed fuse and burst sequence.
+ * The designed fuse length, exported for test harnesses. Production leaves the
+ * MatchScreen override unset so BombSequence can shorten the fuse to 250ms
+ * under reduced motion.
  */
-export const DEFAULT_BOMB_LOCK_MS = 800;
+export const DEFAULT_BOMB_LOCK_MS = BOMB_FUSE_MS;
 
 export interface MatchScreenProps {
   aliasX: string;
@@ -43,8 +44,11 @@ export interface MatchScreenProps {
   onMatchFinished?: ((result: MatchResult) => void) | undefined;
   /** Injected in tests; production reads ?seed= from the URL. */
   rng?: Rng | undefined;
-  /** Override the pending-bomb window in tests. */
-  bombLockMs?: number;
+  /**
+   * Test-only fuse override. Production leaves this unset so the sequence uses
+   * 900ms, or 250ms when reduced motion is requested.
+   */
+  bombLockMs?: number | undefined;
 }
 
 type MatchAction =
@@ -121,7 +125,7 @@ export default function MatchScreen({
   onOpenLeaderboard,
   onMatchFinished,
   rng,
-  bombLockMs = DEFAULT_BOMB_LOCK_MS,
+  bombLockMs,
 }: MatchScreenProps) {
   const [match, dispatch] = useReducer(matchReducer, undefined, () =>
     createMatch({ aliasX, aliasO, rng: rng ?? rngFromLocation() }),
@@ -129,6 +133,7 @@ export default function MatchScreen({
   const [quitOpen, setQuitOpen] = useState(false);
   const [boardFocusKey, setBoardFocusKey] = useState(0);
   const [celebrating, setCelebrating] = useState(false);
+  const [sequenceRun, setSequenceRun] = useState<{ event: BombEvent } | null>(null);
   const reducedMotion = useReducedMotion();
 
   const quitButtonRef = useRef<HTMLButtonElement>(null);
@@ -176,16 +181,20 @@ export default function MatchScreen({
     return () => node.removeEventListener("animationend", handleAnimationEnd);
   }, [celebrating]);
 
-  // Commit the fixed pending bomb after a short, observable lock.
+  // Hold the engine's pending event in a run that outlives the commit: the
+  // burst must keep the board locked after `resolvePendingBomb` clears it.
   useEffect(() => {
-    if (match.phase !== "awaiting-bomb") {
+    if (pendingBomb === null) {
       return;
     }
-    const timer = window.setTimeout(() => {
-      dispatch({ type: "resolve-bomb" });
-    }, bombLockMs);
-    return () => window.clearTimeout(timer);
-  }, [match.phase, match.pendingBomb, bombLockMs]);
+    setSequenceRun((current) =>
+      current !== null && current.event === pendingBomb ? current : { event: pendingBomb },
+    );
+  }, [pendingBomb]);
+
+  function finishBombSequence(): void {
+    setSequenceRun(null);
+  }
 
   // Hand a finished match to the caller exactly once.
   useEffect(() => {
@@ -232,6 +241,10 @@ export default function MatchScreen({
     status = `${activeAlias} (${match.activeMark}), bomb incoming on square ${
       pendingBomb.square + 1
     }. The board is locked.`;
+  } else if (sequenceRun !== null) {
+    status = `${bombSentence(sequenceRun.event, aliasX, aliasO)} ${activeAlias} (${
+      match.activeMark
+    }), please wait for the burst to settle.`;
   } else {
     const bombPrefix =
       lastDetonation === undefined
@@ -246,11 +259,14 @@ export default function MatchScreen({
   }
 
   function confirmQuit(): void {
+    // Cancelling the run unmounts the sequence's timers before any commit.
+    setSequenceRun(null);
     dispatch({ type: "quit" });
     onQuit();
   }
 
   function startRematch(): void {
+    setSequenceRun(null);
     dispatch({ type: "rematch" });
     setBoardFocusKey((key) => key + 1);
   }
@@ -313,14 +329,22 @@ export default function MatchScreen({
       </header>
 
       <div className="match-screen__board">
-        <Board
-          board={match.board}
-          activeMark={match.activeMark}
-          disabled={pendingBomb !== null || finished}
-          onPlace={(square) => dispatch({ type: "place", square })}
-          focusKey={boardFocusKey}
-          winningLine={winningLine}
-        />
+        <BombSequence
+          event={sequenceRun?.event ?? null}
+          reducedMotion={reducedMotion}
+          fuseMs={bombLockMs}
+          onCommit={() => dispatch({ type: "resolve-bomb" })}
+          onFinish={finishBombSequence}
+        >
+          <Board
+            board={match.board}
+            activeMark={match.activeMark}
+            disabled={pendingBomb !== null || sequenceRun !== null || finished}
+            onPlace={(square) => dispatch({ type: "place", square })}
+            focusKey={boardFocusKey}
+            winningLine={winningLine}
+          />
+        </BombSequence>
       </div>
 
       {finished ? (

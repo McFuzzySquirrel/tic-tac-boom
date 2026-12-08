@@ -4,7 +4,7 @@
 **Phase**: PRESENTATION-2
 **Status**: In Progress
 **Validation Gaps**: 1 unverified check(s) - see "Validation Gaps"
-**Last Updated**: 2026-12-08T23:13:36.602Z
+**Last Updated**: 2026-12-08T23:18:13.337Z
 **Run ID**: 9ad67f10-e438-4940-b218-07a5324498c8
 **Harness**: freehand
 **Execution Mode**: auto
@@ -36,6 +36,8 @@
   - Files: src/styles/theme.css, src/ui/Mark.tsx, src/ui/Board.tsx, src/ui/BoardPreview.tsx, src/ui/BoardPreview.test.tsx, src/ui/StartScreen.tsx, src/ui/MatchScreen.tsx, src/ui/LeaderboardScreen.tsx, src/App.tsx, src/ui/ui.css
 - [x] Phase PRESENTATION-2, Task FX-2: Animate placement and winning line with reduced motion (@presentation-engineer)
   - Files: src/styles/motion.css, src/ui/Board.tsx, src/ui/MatchScreen.tsx, src/ui/motion.test.tsx, src/ui/ui.css
+- [x] Phase PRESENTATION-2, Task FX-3: Sequence the bomb telegraph and burst (@presentation-engineer)
+  - Files: src/ui/BombSequence.tsx, src/ui/BombSequence.test.tsx, src/ui/MatchScreen.tsx, src/styles/motion.css, src/ui/MatchScreen.test.tsx, src/ui/ui.css
 
 ## Current Task
 - None currently running
