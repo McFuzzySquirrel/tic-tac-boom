@@ -1,4 +1,4 @@
 # Next actions
 
-Next: `/forge-build-agent-team Use docs/PRD.md to build the agent team`
+Next: `forge-launcher draft-skills --repo .` (or `/forge-build-project-skills`)
 After that: `forge-launcher go --repo .`

@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "candidates": [
+    {
+      "name": "bomb-rules-testing",
+      "description": "Deterministic recipes for testing bomb probability, pending-bomb ordering and seeded match journeys.",
+      "consumers": ["game-engineer", "qa-engineer"],
+      "action": "create",
+      "reason": "The same boundary cases repeat across the rules engine, state machine and seeded browser journeys, and a wrong ordering assumption silently cancels wins."
+    },
+    {
+      "name": "leaderboard-file-contract",
+      "description": "The versioned ledger shape, validation limits and atomic export and import round-trip procedure.",
+      "consumers": ["data-engineer", "qa-engineer"],
+      "action": "create",
+      "reason": "Schema, size limits and arithmetic checks recur in storage, codec and file journeys, and drift would corrupt player records."
+    },
+    {
+      "name": "accessible-web-effects",
+      "description": "Project patterns for transform-only animation, reduced motion, synthesized audio and mute persistence in the browser.",
+      "consumers": ["presentation-engineer", "ui-engineer"],
+      "action": "create",
+      "reason": "Every effect must satisfy the same accessibility and no-remote-asset constraints, which are easy to break and hard to notice."
+    },
+    {
+      "name": "playwright-browser-journeys",
+      "description": "Seeded matches, fake clock control, download capture, upload and reduced-motion emulation for Playwright specs.",
+      "consumers": ["qa-engineer"],
+      "action": "create",
+      "reason": "Three specs share fragile mechanics that are worth writing once as a reviewed recipe rather than rediscovering per task."
+    }
+  ]
+}
