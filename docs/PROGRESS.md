@@ -1,9 +1,9 @@
 # Project Progress
 
 ## Current State
-**Phase**: GAMEPLAY-CORE-2
+**Phase**: GAMEPLAY-CORE-3
 **Status**: In Progress
-**Last Updated**: 2026-12-08T22:46:53.531Z
+**Last Updated**: 2026-12-08T22:51:21.859Z
 **Run ID**: 9ad67f10-e438-4940-b218-07a5324498c8
 **Harness**: freehand
 **Execution Mode**: auto
@@ -19,12 +19,13 @@
   - Files: src/ui/StartScreen.tsx, src/ui/MatchScreen.tsx, src/ui/Board.tsx, src/ui/StartScreen.test.tsx, src/ui/MatchScreen.test.tsx, src/App.tsx, src/App.test.tsx, src/ui/ui.css, src/vite-env.d.ts
 - [x] Phase GAMEPLAY-CORE-2, Task GAME-5: Persist completed matches and alias slots (@data-engineer)
   - Files: src/leaderboard/store.ts, src/leaderboard/store.test.ts, src/ui/Notice.tsx, src/ui/Notice.test.tsx, src/App.tsx, src/App.test.tsx, src/ui/ui.css
+- [x] Phase GAMEPLAY-CORE-3, Task GAME-6: Verify a full match in a browser (@qa-engineer)
+  - Files: tests/game.spec.ts
 
 ## Current Task
 - None currently running
 
 ## Remaining
-- [ ] Phase GAMEPLAY-CORE-3: Phase 3: End-to-end Verification
 - [ ] Phase LEADERBOARD-1: Phase 1: Ledger Model and Screen
 - [ ] Phase LEADERBOARD-2: Phase 2: Files
 - [ ] Phase LEADERBOARD-3: Phase 3: End-to-End Verification
