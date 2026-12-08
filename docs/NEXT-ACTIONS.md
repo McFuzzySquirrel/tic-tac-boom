@@ -1,4 +1,4 @@
 # Next actions
 
-Next: `/forge-build-prd Use docs/IDEA.md as the project idea`
+Next: `/forge-build-agent-team Use docs/PRD.md to build the agent team`
 After that: `forge-launcher go --repo .`
