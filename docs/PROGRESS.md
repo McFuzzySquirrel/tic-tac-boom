@@ -1,10 +1,10 @@
 # Project Progress
 
 ## Current State
-**Phase**: PRESENTATION-2
+**Phase**: PRESENTATION-3
 **Status**: In Progress
 **Validation Gaps**: 2 unverified check(s) - see "Validation Gaps"
-**Last Updated**: 2026-12-08T23:21:17.640Z
+**Last Updated**: 2026-12-08T23:24:34.920Z
 **Run ID**: 9ad67f10-e438-4940-b218-07a5324498c8
 **Harness**: freehand
 **Execution Mode**: auto
@@ -40,6 +40,8 @@
   - Files: src/ui/BombSequence.tsx, src/ui/BombSequence.test.tsx, src/ui/MatchScreen.tsx, src/styles/motion.css, src/ui/MatchScreen.test.tsx, src/ui/ui.css
 - [x] Phase PRESENTATION-2, Task FX-4: Synthesize sound cues and persist the mute toggle (@presentation-engineer)
   - Files: src/audio/audio.ts, src/audio/audio.test.ts, src/ui/MuteToggle.tsx, src/ui/MuteToggle.test.tsx, src/ui/MatchScreen.tsx, src/ui/ui.css
+- [x] Phase PRESENTATION-3, Task FX-5: Verify motion, sound and mute in a browser (@qa-engineer)
+  - Files: tests/presentation.spec.ts
 
 ## Current Task
 - None currently running
