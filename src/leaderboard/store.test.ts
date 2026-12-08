@@ -402,3 +402,78 @@ describe("saveSlots", () => {
     });
   });
 });
+
+describe("deleteAlias", () => {
+  it("removes one case-insensitive match and keeps the other rows and slots", () => {
+    const storage = new MemoryStorage();
+    const store = createLedgerStore(storage);
+    store.recordMatch(makeResult({ aliasX: "Alice", aliasO: "Bob" }));
+    store.saveSlots({ X: "Alice", O: "Bob" });
+
+    const deleted = store.deleteAlias("  alice ");
+
+    expect(deleted.ok).toBe(true);
+    expect(store.load().ledger).toEqual({
+      entries: [entry({ name: "Bob", plays: 1, losses: 1 })],
+      slots: { X: "Alice", O: "Bob" },
+    });
+  });
+
+  it("leaves storage untouched for an unknown alias", () => {
+    const storage = new MemoryStorage();
+    const store = createLedgerStore(storage);
+    store.recordMatch(makeResult());
+    const before = storage.values.get(LEDGER_STORAGE_KEY);
+    const writesBefore = storage.writes;
+
+    const deleted = store.deleteAlias("Nobody");
+
+    expect(deleted.ok).toBe(true);
+    expect(storage.values.get(LEDGER_STORAGE_KEY)).toBe(before);
+    expect(storage.writes).toBe(writesBefore);
+  });
+
+  it("reports unavailable storage and write failures without throwing", () => {
+    expect(createLedgerStore(null).deleteAlias("Alice")).toEqual({
+      ok: false,
+      reason: STORAGE_UNAVAILABLE_REASON,
+    });
+
+    const storage = new MemoryStorage();
+    const store = createLedgerStore(storage);
+    store.recordMatch(makeResult());
+    storage.failWrites = true;
+
+    expect(store.deleteAlias("Alice")).toEqual({
+      ok: false,
+      reason: STORAGE_WRITE_FAILED_REASON,
+    });
+  });
+});
+
+describe("resetLedger", () => {
+  it("clears every aggregate and both alias slots but not the settings key", () => {
+    const storage = new MemoryStorage();
+    const settings = JSON.stringify({ muted: true });
+    storage.seed(SETTINGS_STORAGE_KEY, settings);
+    const store = createLedgerStore(storage);
+    store.recordMatch(makeResult());
+    store.saveSlots({ X: "Alice", O: "Bob" });
+
+    const reset = store.resetLedger();
+
+    expect(reset.ok).toBe(true);
+    expect(store.load().ledger).toEqual({
+      entries: [],
+      slots: { X: "", O: "" },
+    });
+    expect(storage.getItem(SETTINGS_STORAGE_KEY)).toBe(settings);
+  });
+
+  it("reports unavailable storage instead of throwing", () => {
+    expect(createLedgerStore(null).resetLedger()).toEqual({
+      ok: false,
+      reason: STORAGE_UNAVAILABLE_REASON,
+    });
+  });
+});

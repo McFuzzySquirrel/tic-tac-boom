@@ -68,6 +68,16 @@ export interface LedgerStore {
   recordMatch(result: MatchResult): StoreWriteResult<Ledger>;
   /** Remember the last aliases used in each slot, keeping the aggregates. */
   saveSlots(slots: AliasSlots): StoreWriteResult<Ledger>;
+  /**
+   * Remove one alias aggregate, matching the name after trimming and case
+   * folding. Alias slots and every other entry are preserved.
+   */
+  deleteAlias(name: string): StoreWriteResult<Ledger>;
+  /**
+   * Remove every aggregate and both remembered alias slots in one write.
+   * The mute setting lives under another key and is never touched.
+   */
+  resetLedger(): StoreWriteResult<Ledger>;
 }
 
 export const STORAGE_UNAVAILABLE_REASON =
@@ -391,6 +401,39 @@ export function createLedgerStore(storage: LedgerStorage | null = defaultStorage
         slots: { X: slots.X, O: slots.O },
       };
       return writeLedger(storage, ledger);
+    },
+
+    deleteAlias(name: string): StoreWriteResult<Ledger> {
+      if (storage === null) {
+        return { ok: false, reason: STORAGE_UNAVAILABLE_REASON };
+      }
+
+      const current = readForWrite(storage);
+      if (!current.ok) {
+        return { ok: false, reason: current.reason };
+      }
+
+      const key = nameKey(name);
+      const entries = current.ledger.entries.filter((entry) => nameKey(entry.name) !== key);
+      if (entries.length === current.ledger.entries.length) {
+        return { ok: true, value: current.ledger };
+      }
+
+      const ledger: Ledger = { entries, slots: current.ledger.slots };
+      return writeLedger(storage, ledger);
+    },
+
+    resetLedger(): StoreWriteResult<Ledger> {
+      if (storage === null) {
+        return { ok: false, reason: STORAGE_UNAVAILABLE_REASON };
+      }
+
+      const current = readForWrite(storage);
+      if (!current.ok) {
+        return { ok: false, reason: current.reason };
+      }
+
+      return writeLedger(storage, emptyLedger());
     },
   };
 }

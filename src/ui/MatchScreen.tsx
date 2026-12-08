@@ -35,6 +35,8 @@ export interface MatchScreenProps {
   onQuit: () => void;
   /** Return to the start screen with the current aliases prefilled. */
   onChangePlayers: () => void;
+  /** Opens the leaderboard from the end screen only; never during a match. */
+  onOpenLeaderboard?: (() => void) | undefined;
   /** Called once when a win or draw finishes the match. */
   onMatchFinished?: ((result: MatchResult) => void) | undefined;
   /** Injected in tests; production reads ?seed= from the URL. */
@@ -104,6 +106,7 @@ export default function MatchScreen({
   aliasO,
   onQuit,
   onChangePlayers,
+  onOpenLeaderboard,
   onMatchFinished,
   rng,
   bombLockMs = DEFAULT_BOMB_LOCK_MS,
@@ -282,6 +285,11 @@ export default function MatchScreen({
             <button className="button button--primary" type="button" onClick={startRematch}>
               Rematch
             </button>
+            {onOpenLeaderboard === undefined ? null : (
+              <button className="button button--secondary" type="button" onClick={onOpenLeaderboard}>
+                Leaderboard
+              </button>
+            )}
             <button className="button button--secondary" type="button" onClick={onChangePlayers}>
               Change players
             </button>

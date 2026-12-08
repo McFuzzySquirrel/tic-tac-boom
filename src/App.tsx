@@ -7,6 +7,7 @@ import {
   createLedgerStore,
   type LedgerStore,
 } from "./leaderboard/store";
+import LeaderboardScreen from "./ui/LeaderboardScreen";
 import MatchScreen from "./ui/MatchScreen";
 import Notice from "./ui/Notice";
 import StartScreen, { type AliasSlots } from "./ui/StartScreen";
@@ -25,7 +26,8 @@ export interface AppProps {
 
 type View =
   | { kind: "start"; aliases: AliasSlots }
-  | { kind: "match"; aliases: AliasSlots };
+  | { kind: "match"; aliases: AliasSlots }
+  | { kind: "leaderboard"; aliases: AliasSlots };
 
 interface Boot {
   store: LedgerStore;
@@ -66,6 +68,22 @@ export default function App({
     setView({ kind: "start", aliases });
   }
 
+  function openLeaderboard(aliases: AliasSlots): void {
+    setView({ kind: "leaderboard", aliases });
+  }
+
+  /**
+   * Leave the leaderboard through the store rather than the view's stale copy
+   * of the slots, so a reset clears the alias fields it just removed.
+   */
+  function closeLeaderboard(aliases: AliasSlots): void {
+    const loaded = booted.store.load();
+    setView({
+      kind: "start",
+      aliases: loaded.status === "ok" ? { ...loaded.ledger.slots } : aliases,
+    });
+  }
+
   function startMatch(aliasX: string, aliasO: string): void {
     const slots = { X: aliasX, O: aliasO };
     const saved = booted.store.saveSlots(slots);
@@ -100,15 +118,22 @@ export default function App({
         <StartScreen
           rememberedAliases={view.aliases}
           onStart={startMatch}
+          onOpenLeaderboard={() => openLeaderboard(view.aliases)}
         />
-      ) : (
+      ) : view.kind === "match" ? (
         <MatchScreen
           aliasX={view.aliases.X}
           aliasO={view.aliases.O}
           onQuit={() => returnToStart(view.aliases)}
           onChangePlayers={() => returnToStart(view.aliases)}
+          onOpenLeaderboard={() => openLeaderboard(view.aliases)}
           onMatchFinished={finishMatch}
           rng={rng}
+        />
+      ) : (
+        <LeaderboardScreen
+          store={booted.store}
+          onBack={() => closeLeaderboard(view.aliases)}
         />
       )}
     </>

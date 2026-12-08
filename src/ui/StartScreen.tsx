@@ -11,6 +11,8 @@ export interface StartScreenProps {
   rememberedAliases?: AliasSlots | undefined;
   /** Receives trimmed, validated aliases. */
   onStart: (aliasX: string, aliasO: string) => void;
+  /** Opens the leaderboard; omitted only by callers that do not offer it. */
+  onOpenLeaderboard?: (() => void) | undefined;
 }
 
 export const ALIAS_MAX_LENGTH = 16;
@@ -58,7 +60,11 @@ interface Touched {
  * Alias entry for a new match. It owns only form state; remembered aliases
  * arrive as props and are never read from storage here.
  */
-export default function StartScreen({ rememberedAliases, onStart }: StartScreenProps) {
+export default function StartScreen({
+  rememberedAliases,
+  onStart,
+  onOpenLeaderboard,
+}: StartScreenProps) {
   const [aliasX, setAliasX] = useState(rememberedAliases?.X ?? "");
   const [aliasO, setAliasO] = useState(rememberedAliases?.O ?? "");
   const [touched, setTouched] = useState<Touched>({ X: false, O: false });
@@ -170,6 +176,16 @@ export default function StartScreen({ rememberedAliases, onStart }: StartScreenP
             Start match
           </button>
         </div>
+
+        {onOpenLeaderboard === undefined ? null : (
+          <button
+            className="button button--secondary start-screen__leaderboard"
+            type="button"
+            onClick={onOpenLeaderboard}
+          >
+            Leaderboard
+          </button>
+        )}
 
         <p className="start-screen__rules">
           Bombs land at the start of a turn after the first move.

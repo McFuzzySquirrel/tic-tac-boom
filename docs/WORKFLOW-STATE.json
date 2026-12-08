@@ -1,7 +1,7 @@
 {
   "runId": "9ad67f10-e438-4940-b218-07a5324498c8",
   "startedAt": "2026-12-08T22:30:11.024Z",
-  "lastUpdatedAt": "2026-12-08T22:52:27.606Z",
+  "lastUpdatedAt": "2026-12-08T22:56:30.717Z",
   "manifestPath": "/home/mcfuzzysquirrel/Projects/tic-tac-boom/docs/EXECUTION-MANIFEST.json",
   "manifestVersion": "1.0",
   "harness": "freehand",
@@ -321,10 +321,50 @@
     },
     "LB-2": {
       "taskId": "LB-2",
-      "status": "pending",
+      "status": "complete",
       "ownerAgent": "ui-engineer",
-      "attempt": 0,
-      "outputFiles": []
+      "attempt": 1,
+      "outputFiles": [
+        "src/ui/LeaderboardScreen.tsx",
+        "src/ui/LeaderboardScreen.test.tsx",
+        "src/App.tsx",
+        "src/leaderboard/store.test.ts",
+        "src/leaderboard/store.ts",
+        "src/ui/MatchScreen.tsx",
+        "src/ui/StartScreen.tsx",
+        "src/ui/ui.css"
+      ],
+      "startedAt": "2026-12-08T22:52:27.632Z",
+      "usage": {
+        "inputTokens": 2263490,
+        "outputTokens": 41514,
+        "cacheReadTokens": 2213760,
+        "cacheWriteTokens": 0,
+        "costUsd": 0,
+        "source": "harness"
+      },
+      "attemptHistory": [
+        {
+          "attempt": 1,
+          "outcome": "passed",
+          "resultPath": "docs/artifacts/LB-2.2026-12-08T22-56-30-710Z.attempt-1.result.json",
+          "usage": {
+            "inputTokens": 2263490,
+            "outputTokens": 41514,
+            "cacheReadTokens": 2213760,
+            "cacheWriteTokens": 0,
+            "costUsd": 0,
+            "source": "harness"
+          }
+        }
+      ],
+      "completedAt": "2026-12-08T22:56:30.711Z",
+      "agentOutput": "Implemented the leaderboard screen, management confirmations and navigation wiring, then validated the result.\n\n```forge-result\n{\n  \"summary\": \"Built the ranked leaderboard screen with responsive table/card rendering, empty state, Back control, per-alias delete and separate reset confirmations, and wired start/end entry points while keeping it unreachable during a match. Added store-level delete/reset operations so the UI never touches local storage directly.\",\n  \"decisions\": [\n    \"Extended the ledger store with deleteAlias(name) and resetLedger(); both are atomic one-write operations, and reset clears entries plus both alias slots without touching the settings key.\",\n    \"Kept one semantic table DOM and switched it to a five-column card grid below 640px, avoiding duplicate accessible content while removing horizontal scrolling.\",\n    \"Cancelling or pressing Escape returns focus to the invoking control; after a destructive confirmation focus moves to the screen heading when the trigger disappears or becomes disabled.\",\n    \"The start screen Leaderboard button sits beneath Start match; the end screen places it beside Rematch, and MatchScreen exposes it only inside the finished state.\"\n  ],\n  \"interfaces\": [\n    \"src/ui/LeaderboardScreen.tsx default-exports LeaderboardScreen({ store, onBack }).\",\n    \"LedgerStore now includes deleteAlias(name): StoreWriteResult<Ledger> and resetLedger(): StoreWriteResult<Ledger>.\",\n    \"StartScreen and MatchScreen accept an optional onOpenLeaderboard callback; App's View union includes the leaderboard view.\"\n  ],\n  \"tests\": [\n    \"npm test -- src/ui/LeaderboardScreen.test.tsx: exit 0, 9 tests passed\",\n    \"npm test -- src/leaderboard/store.test.ts: exit 0, 30 tests passed\",\n    \"npm test: exit 0, 11 files and 228 tests passed\",\n    \"npm run typecheck: exit 0\",\n    \"npm run build: exit 0\",\n    \"npm run test:e2e -- tests/smoke.spec.ts: exit 0, 1 passed\",\n    \"npm run test:e2e -- tests/game.spec.ts: exit 0, 2 passed\",\n    \"Manual Playwright layout check at 390x844: scrollWidth 390 equals clientWidth 390, rows computed as grid cards, delete targets 47px high; no overflow from 640px through 1024px with a table layout above 640px.\"\n  ],\n  \"unresolved\": []\n}\n```\n\nFiles created or changed:\n- `src/ui/LeaderboardScreen.tsx` (created)\n- `src/ui/LeaderboardScreen.test.tsx` (created)\n- `src/App.tsx`\n- `src/ui/StartScreen.tsx`\n- `src/ui/MatchScreen.tsx`\n- `src/ui/ui.css`\n- `src/leaderboard/store.ts`\n- `src/leaderboard/store.test.ts`",
+      "artifactId": "work-lb-2-001",
+      "inputArtifactIds": [
+        "work-lb-1-001",
+        "work-game-6-001"
+      ]
     },
     "LB-3": {
       "taskId": "LB-3",

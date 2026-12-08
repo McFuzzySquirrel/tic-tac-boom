@@ -3,7 +3,7 @@
 ## Current State
 **Phase**: LEADERBOARD-1
 **Status**: In Progress
-**Last Updated**: 2026-12-08T22:52:27.607Z
+**Last Updated**: 2026-12-08T22:56:30.718Z
 **Run ID**: 9ad67f10-e438-4940-b218-07a5324498c8
 **Harness**: freehand
 **Execution Mode**: auto
@@ -23,12 +23,13 @@
   - Files: tests/game.spec.ts
 - [x] Phase LEADERBOARD-1, Task LB-1: Implement leaderboard ranking and derived rows (@data-engineer)
   - Files: src/leaderboard/model.ts, src/leaderboard/model.test.ts
+- [x] Phase LEADERBOARD-1, Task LB-2: Build the leaderboard screen and management controls (@ui-engineer)
+  - Files: src/ui/LeaderboardScreen.tsx, src/ui/LeaderboardScreen.test.tsx, src/App.tsx, src/leaderboard/store.test.ts, src/leaderboard/store.ts, src/ui/MatchScreen.tsx, src/ui/StartScreen.tsx, src/ui/ui.css
 
 ## Current Task
 - None currently running
 
 ## Remaining
-- [ ] Phase LEADERBOARD-1: Phase 1: Ledger Model and Screen
 - [ ] Phase LEADERBOARD-2: Phase 2: Files
 - [ ] Phase LEADERBOARD-3: Phase 3: End-to-End Verification
 - [ ] Phase PRESENTATION-1: Phase 1: Visual Identity
