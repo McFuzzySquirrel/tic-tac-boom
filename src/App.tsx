@@ -7,10 +7,12 @@ import {
   createLedgerStore,
   type LedgerStore,
 } from "./leaderboard/store";
+import BoardPreview from "./ui/BoardPreview";
 import LeaderboardScreen from "./ui/LeaderboardScreen";
 import MatchScreen from "./ui/MatchScreen";
 import Notice from "./ui/Notice";
 import StartScreen, { type AliasSlots } from "./ui/StartScreen";
+import "./styles/theme.css";
 import "./ui/ui.css";
 
 export interface AppProps {
@@ -45,13 +47,32 @@ function boot(storeProp: LedgerStore | undefined, remembered: AliasSlots | undef
   };
 }
 
+/** Development-only visual review route; never true in a production build. */
+function isBoardPreviewRequest(): boolean {
+  return (
+    typeof window !== "undefined" &&
+    new URLSearchParams(window.location.search).get("preview") === "board"
+  );
+}
+
+/**
+ * Selects the development board preview or the game. The preview is compiled
+ * out of production builds together with its component.
+ */
+export default function App(props: AppProps) {
+  if (import.meta.env.DEV && isBoardPreviewRequest()) {
+    return <BoardPreview />;
+  }
+  return <GameApp {...props} />;
+}
+
 /**
  * Composition root. Navigation is plain in-memory state; the ledger store is
  * wired here so a finished match is recorded exactly once, remembered aliases
  * prefill the start screen, and storage trouble only surfaces a dismissible
  * notice instead of interrupting play.
  */
-export default function App({
+function GameApp({
   rememberedAliases,
   onMatchFinished,
   rng,

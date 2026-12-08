@@ -1,5 +1,7 @@
 import { useState, type FormEvent } from "react";
 
+import { Bomb, Mark } from "./Mark";
+
 /** The two remembered alias slots, one per mark. */
 export interface AliasSlots {
   X: string;
@@ -111,8 +113,15 @@ export default function StartScreen({
   return (
     <main className="screen start-screen">
       <header className="start-screen__header">
-        <h1>Tic Tac Boom</h1>
-        <p>Pass-and-play tic-tac-toe with a bomb on every turn.</p>
+        <div className="start-screen__logo" aria-hidden="true">
+          <Mark mark="X" className="start-screen__logo-mark" />
+          <Bomb className="start-screen__logo-bomb" />
+          <Mark mark="O" className="start-screen__logo-mark" />
+        </div>
+        <h1 className="start-screen__title">Tic Tac Boom</h1>
+        <p className="start-screen__tagline">
+          Pass-and-play tic-tac-toe with a bomb on every turn.
+        </p>
       </header>
 
       <form className="start-screen__form" onSubmit={handleSubmit} noValidate>

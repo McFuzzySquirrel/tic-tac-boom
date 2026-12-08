@@ -4,6 +4,7 @@ import { downloadLeaderboardFile } from "../leaderboard/io";
 import { formatPercent, rankEntries } from "../leaderboard/model";
 import type { LedgerEntry, LedgerStore } from "../leaderboard/store";
 import ImportDialog, { type ImportReplaceResult } from "./ImportDialog";
+import { Crown } from "./Mark";
 
 export interface LeaderboardScreenProps {
   /** The leaderboard reads and writes only through this store API. */
@@ -233,16 +234,7 @@ export default function LeaderboardScreen({ store, onBack }: LeaderboardScreenPr
                   >
                     <td className="leaderboard__cell leaderboard__cell--rank" data-label="Rank">
                       <span className="leaderboard__rank">#{row.rank}</span>
-                      {leader ? (
-                        <span
-                          className="leaderboard__crown"
-                          role="img"
-                          aria-label="Leader"
-                          title="Leader"
-                        >
-                          ♛
-                        </span>
-                      ) : null}
+                      {leader ? <Crown className="leaderboard__crown" /> : null}
                     </td>
                     <td className="leaderboard__cell leaderboard__cell--alias" data-label="Alias">
                       <span className="leaderboard__alias" title={row.name}>

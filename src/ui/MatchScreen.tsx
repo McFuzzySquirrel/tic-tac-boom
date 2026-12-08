@@ -20,6 +20,7 @@ import {
 } from "../game/match";
 import { createRngFromSeedParam, type Rng } from "../game/rng";
 import Board from "./Board";
+import { Mark as MarkVisual } from "./Mark";
 
 /**
  * How long a fixed bomb stays pending before its outcome is committed.
@@ -237,7 +238,7 @@ export default function MatchScreen({
   return (
     <main className="screen match-screen">
       <header className="match-screen__header">
-        <h1>Tic Tac Boom</h1>
+        <h1 className="match-screen__title">Tic Tac Boom</h1>
         <ul className="players" aria-label="Players">
           {players.map(({ mark, alias }) => {
             const isActive = !finished && match.activeMark === mark;
@@ -248,7 +249,7 @@ export default function MatchScreen({
                 aria-current={isActive ? "true" : undefined}
               >
                 <span className="player__mark" aria-hidden="true">
-                  {mark}
+                  <MarkVisual mark={mark} />
                 </span>
                 <span className="player__alias">{alias}</span>
                 <span className="player__mark-name">({mark})</span>

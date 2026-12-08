@@ -1,6 +1,20 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+} from "react";
 
 import type { Board as BoardState, Mark } from "../game/board";
+import { Mark as MarkVisual } from "./Mark";
+
+/** Static decoration layered on one square, used by the development preview. */
+export interface BoardOverlay {
+  content: ReactNode;
+  /** Spoken description used when the square itself is empty. */
+  label?: string | undefined;
+}
 
 export interface BoardProps {
   board: BoardState;
@@ -13,6 +27,16 @@ export interface BoardProps {
    * so keyboard play can begin immediately.
    */
   focusKey?: number;
+  /** Focus the first square on mount. Defaults to true for live play. */
+  autoFocus?: boolean | undefined;
+  /** Accessible name for the board group. Defaults to "Game board". */
+  ariaLabel?: string | undefined;
+  /**
+   * Optional static visuals keyed by square index. Gameplay never supplies
+   * these; the development board preview uses them to show a bomb and a puff
+   * without teaching the board component about bombs.
+   */
+  overlays?: Readonly<Partial<Record<number, BoardOverlay>>> | undefined;
 }
 
 const COLUMNS = 3;
@@ -32,14 +56,20 @@ export default function Board({
   disabled = false,
   onPlace,
   focusKey = 0,
+  autoFocus = true,
+  ariaLabel = "Game board",
+  overlays,
 }: BoardProps) {
   const [focusIndex, setFocusIndex] = useState(0);
   const squareRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   useEffect(() => {
+    if (!autoFocus) {
+      return;
+    }
     setFocusIndex(0);
     squareRefs.current[0]?.focus();
-  }, [focusKey]);
+  }, [autoFocus, focusKey]);
 
   function moveFocus(index: number): void {
     setFocusIndex(index);
@@ -99,7 +129,7 @@ export default function Board({
     <div
       className="board"
       role="group"
-      aria-label="Game board"
+      aria-label={ariaLabel}
       aria-disabled={disabled ? true : undefined}
       data-active-mark={activeMark}
       data-disabled={disabled ? "true" : undefined}
@@ -108,6 +138,8 @@ export default function Board({
         const cell = board[index] ?? null;
         const occupied = cell !== null;
         const squareNumber = index + 1;
+        const overlay = overlays?.[index];
+        const description = cell ?? overlay?.label ?? "empty";
 
         return (
           <button
@@ -123,7 +155,7 @@ export default function Board({
             ]
               .filter(Boolean)
               .join(" ")}
-            aria-label={`Square ${squareNumber}, ${cell ?? "empty"}`}
+            aria-label={`Square ${squareNumber}, ${description}`}
             aria-disabled={occupied || disabled ? true : undefined}
             data-square={index}
             data-mark={cell ?? ""}
@@ -131,7 +163,12 @@ export default function Board({
             onClick={() => activate(index)}
             onKeyDown={(event) => handleKeyDown(event, index)}
           >
-            <span aria-hidden="true">{cell}</span>
+            {cell === null ? null : <MarkVisual mark={cell} />}
+            {overlay === undefined ? null : (
+              <span className="board__overlay" aria-hidden="true">
+                {overlay.content}
+              </span>
+            )}
           </button>
         );
       })}

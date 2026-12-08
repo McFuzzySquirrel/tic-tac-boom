@@ -1,12 +1,12 @@
 {
   "runId": "9ad67f10-e438-4940-b218-07a5324498c8",
   "startedAt": "2026-12-08T22:30:11.024Z",
-  "lastUpdatedAt": "2026-12-08T23:04:51.682Z",
+  "lastUpdatedAt": "2026-12-08T23:09:54.249Z",
   "manifestPath": "/home/mcfuzzysquirrel/Projects/tic-tac-boom/docs/EXECUTION-MANIFEST.json",
   "manifestVersion": "1.0",
   "harness": "freehand",
   "status": "running",
-  "currentPhase": "LEADERBOARD-3",
+  "currentPhase": "PRESENTATION-1",
   "tasks": {
     "GAME-1": {
       "taskId": "GAME-1",
@@ -511,10 +511,56 @@
     },
     "FX-1": {
       "taskId": "FX-1",
-      "status": "pending",
+      "status": "complete",
       "ownerAgent": "presentation-engineer",
-      "attempt": 0,
-      "outputFiles": []
+      "attempt": 1,
+      "outputFiles": [
+        "src/styles/theme.css",
+        "src/ui/Mark.tsx",
+        "src/ui/Board.tsx",
+        "src/ui/BoardPreview.tsx",
+        "src/ui/BoardPreview.test.tsx",
+        "src/ui/StartScreen.tsx",
+        "src/ui/MatchScreen.tsx",
+        "src/ui/LeaderboardScreen.tsx",
+        "src/App.tsx",
+        "src/ui/ui.css"
+      ],
+      "startedAt": "2026-12-08T23:04:51.712Z",
+      "usage": {
+        "inputTokens": 3384983,
+        "outputTokens": 55819,
+        "cacheReadTokens": 3315584,
+        "cacheWriteTokens": 0,
+        "costUsd": 0,
+        "source": "harness"
+      },
+      "attemptHistory": [
+        {
+          "attempt": 1,
+          "outcome": "passed",
+          "resultPath": "docs/artifacts/FX-1.2026-12-08T23-09-54-241Z.attempt-1.result.json",
+          "usage": {
+            "inputTokens": 3384983,
+            "outputTokens": 55819,
+            "cacheReadTokens": 3315584,
+            "cacheWriteTokens": 0,
+            "costUsd": 0,
+            "source": "harness"
+          }
+        }
+      ],
+      "completedAt": "2026-12-08T23:09:54.243Z",
+      "agentOutput": "Implemented FX-1: cartoon theme tokens, chunky inline-SVG X/O, bomb with fuse and spark, fizzle puff, board frame, themed controls, and a development-only board preview at `?preview=board`.\n\n**Files created**\n- `src/styles/theme.css`\n- `src/ui/Mark.tsx`\n- `src/ui/BoardPreview.tsx`\n- `src/ui/BoardPreview.test.tsx`\n\n**Files changed**\n- `src/App.tsx`\n- `src/ui/Board.tsx`\n- `src/ui/StartScreen.tsx`\n- `src/ui/MatchScreen.tsx`\n- `src/ui/LeaderboardScreen.tsx`\n- `src/ui/ui.css`\n\n**Validation**\n- `npm test -- src/ui/BoardPreview.test.tsx` — 6 tests passed.\n- `npm test` — 282 tests passed across 14 files.\n- `npm run typecheck` — exit 0.\n- `npm run build` — exit 0; no preview markers, font-face rules, or external asset references in `dist`.\n- `npm run test:e2e -- tests/game.spec.ts tests/leaderboard.spec.ts` — 5 browser journeys passed.\n- Production preview with `?preview=board` correctly renders the game, and a full match made zero external network requests.\n\n```forge-result\n{\"summary\":\"Implemented the cartoon theme and development board preview, with theme-token-only colour, inline SVG marks, bomb, fizzle puff and accessible crown, and verified preview exclusion from production.\",\"unresolved\":[],\"decisions\":[\"All palette values live in src/styles/theme.css; ui.css contains no literal colours or animations.\",\"The development preview is selected only when import.meta.env.DEV and ?preview=board are both true; the production build contains no preview markers or chunk.\",\"Board gained optional ariaLabel, autoFocus and overlays props so the preview reuses the real grid without teaching gameplay about bombs.\",\"Disabled controls use solid muted colours instead of opacity so their text remains above 4.5:1 contrast.\",\"The ranked table switches to card layout below 800px so headers remain readable without word-breaking.\"],\"interfaces\":[\"Mark.tsx exports default Mark plus named Mark, Bomb, FizzlePuff and Crown components.\",\"Board accepts ariaLabel, autoFocus and overlays; existing data-square, data-mark, aria-label and roving-focus behaviour are unchanged.\",\"App renders BoardPreview only for ?preview=board in development builds; production falls through to the game.\"],\"tests\":[\"npm test -- src/ui/BoardPreview.test.tsx: exit 0, 6 passed\",\"npm test: exit 0, 282 passed\",\"npm run typecheck: exit 0\",\"npm run build: exit 0; dist has no BoardPreview or preview=board markers and no remote asset references\",\"npm run test:e2e -- tests/game.spec.ts tests/leaderboard.spec.ts: exit 0, 5 passed\"],\"validationLimitations\":[\"Contrast ratios were calculated from the theme token pairs rather than measured by an automated accessibility scanner.\"]}\n```",
+      "validationLimitations": [
+        "Contrast ratios were calculated from the theme token pairs rather than measured by an automated accessibility scanner."
+      ],
+      "artifactId": "work-fx-1-001",
+      "inputArtifactIds": [
+        "work-lb-2-001",
+        "work-game-6-001",
+        "work-lb-5-001"
+      ]
     },
     "FX-2": {
       "taskId": "FX-2",
@@ -636,15 +682,18 @@
     },
     "LEADERBOARD-3": {
       "phaseId": "LEADERBOARD-3",
-      "status": "running",
+      "status": "complete",
       "contractFingerprint": "{\"title\":\"Phase 3: End-to-End Verification\",\"description\":\"```forge-task {   \\\"id\\\": \\\"LB-5\\\",\",\"completionPolicy\":\"strict\",\"dependencies\":[\"LEADERBOARD-2\"],\"requiredOutputs\":[\"tests/leaderboard.spec.ts\"],\"validationCommands\":[],\"tasks\":[{\"id\":\"LB-5\",\"title\":\"Verify the leaderboard file journey in a browser\",\"description\":\"Add a Playwright journey that completes two seeded matches on one device, opens the leaderboard, and asserts ranking and counters. Delete one alias through its confirmation, export the file and capture the download, reset the board, then import the captured file and assert every alias and counter is restored. Finally upload an invalid file and assert the readable error with no board change. Do not test visual styling or sound here.\",\"ownerAgent\":\"qa-engineer\",\"required\":true,\"dependencies\":[\"LB-4\",\"GAME-6\"],\"expectedOutputs\":[\"tests/leaderboard.spec.ts\"],\"validationCommands\":[\"npx playwright install chromium\",\"npm run test:e2e -- tests/leaderboard.spec.ts\"],\"contract\":{\"version\":1,\"kind\":\"implementation\",\"requirements\":[\"LB-FR-03: Export the whole ledger, including aliases with zero wins, as one JSON LeaderboardFile with schemaVersion 1, an ISO-8601 exportedAt and the aliases array. Trigger a browser download named tic-tac-boom-leaderboard-YYYY-MM-DD.json and revoke the object URL afterwards.\",\"LB-FR-04: Import a chosen file by validating it first, then showing a preview of the alias count and total recorded plays. Replace the current board only when the player confirms, as one atomic write; cancelling or an invalid file leaves the stored ledger unchanged.\",\"LB-FR-06: Allow deleting a single alias after a confirmation naming it, and resetting the whole board after a separate confirmation. Reset removes every alias aggregate and both remembered alias slots but leaves the mute setting untouched.\",\"LB-FR-01: Show one row per alias with rank, alias, plays, wins, draws, losses, blown up, bombs survived and win rate, plus a totals-free empty state reading that no matches have been recorded yet.\"],\"acceptanceCriteria\":[\"Two completed matches produce the expected ranked rows with both aliases and correct counters\",\"Deleting one alias removes only that row after its confirmation\",\"The download filename matches the dated pattern and the file parses with schemaVersion 1\",\"After reset the board is empty, and importing the captured file restores the exact entries including the deleted alias being absent\",\"An invalid upload shows a reason and leaves the visible board unchanged\"],\"constraints\":[\"Drive the app through the UI, not by writing local storage directly\",\"Use the seeded match parameter so matches are reproducible\"],\"references\":[\"docs/features/leaderboard.md#4. UI / Interaction Design\",\"docs/features/leaderboard.md#LB-FR-03\",\"docs/features/leaderboard.md#LB-FR-04\",\"docs/features/leaderboard.md#LB-FR-06\",\"docs/features/leaderboard.md#LB-FR-01\"]}}]}",
-      "updatedAt": "2026-12-08T23:00:54.554Z"
+      "updatedAt": "2026-12-08T23:04:51.710Z",
+      "validationEvidence": [
+        "output exists: tests/leaderboard.spec.ts"
+      ]
     },
     "PRESENTATION-1": {
       "phaseId": "PRESENTATION-1",
-      "status": "pending",
+      "status": "running",
       "contractFingerprint": "{\"title\":\"Phase 1: Visual Identity\",\"description\":\"```forge-task {   \\\"id\\\": \\\"FX-1\\\",\",\"completionPolicy\":\"strict\",\"dependencies\":[\"GAMEPLAY-CORE-3\",\"LEADERBOARD-3\"],\"requiredOutputs\":[\"src/styles/theme.css\",\"src/ui/Mark.tsx\",\"src/ui/Board.tsx\",\"src/ui/BoardPreview.tsx\",\"src/ui/BoardPreview.test.tsx\",\"src/ui/StartScreen.tsx\",\"src/ui/MatchScreen.tsx\",\"src/ui/LeaderboardScreen.tsx\",\"src/App.tsx\"],\"validationCommands\":[],\"tasks\":[{\"id\":\"FX-1\",\"title\":\"Apply the cartoon theme and add a board preview\",\"description\":\"Create the theme tokens and cartoon visuals: palette, spacing, outlines, chunky X and O marks, bomb with fuse, board frame, buttons and leader crown. Apply them through classes on the start, match and leaderboard screens without changing behaviour. Add a development-only board preview reachable solely with ?preview=board that shows a filled board with an X, an O, a bomb mid-fuse and a fizzle puff for visual review. Use the system font stack and inline SVG or CSS only. Do not add animation, audio or reduced-motion behaviour.\",\"ownerAgent\":\"presentation-engineer\",\"required\":true,\"dependencies\":[\"LB-2\"],\"expectedOutputs\":[\"src/styles/theme.css\",\"src/ui/Mark.tsx\",\"src/ui/Board.tsx\",\"src/ui/BoardPreview.tsx\",\"src/ui/BoardPreview.test.tsx\",\"src/ui/StartScreen.tsx\",\"src/ui/MatchScreen.tsx\",\"src/ui/LeaderboardScreen.tsx\",\"src/App.tsx\"],\"validationCommands\":[\"npm test -- src/ui/BoardPreview.test.tsx\",\"npm run typecheck\",\"npm run build\"],\"contract\":{\"version\":1,\"kind\":\"implementation\",\"requirements\":[\"FX-FR-01: Apply one cartoon visual language across the start, match and leaderboard screens: saturated palette, heavy rounded typography from the system font stack, chunky X and O marks with dark outlines, a round bomb with a sparking fuse, a grid frame, and the leader marked with a crown as well as colour.\",\"PRD-ACC-03: All text meets WCAG 2.1 AA contrast of at least 4.5:1 against its background, including text over the cartoon palette.\",\"PRD-NFR-02: After the first load the game makes zero outbound network requests: no remote fonts, images, audio files, analytics or error reporting. All assets are bundled or generated in code.\"],\"acceptanceCriteria\":[\"Every screen uses theme tokens for colour and no inline palette values remain\",\"The preview renders nine squares, an X, an O, a bomb with fuse and a fizzle puff, and is reachable only with ?preview=board in a development build\",\"No font, image or audio is loaded from a remote URL\",\"The crown has an accessible text name and the active-player style is not colour alone\"],\"constraints\":[\"No external assets or icon packages\",\"Preview route must not appear in a production build\"],\"references\":[\"docs/features/presentation.md#4. UI / Interaction Design\",\"docs/features/presentation.md#FX-FR-01\",\"docs/PRD.md#PRD-ACC-03\",\"docs/PRD.md#PRD-NFR-02\"]}}]}",
-      "updatedAt": "2026-12-08T22:30:11.024Z"
+      "updatedAt": "2026-12-08T23:04:51.711Z"
     },
     "PRESENTATION-2": {
       "phaseId": "PRESENTATION-2",

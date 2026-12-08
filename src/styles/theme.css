@@ -1,0 +1,96 @@
+/*
+ * Tic Tac Boom theme tokens.
+ *
+ * This is the single source of colour for the whole app. Components and the
+ * layout stylesheet reference these custom properties rather than literal
+ * palette values. Every text/background pair below was checked at 4.5:1 or
+ * better before any animation was added.
+ *
+ * The display family is assembled from fonts already present on the device:
+ * no @font-face rule and no remote font request is used.
+ */
+
+:root {
+  color-scheme: light;
+
+  /* Typography: heavy, rounded system faces with a plain fallback stack. */
+  --font-display: ui-rounded, "Hiragino Maru Gothic ProN", "Arial Rounded MT Bold",
+    "Trebuchet MS", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial,
+    sans-serif;
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial,
+    sans-serif;
+  --font-weight-black: 900;
+  --font-weight-bold: 800;
+  --font-weight-semibold: 600;
+
+  /* Warm paper and ink. */
+  --colour-paper: #fdf1d6;
+  --colour-paper-deep: #f3dfb8;
+  --colour-paper-dot: #e6cea1;
+  --colour-surface: #fffdf6;
+  --colour-surface-muted: #f4e7c9;
+  --colour-ink: #231a12;
+  --colour-ink-soft: #503f31;
+  --colour-outline: #1d140e;
+  --colour-outline-soft: #4b3a2a;
+
+  /* Chunky marks, buttons and the board frame. */
+  --colour-x: #0b3d91;
+  --colour-o: #a3150a;
+  --colour-primary: #ffc62f;
+  --colour-primary-ink: #2a1a00;
+  --colour-accent: #ff7a18;
+  --colour-board-frame: #1f6b5e;
+  --colour-board-frame-dark: #14483f;
+  --colour-board-cell: #fffdf6;
+  --colour-bomb-body: #26212b;
+  --colour-bomb-rim: #645a70;
+  --colour-bomb-shine: #fff7e0;
+  --colour-bomb-cap: #4a3d31;
+  --colour-fuse: #a85b1d;
+  --colour-spark: #ffd93d;
+  --colour-spark-core: #fff8bf;
+  --colour-puff: #8d8377;
+  --colour-puff-light: #ded5c8;
+
+  /* Feedback, focus and state. */
+  --colour-danger: #b3261e;
+  --colour-danger-ink: #ffffff;
+  --colour-danger-border: #71140e;
+  --colour-focus: #0b3d91;
+  --colour-error: #8c1d18;
+  --colour-locked: #e9dcc0;
+  --colour-active: #ffe28a;
+  --colour-active-accent: #b34d00;
+  --colour-leader: #ffe28a;
+  --colour-leader-accent: #b34d00;
+  --colour-crown: #7a4a00;
+  --colour-notice-bg: #fff0bf;
+  --colour-notice-border: #6a4500;
+  --colour-notice-ink: #3a2500;
+  --colour-row-border: #d9c9aa;
+  --colour-backdrop: rgb(29 20 14 / 62%);
+
+  /* Outlines, radii and spacing keep every screen on one hand-drawn grid. */
+  --outline-thin: 1.5px;
+  --outline: 2.5px;
+  --outline-thick: 4px;
+  --outline-heavy: 6px;
+  --radius-sm: 0.55rem;
+  --radius-md: 0.9rem;
+  --radius-lg: 1.25rem;
+  --radius-pill: 999px;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+
+  --shadow-hard: 0 4px 0 var(--colour-outline);
+  --shadow-hard-soft: 0 3px 0 var(--colour-outline-soft);
+  --shadow-soft: 0 10px 24px rgb(43 29 16 / 18%);
+  --shadow-inset-paper: inset 0 0 0 var(--outline-thin) var(--colour-paper-deep);
+}

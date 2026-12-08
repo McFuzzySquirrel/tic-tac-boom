@@ -1,9 +1,10 @@
 # Project Progress
 
 ## Current State
-**Phase**: LEADERBOARD-3
+**Phase**: PRESENTATION-1
 **Status**: In Progress
-**Last Updated**: 2026-12-08T23:04:51.683Z
+**Validation Gaps**: 1 unverified check(s) - see "Validation Gaps"
+**Last Updated**: 2026-12-08T23:09:54.249Z
 **Run ID**: 9ad67f10-e438-4940-b218-07a5324498c8
 **Harness**: freehand
 **Execution Mode**: auto
@@ -31,12 +32,13 @@
   - Files: src/ui/ImportDialog.tsx, src/ui/ImportDialog.test.tsx, src/ui/LeaderboardScreen.tsx, src/leaderboard/store.test.ts, src/leaderboard/store.ts, src/ui/ui.css
 - [x] Phase LEADERBOARD-3, Task LB-5: Verify the leaderboard file journey in a browser (@qa-engineer)
   - Files: tests/leaderboard.spec.ts, src/ui/LeaderboardScreen.tsx
+- [x] Phase PRESENTATION-1, Task FX-1: Apply the cartoon theme and add a board preview (@presentation-engineer)
+  - Files: src/styles/theme.css, src/ui/Mark.tsx, src/ui/Board.tsx, src/ui/BoardPreview.tsx, src/ui/BoardPreview.test.tsx, src/ui/StartScreen.tsx, src/ui/MatchScreen.tsx, src/ui/LeaderboardScreen.tsx, src/App.tsx, src/ui/ui.css
 
 ## Current Task
 - None currently running
 
 ## Remaining
-- [ ] Phase PRESENTATION-1: Phase 1: Visual Identity
 - [ ] Phase PRESENTATION-2: Phase 2: Motion and Sound
 - [ ] Phase PRESENTATION-3: Phase 3: Verification and Review
 
@@ -44,7 +46,7 @@
 - None
 
 ## Validation Gaps
-- None reported
+- Task FX-1: Contrast ratios were calculated from the theme token pairs rather than measured by an automated accessibility scanner.
 
 ## Notes
 - Workflow engine run 9ad67f10-e438-4940-b218-07a5324498c8
