@@ -1,9 +1,9 @@
 # Project Progress
 
 ## Current State
-**Phase**: GAMEPLAY-CORE-3
+**Phase**: LEADERBOARD-1
 **Status**: In Progress
-**Last Updated**: 2026-12-08T22:51:21.859Z
+**Last Updated**: 2026-12-08T22:52:27.607Z
 **Run ID**: 9ad67f10-e438-4940-b218-07a5324498c8
 **Harness**: freehand
 **Execution Mode**: auto
@@ -21,6 +21,8 @@
   - Files: src/leaderboard/store.ts, src/leaderboard/store.test.ts, src/ui/Notice.tsx, src/ui/Notice.test.tsx, src/App.tsx, src/App.test.tsx, src/ui/ui.css
 - [x] Phase GAMEPLAY-CORE-3, Task GAME-6: Verify a full match in a browser (@qa-engineer)
   - Files: tests/game.spec.ts
+- [x] Phase LEADERBOARD-1, Task LB-1: Implement leaderboard ranking and derived rows (@data-engineer)
+  - Files: src/leaderboard/model.ts, src/leaderboard/model.test.ts
 
 ## Current Task
 - None currently running

@@ -1,12 +1,12 @@
 {
   "runId": "9ad67f10-e438-4940-b218-07a5324498c8",
   "startedAt": "2026-12-08T22:30:11.024Z",
-  "lastUpdatedAt": "2026-12-08T22:51:21.858Z",
+  "lastUpdatedAt": "2026-12-08T22:52:27.606Z",
   "manifestPath": "/home/mcfuzzysquirrel/Projects/tic-tac-boom/docs/EXECUTION-MANIFEST.json",
   "manifestVersion": "1.0",
   "harness": "freehand",
   "status": "running",
-  "currentPhase": "GAMEPLAY-CORE-3",
+  "currentPhase": "LEADERBOARD-1",
   "tasks": {
     "GAME-1": {
       "taskId": "GAME-1",
@@ -280,10 +280,44 @@
     },
     "LB-1": {
       "taskId": "LB-1",
-      "status": "pending",
+      "status": "complete",
       "ownerAgent": "data-engineer",
-      "attempt": 0,
-      "outputFiles": []
+      "attempt": 1,
+      "outputFiles": [
+        "src/leaderboard/model.ts",
+        "src/leaderboard/model.test.ts"
+      ],
+      "startedAt": "2026-12-08T22:51:21.887Z",
+      "usage": {
+        "inputTokens": 231590,
+        "outputTokens": 11115,
+        "cacheReadTokens": 207744,
+        "cacheWriteTokens": 0,
+        "costUsd": 0,
+        "source": "harness"
+      },
+      "attemptHistory": [
+        {
+          "attempt": 1,
+          "outcome": "passed",
+          "resultPath": "docs/artifacts/LB-1.2026-12-08T22-52-27-599Z.attempt-1.result.json",
+          "usage": {
+            "inputTokens": 231590,
+            "outputTokens": 11115,
+            "cacheReadTokens": 207744,
+            "cacheWriteTokens": 0,
+            "costUsd": 0,
+            "source": "harness"
+          }
+        }
+      ],
+      "completedAt": "2026-12-08T22:52:27.600Z",
+      "agentOutput": "Implemented the leaderboard ranking model as pure, storage-free functions.\n\nCreated:\n- `src/leaderboard/model.ts`\n- `src/leaderboard/model.test.ts`\n\nExports:\n- `computeWinRate` — 0–100 percentage rounded to one decimal; zero for zero plays\n- `formatPercent` — one-decimal percentage string\n- `rankEntries` — non-mutating sort by wins desc, exact win rate desc, case-insensitive alias asc, with contiguous ranks\n- `totalPlays` — sums `plays` across all entries\n- `LeaderboardEntry`, `LeaderboardRow` types\n\nValidation:\n- `npm test -- src/leaderboard/model.test.ts`: 18 passed\n- `npm run typecheck`: exit 0\n- Full `npm test`: 214 passed across 10 files\n\n```forge-result\n{\"summary\":\"Implemented pure leaderboard ranking and derived rows: one-decimal win rates with zero-play safety, exact-rate ordering by wins/rate/case-insensitive alias, contiguous ranks, total plays, and display formatting. All focused tests, the full unit suite and typecheck pass.\",\"unresolved\":[],\"decisions\":[\"The model declares a local structural LeaderboardEntry shape so it imports neither React nor the storage module; the test proves store LedgerEntry values remain assignable.\",\"Sorting uses the exact wins/plays ratio while rows expose the one-decimal winRate, so equal displayed percentages still order by the real record.\",\"Aliases compare by trimmed lowercase code-point order for deterministic results; ranks are positions 1..n without competition ties.\"],\"interfaces\":[\"src/leaderboard/model.ts exports computeWinRate(entry), formatPercent(rate), rankEntries(entries), totalPlays(entries), LeaderboardEntry and LeaderboardRow where rows extend entries with { rank, winRate }.\"],\"tests\":[\"npm test -- src/leaderboard/model.test.ts: exit 0, 18 tests passed\",\"npm run typecheck: exit 0\",\"npm test: exit 0, 214 tests passed\"]}\n```",
+      "artifactId": "work-lb-1-001",
+      "inputArtifactIds": [
+        "work-game-5-001",
+        "work-game-6-001"
+      ]
     },
     "LB-2": {
       "taskId": "LB-2",
@@ -405,15 +439,18 @@
     },
     "GAMEPLAY-CORE-3": {
       "phaseId": "GAMEPLAY-CORE-3",
-      "status": "running",
+      "status": "complete",
       "contractFingerprint": "{\"title\":\"Phase 3: End-to-end Verification\",\"description\":\"```forge-task {   \\\"id\\\": \\\"GAME-6\\\",\",\"completionPolicy\":\"strict\",\"dependencies\":[\"GAMEPLAY-CORE-2\"],\"requiredOutputs\":[\"tests/game.spec.ts\"],\"validationCommands\":[],\"tasks\":[{\"id\":\"GAME-6\",\"title\":\"Verify a full match in a browser\",\"description\":\"Add a Playwright journey that starts from the start screen, enters two aliases, plays a complete match to a win or draw using only the keyboard, and asserts the board locks while a bomb is pending and unlocks after resolution. Choose an integer seed via the URL that produces at least one detonation and at least one removal; assert the end screen, the recorded ledger aggregates, and a second match from Rematch. Add a second case that quits mid-match and asserts no new record. Do not test leaderboard export or visual effects here.\",\"ownerAgent\":\"qa-engineer\",\"required\":true,\"dependencies\":[\"GAME-5\"],\"expectedOutputs\":[\"tests/game.spec.ts\"],\"validationCommands\":[\"npx playwright install chromium\",\"npm run test:e2e -- tests/game.spec.ts\"],\"contract\":{\"version\":1,\"kind\":\"implementation\",\"requirements\":[\"GAME-FR-05: Order each turn as roll, bomb resolution, placement, win/draw check. Fix the bomb target and outcome at roll time, apply the removal only when resolution is committed, and reject placements while a bomb is pending. A completed line is checked before the next turn's roll, so no bomb can undo a win.\",\"GAME-FR-07: Record a match exactly once, only when it ends in a win or draw, applying the per-alias aggregates defined by LB-FR-07. Abandoned matches produce no record. A storage failure must never block play; show a dismissible notice that records are not being saved.\",\"PRD-ACC-01: A full match, including alias entry, placement, bomb resolution, quit confirmation and rematch, is completable using only the keyboard.\"],\"acceptanceCriteria\":[\"The seeded journey observes at least one detonation and the corresponding mark removal before the match ends\",\"Placement attempts during the pending bomb change nothing, and placement succeeds after resolution\",\"The journey reaches a win or draw through keyboard input only\",\"The ledger shows the expected plays, wins or draws for both aliases after one completed match and again after Rematch\",\"The quit case leaves the ledger unchanged\"],\"constraints\":[\"Use the seed query parameter rather than stubbing randomness in the browser\",\"Do not assert animation durations here; Presentation owns them\"],\"references\":[\"docs/PRD.md#6.5 Randomness\",\"docs/features/gameplay-core.md#GAME-FR-05\",\"docs/features/gameplay-core.md#GAME-FR-07\",\"docs/PRD.md#PRD-ACC-01\"]}}]}",
-      "updatedAt": "2026-12-08T22:46:53.561Z"
+      "updatedAt": "2026-12-08T22:51:21.885Z",
+      "validationEvidence": [
+        "output exists: tests/game.spec.ts"
+      ]
     },
     "LEADERBOARD-1": {
       "phaseId": "LEADERBOARD-1",
-      "status": "pending",
+      "status": "running",
       "contractFingerprint": "{\"title\":\"Phase 1: Ledger Model and Screen\",\"description\":\"```forge-task {   \\\"id\\\": \\\"LB-1\\\",\",\"completionPolicy\":\"strict\",\"dependencies\":[\"GAMEPLAY-CORE-3\"],\"requiredOutputs\":[\"src/leaderboard/model.ts\",\"src/leaderboard/model.test.ts\",\"src/ui/LeaderboardScreen.tsx\",\"src/ui/LeaderboardScreen.test.tsx\",\"src/App.tsx\"],\"validationCommands\":[],\"tasks\":[{\"id\":\"LB-1\",\"title\":\"Implement leaderboard ranking and derived rows\",\"description\":\"Implement pure functions over LedgerEntry arrays: compute win rate as a 0-100 percentage with one decimal and 0 for zero plays, rank by wins descending then win rate descending then case-insensitive alias ascending, assign ranks 1..n, sum total plays for import previews, and format the percentage for display. Keep the module free of React and storage. Do not implement persistence, file parsing or UI.\",\"ownerAgent\":\"data-engineer\",\"required\":true,\"dependencies\":[\"GAME-5\"],\"expectedOutputs\":[\"src/leaderboard/model.ts\",\"src/leaderboard/model.test.ts\"],\"validationCommands\":[\"npm test -- src/leaderboard/model.test.ts\",\"npm run typecheck\"],\"contract\":{\"version\":1,\"kind\":\"implementation\",\"requirements\":[\"LB-FR-02: Order rows by wins descending, then win rate descending, then alias ascending with a case-insensitive comparison. Win rate is wins divided by plays, rendered as a percentage with one decimal place, and is 0% when plays is 0. Ranks run 1..n in that order.\"],\"acceptanceCriteria\":[\"Ordering prefers more wins, then a higher win rate, then a case-insensitive name comparison\",\"A zero-play alias reports 0% and does not divide by zero\",\"Ranks are contiguous from 1 and follow the sorted order\",\"Percentage formatting keeps one decimal place and total plays sums every entry\"],\"constraints\":[\"No mutation of the input array\",\"No React or local storage imports\"],\"references\":[\"docs/PRD.md#6.3 Key Interfaces\",\"docs/features/leaderboard.md#LB-FR-02\"]}},{\"id\":\"LB-2\",\"title\":\"Build the leaderboard screen and management controls\",\"description\":\"Build the leaderboard view: responsive table above 640px and stacked cards below it, ranked rows from the ledger store, empty state, Back control, per-alias delete with a naming confirmation, and reset-all with a separate confirmation that also clears alias slots. Wire it into the App view switch from the start and end screens while keeping it unreachable during a match. Use colour plus a crown mark for the leader, meet 4.5:1 contrast and 44px targets, and keep dialogs keyboard-contained. Do not implement export, import or ranking logic.\",\"ownerAgent\":\"ui-engineer\",\"required\":true,\"dependencies\":[\"LB-1\"],\"expectedOutputs\":[\"src/ui/LeaderboardScreen.tsx\",\"src/ui/LeaderboardScreen.test.tsx\",\"src/App.tsx\"],\"validationCommands\":[\"npm test -- src/ui/LeaderboardScreen.test.tsx\",\"npm run typecheck\"],\"contract\":{\"version\":1,\"kind\":\"implementation\",\"requirements\":[\"LB-FR-01: Show one row per alias with rank, alias, plays, wins, draws, losses, blown up, bombs survived and win rate, plus a totals-free empty state reading that no matches have been recorded yet.\",\"LB-FR-06: Allow deleting a single alias after a confirmation naming it, and resetting the whole board after a separate confirmation. Reset removes every alias aggregate and both remembered alias slots but leaves the mute setting untouched.\",\"LB-FR-08: Reach the leaderboard from the start screen and the end screen only; while a match is in progress no control navigates to it, so an active match cannot be abandoned through the leaderboard.\",\"PRD-ACC-03: All text meets WCAG 2.1 AA contrast of at least 4.5:1 against its background, including text over the cartoon palette.\",\"PRD-ACC-04: Every interactive target is at least 44 by 44 CSS pixels on a phone viewport, with at least 8 pixels between adjacent board targets where space allows.\"],\"acceptanceCriteria\":[\"Rows render every counter and the formatted win rate in the ranked order\",\"An empty ledger shows the empty-state message and a working Back control\",\"Deleting an alias requires confirmation naming it; confirming removes only that row and cancelling changes nothing\",\"Reset requires its own confirmation and removes all rows and both alias slots while leaving the mute setting intact\",\"The leaderboard is reachable from start and end screens and no control offers it while a match is unfinished\",\"The leaderboard layout at 390x844 shows cards with no horizontal scroll\"],\"constraints\":[\"Read through the store API rather than local storage directly\",\"Delete and reset confirmations are separate dialogs with distinct wording\"],\"references\":[\"docs/features/leaderboard.md#4. UI / Interaction Design\",\"docs/features/leaderboard.md#LB-FR-01\",\"docs/features/leaderboard.md#LB-FR-06\",\"docs/features/leaderboard.md#LB-FR-08\",\"docs/PRD.md#PRD-ACC-03\",\"docs/PRD.md#PRD-ACC-04\"]}}]}",
-      "updatedAt": "2026-12-08T22:30:11.024Z"
+      "updatedAt": "2026-12-08T22:51:21.885Z"
     },
     "LEADERBOARD-2": {
       "phaseId": "LEADERBOARD-2",
