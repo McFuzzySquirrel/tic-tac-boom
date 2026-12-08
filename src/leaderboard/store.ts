@@ -78,6 +78,12 @@ export interface LedgerStore {
    * The mute setting lives under another key and is never touched.
    */
   resetLedger(): StoreWriteResult<Ledger>;
+  /**
+   * Replace every aggregate with already-validated import entries in exactly
+   * one write, preserving both remembered alias slots. Either all entries are
+   * stored or none are; the previous board is never partially overwritten.
+   */
+  replaceEntries(entries: readonly LedgerEntry[]): StoreWriteResult<Ledger>;
 }
 
 export const STORAGE_UNAVAILABLE_REASON =
@@ -94,6 +100,7 @@ const ALIASES_REASON =
   "Stored leaderboard data has no alias list; starting with an empty leaderboard.";
 const ENTRY_REASON =
   "Stored leaderboard data contains an invalid alias record; starting with an empty leaderboard.";
+const REPLACE_REASON = "The imported leaderboard records are invalid.";
 
 const ALIAS_MAX_LENGTH = 16;
 const ALIAS_PATTERN = /^[\p{L}\p{N} _-]+$/u;
@@ -294,6 +301,31 @@ export function applyMatchResult(
   return next;
 }
 
+/**
+ * Defensively re-check entries handed to a replacement write. The file codec
+ * has already validated them, but the store never persists records that break
+ * its own invariants. Entries are copied so callers cannot mutate storage.
+ */
+function readReplacementEntries(
+  entries: readonly LedgerEntry[],
+): LedgerEntry[] | null {
+  const next: LedgerEntry[] = [];
+  const seen = new Set<string>();
+  for (const candidate of entries) {
+    const parsed = parseEntry(candidate);
+    if (parsed === null) {
+      return null;
+    }
+    const key = nameKey(parsed.name);
+    if (seen.has(key)) {
+      return null;
+    }
+    seen.add(key);
+    next.push(parsed);
+  }
+  return next;
+}
+
 function defaultStorage(): LedgerStorage | null {
   try {
     if (typeof window === "undefined") {
@@ -434,6 +466,27 @@ export function createLedgerStore(storage: LedgerStorage | null = defaultStorage
       }
 
       return writeLedger(storage, emptyLedger());
+    },
+
+    replaceEntries(entries: readonly LedgerEntry[]): StoreWriteResult<Ledger> {
+      if (storage === null) {
+        return { ok: false, reason: STORAGE_UNAVAILABLE_REASON };
+      }
+
+      const current = readForWrite(storage);
+      if (!current.ok) {
+        return { ok: false, reason: current.reason };
+      }
+
+      const next = readReplacementEntries(entries);
+      if (next === null) {
+        return { ok: false, reason: REPLACE_REASON };
+      }
+
+      return writeLedger(storage, {
+        entries: next,
+        slots: current.ledger.slots,
+      });
     },
   };
 }

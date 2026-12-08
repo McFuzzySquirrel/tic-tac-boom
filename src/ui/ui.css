@@ -695,3 +695,39 @@ input {
     white-space: nowrap;
   }
 }
+
+.import-dialog {
+  max-width: 440px;
+}
+
+.import-dialog__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-bottom: 1rem;
+}
+
+.import-dialog__file {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.5rem;
+  border: 2px solid #2b2b33;
+  border-radius: 0.6rem;
+  background: #ffffff;
+}
+
+.import-dialog__status {
+  margin: 0 0 1rem;
+  font-weight: 600;
+}
+
+.import-dialog__preview {
+  margin: 0 0 1rem;
+  font-weight: 700;
+}
+
+.import-dialog__error {
+  margin: 0 0 1rem;
+  color: #8c1d18;
+  font-weight: 700;
+}

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 
 import { formatPercent, rankEntries } from "../leaderboard/model";
 import type { LedgerEntry, LedgerStore } from "../leaderboard/store";
+import ImportDialog, { type ImportReplaceResult } from "./ImportDialog";
 
 export interface LeaderboardScreenProps {
   /** The leaderboard reads and writes only through this store API. */
@@ -27,11 +28,13 @@ export default function LeaderboardScreen({ store, onBack }: LeaderboardScreenPr
   );
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [importOpen, setImportOpen] = useState(false);
 
   const headingRef = useRef<HTMLHeadingElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const cancelRef = useRef<HTMLButtonElement>(null);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const importTriggerRef = useRef<HTMLButtonElement>(null);
 
   const rows = rankEntries(entries);
 
@@ -40,6 +43,20 @@ export default function LeaderboardScreen({ store, onBack }: LeaderboardScreenPr
       cancelRef.current?.focus();
     }
   }, [confirmation]);
+
+  function replaceFromImport(entries: readonly LedgerEntry[]): ImportReplaceResult {
+    const result = store.replaceEntries(entries);
+    if (!result.ok) {
+      return { ok: false, reason: result.reason };
+    }
+    setEntries(result.value.entries);
+    return { ok: true };
+  }
+
+  function closeImport(): void {
+    setImportOpen(false);
+    importTriggerRef.current?.focus();
+  }
 
   function openConfirmation(next: Confirmation, trigger: HTMLButtonElement): void {
     triggerRef.current = trigger;
@@ -137,6 +154,14 @@ export default function LeaderboardScreen({ store, onBack }: LeaderboardScreenPr
       )}
 
       <div className="leaderboard__controls">
+        <button
+          ref={importTriggerRef}
+          className="button button--secondary"
+          type="button"
+          onClick={() => setImportOpen(true)}
+        >
+          Import
+        </button>
         <button
           className="button button--danger"
           type="button"
@@ -254,6 +279,10 @@ export default function LeaderboardScreen({ store, onBack }: LeaderboardScreenPr
           </table>
         </div>
       )}
+
+      {importOpen ? (
+        <ImportDialog onReplace={replaceFromImport} onClose={closeImport} />
+      ) : null}
 
       {confirmation === null ? null : (
         <div

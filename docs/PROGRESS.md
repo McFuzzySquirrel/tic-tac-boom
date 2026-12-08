@@ -3,7 +3,7 @@
 ## Current State
 **Phase**: LEADERBOARD-2
 **Status**: In Progress
-**Last Updated**: 2026-12-08T22:59:03.131Z
+**Last Updated**: 2026-12-08T23:00:54.523Z
 **Run ID**: 9ad67f10-e438-4940-b218-07a5324498c8
 **Harness**: freehand
 **Execution Mode**: auto
@@ -27,12 +27,13 @@
   - Files: src/ui/LeaderboardScreen.tsx, src/ui/LeaderboardScreen.test.tsx, src/App.tsx, src/leaderboard/store.test.ts, src/leaderboard/store.ts, src/ui/MatchScreen.tsx, src/ui/StartScreen.tsx, src/ui/ui.css
 - [x] Phase LEADERBOARD-2, Task LB-3: Implement leaderboard export and import parsing (@data-engineer)
   - Files: src/leaderboard/io.ts, src/leaderboard/io.test.ts
+- [x] Phase LEADERBOARD-2, Task LB-4: Add the import preview and replace flow (@ui-engineer)
+  - Files: src/ui/ImportDialog.tsx, src/ui/ImportDialog.test.tsx, src/ui/LeaderboardScreen.tsx, src/leaderboard/store.test.ts, src/leaderboard/store.ts, src/ui/ui.css
 
 ## Current Task
 - None currently running
 
 ## Remaining
-- [ ] Phase LEADERBOARD-2: Phase 2: Files
 - [ ] Phase LEADERBOARD-3: Phase 3: End-to-End Verification
 - [ ] Phase PRESENTATION-1: Phase 1: Visual Identity
 - [ ] Phase PRESENTATION-2: Phase 2: Motion and Sound

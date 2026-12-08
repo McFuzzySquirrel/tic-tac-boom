@@ -477,3 +477,60 @@ describe("resetLedger", () => {
     });
   });
 });
+
+describe("replaceEntries", () => {
+  it("replaces every aggregate in one write and keeps both alias slots", () => {
+    const storage = new MemoryStorage();
+    const store = createLedgerStore(storage);
+    store.recordMatch(makeResult());
+    store.saveSlots({ X: "Alice", O: "Bob" });
+    const writesBefore = storage.writes;
+
+    const replaced = store.replaceEntries([
+      entry({ name: "Zoe", plays: 2, wins: 2 }),
+      entry({ name: "Yuri", plays: 2, draws: 2 }),
+    ]);
+
+    expect(replaced.ok).toBe(true);
+    expect(storage.writes).toBe(writesBefore + 1);
+    expect(store.load().ledger).toEqual({
+      entries: [
+        entry({ name: "Zoe", plays: 2, wins: 2 }),
+        entry({ name: "Yuri", plays: 2, draws: 2 }),
+      ],
+      slots: { X: "Alice", O: "Bob" },
+    });
+  });
+
+  it("rejects invalid replacement records without touching stored data", () => {
+    const storage = new MemoryStorage();
+    const store = createLedgerStore(storage);
+    store.recordMatch(makeResult());
+    const before = storage.values.get(LEDGER_STORAGE_KEY);
+    const writesBefore = storage.writes;
+
+    const replaced = store.replaceEntries([
+      entry({ name: "Zoe", plays: 2, wins: 1 }),
+    ]);
+
+    expect(replaced.ok).toBe(false);
+    expect(storage.values.get(LEDGER_STORAGE_KEY)).toBe(before);
+    expect(storage.writes).toBe(writesBefore);
+  });
+
+  it("reports unavailable storage and write failures without throwing", () => {
+    expect(createLedgerStore(null).replaceEntries([])).toEqual({
+      ok: false,
+      reason: STORAGE_UNAVAILABLE_REASON,
+    });
+
+    const storage = new MemoryStorage();
+    const store = createLedgerStore(storage);
+    storage.failWrites = true;
+
+    expect(store.replaceEntries([])).toEqual({
+      ok: false,
+      reason: STORAGE_WRITE_FAILED_REASON,
+    });
+  });
+});

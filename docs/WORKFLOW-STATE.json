@@ -1,7 +1,7 @@
 {
   "runId": "9ad67f10-e438-4940-b218-07a5324498c8",
   "startedAt": "2026-12-08T22:30:11.024Z",
-  "lastUpdatedAt": "2026-12-08T22:59:03.130Z",
+  "lastUpdatedAt": "2026-12-08T23:00:54.523Z",
   "manifestPath": "/home/mcfuzzysquirrel/Projects/tic-tac-boom/docs/EXECUTION-MANIFEST.json",
   "manifestVersion": "1.0",
   "harness": "freehand",
@@ -409,10 +409,49 @@
     },
     "LB-4": {
       "taskId": "LB-4",
-      "status": "pending",
+      "status": "complete",
       "ownerAgent": "ui-engineer",
-      "attempt": 0,
-      "outputFiles": []
+      "attempt": 1,
+      "outputFiles": [
+        "src/ui/ImportDialog.tsx",
+        "src/ui/ImportDialog.test.tsx",
+        "src/ui/LeaderboardScreen.tsx",
+        "src/leaderboard/store.test.ts",
+        "src/leaderboard/store.ts",
+        "src/ui/ui.css"
+      ],
+      "startedAt": "2026-12-08T22:59:03.159Z",
+      "usage": {
+        "inputTokens": 788347,
+        "outputTokens": 19205,
+        "cacheReadTokens": 751360,
+        "cacheWriteTokens": 0,
+        "costUsd": 0,
+        "source": "harness"
+      },
+      "attemptHistory": [
+        {
+          "attempt": 1,
+          "outcome": "passed",
+          "resultPath": "docs/artifacts/LB-4.2026-12-08T23-00-54-515Z.attempt-1.result.json",
+          "usage": {
+            "inputTokens": 788347,
+            "outputTokens": 19205,
+            "cacheReadTokens": 751360,
+            "cacheWriteTokens": 0,
+            "costUsd": 0,
+            "source": "harness"
+          }
+        }
+      ],
+      "completedAt": "2026-12-08T23:00:54.517Z",
+      "agentOutput": "```forge-result\n{\"summary\":\"Added the import preview and atomic replace flow: Import opens a focus-trapped dialog that parses through the LB-3 codec, shows an inline reason on rejection, previews alias count and summed plays via totalPlays, and performs exactly one replaceEntries store write only on explicit confirmation. Success closes and refreshes the ranked list, cancel/Escape restores focus to Import, and the file input resets after every selection so the same file can be chosen twice.\",\"unresolved\":[],\"decisions\":[\"Added LedgerStore.replaceEntries(entries) as a single setItem replacement that re-validates entries defensively and preserves both remembered alias slots; no UI module touches storage directly.\",\"ImportDialog owns only file selection, codec invocation and preview rendering; the screen owns the store write so parsing and ranking are not reimplemented.\",\"Focus starts on the file input when the dialog opens and moves to Cancel (never Replace) once a preview or rejection appears; Tab is trapped across input and enabled buttons.\",\"Rain-check request tokens ignore stale parses, and the file input value is cleared before awaiting the codec so repeat selections fire change events.\"],\"interfaces\":[\"src/ui/ImportDialog.tsx default-exports ImportDialog({ onReplace, onClose }) with ImportReplaceResult and ImportDialogProps types.\",\"LedgerStore gains replaceEntries(entries: readonly LedgerEntry[]): StoreWriteResult<Ledger>.\",\"LeaderboardScreen renders an Import control in the controls row and mounts ImportDialog.\"],\"tests\":[\"npm test -- src/ui/ImportDialog.test.tsx: 9 passed (exit 0)\",\"npm run typecheck: exit 0\",\"npm test -- src/leaderboard/store.test.ts src/ui/LeaderboardScreen.test.tsx src/App.test.tsx: 49 passed (exit 0)\",\"npm test: 276 passed across 13 files (exit 0)\",\"npm run build: exit 0\"]}\n```\n\nFiles created or changed:\n- `src/ui/ImportDialog.tsx` (new)\n- `src/ui/ImportDialog.test.tsx` (new)\n- `src/ui/LeaderboardScreen.tsx`\n- `src/ui/ui.css`\n- `src/leaderboard/store.ts`\n- `src/leaderboard/store.test.ts`",
+      "artifactId": "work-lb-4-001",
+      "inputArtifactIds": [
+        "work-lb-3-001",
+        "work-lb-2-001",
+        "work-lb-1-001"
+      ]
     },
     "LB-5": {
       "taskId": "LB-5",
