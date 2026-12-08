@@ -1,12 +1,12 @@
 {
   "runId": "9ad67f10-e438-4940-b218-07a5324498c8",
   "startedAt": "2026-12-08T22:30:11.024Z",
-  "lastUpdatedAt": "2026-12-08T23:09:54.249Z",
+  "lastUpdatedAt": "2026-12-08T23:13:36.602Z",
   "manifestPath": "/home/mcfuzzysquirrel/Projects/tic-tac-boom/docs/EXECUTION-MANIFEST.json",
   "manifestVersion": "1.0",
   "harness": "freehand",
   "status": "running",
-  "currentPhase": "PRESENTATION-1",
+  "currentPhase": "PRESENTATION-2",
   "tasks": {
     "GAME-1": {
       "taskId": "GAME-1",
@@ -564,10 +564,46 @@
     },
     "FX-2": {
       "taskId": "FX-2",
-      "status": "pending",
+      "status": "complete",
       "ownerAgent": "presentation-engineer",
-      "attempt": 0,
-      "outputFiles": []
+      "attempt": 1,
+      "outputFiles": [
+        "src/styles/motion.css",
+        "src/ui/Board.tsx",
+        "src/ui/MatchScreen.tsx",
+        "src/ui/motion.test.tsx",
+        "src/ui/ui.css"
+      ],
+      "startedAt": "2026-12-08T23:09:54.282Z",
+      "usage": {
+        "inputTokens": 2147510,
+        "outputTokens": 38509,
+        "cacheReadTokens": 2093568,
+        "cacheWriteTokens": 0,
+        "costUsd": 0,
+        "source": "harness"
+      },
+      "attemptHistory": [
+        {
+          "attempt": 1,
+          "outcome": "passed",
+          "resultPath": "docs/artifacts/FX-2.2026-12-08T23-13-36-594Z.attempt-1.result.json",
+          "usage": {
+            "inputTokens": 2147510,
+            "outputTokens": 38509,
+            "cacheReadTokens": 2093568,
+            "cacheWriteTokens": 0,
+            "costUsd": 0,
+            "source": "harness"
+          }
+        }
+      ],
+      "completedAt": "2026-12-08T23:13:36.596Z",
+      "agentOutput": "Implemented FX-2. Placement squash, winning-line highlight and winner celebration are in place, with animation-end cleanup, rematch cleanup and a reactive reduced-motion path exposed through `data-motion` on the board. All required checks pass.\n\n**Files created**\n- `src/styles/motion.css`\n- `src/ui/motion.test.tsx`\n\n**Files changed**\n- `src/ui/Board.tsx`\n- `src/ui/MatchScreen.tsx`\n- `src/ui/ui.css`\n\n**Validation run**\n- `npm test -- src/ui/motion.test.tsx` — 9 tests passed\n- `npm run typecheck` — exit 0\n- `npm run build` — production build succeeded\n- `npm test` — 291 tests across 15 files passed\n- Related component tests (`MatchScreen`, `BoardPreview`, `App`) — 22 tests passed\n\n```forge-result\n{\"summary\":\"Added 200ms placement squash-and-stretch, staggered winning-line highlighting, and a 600ms winner celebration with animationend and rematch cleanup. Reduced motion is tracked reactively through matchMedia, removes scaling and celebration classes, caps transitions at 150ms, and leaves the static winning-line highlight and winner banner. motion.css animates only transform, opacity and filter.\",\"unresolved\":[],\"decisions\":[\"Board exports useReducedMotion, subscribes to matchMedia change events, and exposes data-motion as full or reduced.\",\"Placement is detected by comparing consecutive boards; native animationend listeners clear the transient placement and celebration classes so cleanup does not depend on React synthetic animation support.\",\"MatchScreen derives the winning line from the engine outcome and only applies the celebration class for a real win with full motion allowed.\"],\"interfaces\":[\"Board accepts winningLine?: readonly number[] and renders data-motion=full|reduced.\",\"Motion class contract: board__square--placing, board__square--win with data-win-order 0-2, and result--celebrating.\",\"Board exports useReducedMotion() for components that need the same reactive preference.\"],\"tests\":[\"npm test -- src/ui/motion.test.tsx: 9 passed\",\"npm run typecheck: exit 0\",\"npm run build: exit 0\",\"npm test: 291 passed across 15 files\",\"npm test -- src/ui/MatchScreen.test.tsx src/ui/BoardPreview.test.tsx src/App.test.tsx: 22 passed\"]}\n```",
+      "artifactId": "work-fx-2-001",
+      "inputArtifactIds": [
+        "work-fx-1-001"
+      ]
     },
     "FX-3": {
       "taskId": "FX-3",
@@ -691,15 +727,26 @@
     },
     "PRESENTATION-1": {
       "phaseId": "PRESENTATION-1",
-      "status": "running",
+      "status": "complete",
       "contractFingerprint": "{\"title\":\"Phase 1: Visual Identity\",\"description\":\"```forge-task {   \\\"id\\\": \\\"FX-1\\\",\",\"completionPolicy\":\"strict\",\"dependencies\":[\"GAMEPLAY-CORE-3\",\"LEADERBOARD-3\"],\"requiredOutputs\":[\"src/styles/theme.css\",\"src/ui/Mark.tsx\",\"src/ui/Board.tsx\",\"src/ui/BoardPreview.tsx\",\"src/ui/BoardPreview.test.tsx\",\"src/ui/StartScreen.tsx\",\"src/ui/MatchScreen.tsx\",\"src/ui/LeaderboardScreen.tsx\",\"src/App.tsx\"],\"validationCommands\":[],\"tasks\":[{\"id\":\"FX-1\",\"title\":\"Apply the cartoon theme and add a board preview\",\"description\":\"Create the theme tokens and cartoon visuals: palette, spacing, outlines, chunky X and O marks, bomb with fuse, board frame, buttons and leader crown. Apply them through classes on the start, match and leaderboard screens without changing behaviour. Add a development-only board preview reachable solely with ?preview=board that shows a filled board with an X, an O, a bomb mid-fuse and a fizzle puff for visual review. Use the system font stack and inline SVG or CSS only. Do not add animation, audio or reduced-motion behaviour.\",\"ownerAgent\":\"presentation-engineer\",\"required\":true,\"dependencies\":[\"LB-2\"],\"expectedOutputs\":[\"src/styles/theme.css\",\"src/ui/Mark.tsx\",\"src/ui/Board.tsx\",\"src/ui/BoardPreview.tsx\",\"src/ui/BoardPreview.test.tsx\",\"src/ui/StartScreen.tsx\",\"src/ui/MatchScreen.tsx\",\"src/ui/LeaderboardScreen.tsx\",\"src/App.tsx\"],\"validationCommands\":[\"npm test -- src/ui/BoardPreview.test.tsx\",\"npm run typecheck\",\"npm run build\"],\"contract\":{\"version\":1,\"kind\":\"implementation\",\"requirements\":[\"FX-FR-01: Apply one cartoon visual language across the start, match and leaderboard screens: saturated palette, heavy rounded typography from the system font stack, chunky X and O marks with dark outlines, a round bomb with a sparking fuse, a grid frame, and the leader marked with a crown as well as colour.\",\"PRD-ACC-03: All text meets WCAG 2.1 AA contrast of at least 4.5:1 against its background, including text over the cartoon palette.\",\"PRD-NFR-02: After the first load the game makes zero outbound network requests: no remote fonts, images, audio files, analytics or error reporting. All assets are bundled or generated in code.\"],\"acceptanceCriteria\":[\"Every screen uses theme tokens for colour and no inline palette values remain\",\"The preview renders nine squares, an X, an O, a bomb with fuse and a fizzle puff, and is reachable only with ?preview=board in a development build\",\"No font, image or audio is loaded from a remote URL\",\"The crown has an accessible text name and the active-player style is not colour alone\"],\"constraints\":[\"No external assets or icon packages\",\"Preview route must not appear in a production build\"],\"references\":[\"docs/features/presentation.md#4. UI / Interaction Design\",\"docs/features/presentation.md#FX-FR-01\",\"docs/PRD.md#PRD-ACC-03\",\"docs/PRD.md#PRD-NFR-02\"]}}]}",
-      "updatedAt": "2026-12-08T23:04:51.711Z"
+      "updatedAt": "2026-12-08T23:09:54.281Z",
+      "validationEvidence": [
+        "output exists: src/styles/theme.css",
+        "output exists: src/ui/Mark.tsx",
+        "output exists: src/ui/Board.tsx",
+        "output exists: src/ui/BoardPreview.tsx",
+        "output exists: src/ui/BoardPreview.test.tsx",
+        "output exists: src/ui/StartScreen.tsx",
+        "output exists: src/ui/MatchScreen.tsx",
+        "output exists: src/ui/LeaderboardScreen.tsx",
+        "output exists: src/App.tsx"
+      ]
     },
     "PRESENTATION-2": {
       "phaseId": "PRESENTATION-2",
-      "status": "pending",
+      "status": "running",
       "contractFingerprint": "{\"title\":\"Phase 2: Motion and Sound\",\"description\":\"```forge-task {   \\\"id\\\": \\\"FX-2\\\",\",\"completionPolicy\":\"strict\",\"dependencies\":[\"PRESENTATION-1\"],\"requiredOutputs\":[\"src/styles/motion.css\",\"src/ui/Board.tsx\",\"src/ui/MatchScreen.tsx\",\"src/ui/motion.test.tsx\",\"src/ui/BombSequence.tsx\",\"src/ui/BombSequence.test.tsx\",\"src/audio/audio.ts\",\"src/audio/audio.test.ts\",\"src/ui/MuteToggle.tsx\",\"src/ui/MuteToggle.test.tsx\"],\"validationCommands\":[],\"tasks\":[{\"id\":\"FX-2\",\"title\":\"Animate placement and winning line with reduced motion\",\"description\":\"Add the placement squash-and-stretch and the winning-line highlight and celebration, with class cleanup on animation end and on rematch. Read prefers-reduced-motion through matchMedia, keep it reactive to changes, and in reduced mode remove scaling and celebration motion while leaving a static winner banner and the highlighted line. Animate only transform, opacity and filter, and expose data-motion on the board. Do not time the bomb sequence or touch audio.\",\"ownerAgent\":\"presentation-engineer\",\"required\":true,\"dependencies\":[\"FX-1\"],\"expectedOutputs\":[\"src/styles/motion.css\",\"src/ui/Board.tsx\",\"src/ui/MatchScreen.tsx\",\"src/ui/motion.test.tsx\"],\"validationCommands\":[\"npm test -- src/ui/motion.test.tsx\",\"npm run typecheck\"],\"contract\":{\"version\":1,\"kind\":\"implementation\",\"requirements\":[\"FX-FR-02: Animate a placement with a 200ms squash-and-stretch scale, and a win with a line highlight plus a celebration of no more than 600ms. Animations may not block the next input beyond their own duration and must be skippable under reduced motion.\",\"FX-FR-06: Under prefers-reduced-motion disable screen shake, particle bursts and scaling celebrations, cap transitions at 150ms, shorten the bomb telegraph to a static 250ms highlight, and keep the FIZZLE label and all turn information visible.\",\"FX-FR-07: Animate only transform, opacity and filter; do not animate width, height, top, left, margin or other layout properties, and do not run a JavaScript frame loop for effects.\",\"PRD-ACC-06: Honour prefers-reduced-motion: disable screen shake, particle bursts and scaling celebrations, cap transitions at 150ms, and shorten the bomb telegraph to 250ms without removing the target highlight.\",\"PRD-NFR-01: Animations run at 60fps on a mid-range phone: animate only transform, opacity and filter; no layout-triggering properties; the initial load is under one second on broadband.\"],\"acceptanceCriteria\":[\"A placement applies the squash class and removes it after the animation end event\",\"A win highlights exactly the three winning cells and shows the winner banner\",\"With reduced motion emulated, data-motion is reduced, no shake or scale class is applied, and the winner banner and line highlight still render\",\"Rematch clears placement, win and celebration classes\",\"motion.css animates only transform, opacity and filter\"],\"constraints\":[\"No JavaScript animation loop\",\"Media-query changes are observed without a page reload\"],\"references\":[\"docs/features/presentation.md#FX-FR-02\",\"docs/features/presentation.md#FX-FR-06\",\"docs/features/presentation.md#FX-FR-07\",\"docs/PRD.md#PRD-ACC-06\",\"docs/PRD.md#PRD-NFR-01\"]}},{\"id\":\"FX-3\",\"title\":\"Sequence the bomb telegraph and burst\",\"description\":\"Replace the immediate commit of a pending bomb with one timed sequence: highlight the target, run the 900ms fuse, commit the engine's fixed outcome at the burst start, show a 400ms burst with KA-BOOM or a fizzle puff with FIZZLE, and unlock input only after the sequence ends. Keep the whole sequence at or under 1.4 seconds, drive it with JS timers in one component so fake clocks control it, cancel cleanly on unmount or quit, and under reduced motion use a static 250ms highlight with no shake or particles. Do not compute outcomes or change the board yourself.\",\"ownerAgent\":\"presentation-engineer\",\"required\":true,\"dependencies\":[\"FX-2\"],\"expectedOutputs\":[\"src/ui/BombSequence.tsx\",\"src/ui/BombSequence.test.tsx\",\"src/ui/MatchScreen.tsx\"],\"validationCommands\":[\"npm test -- src/ui/BombSequence.test.tsx\",\"npm run typecheck\"],\"contract\":{\"version\":1,\"kind\":\"implementation\",\"requirements\":[\"FX-FR-03: Sequence a detonation as a glowing target square, a rising fuse of 900ms, and a 400ms burst with screen shake and a KA-BOOM label, or a fizzle puff with a visible FIZZLE label. Keep the board locked from roll until the sequence ends, keep the whole sequence at or under 1.4 seconds, and never alter the outcome the engine already fixed.\",\"FX-FR-06: Under prefers-reduced-motion disable screen shake, particle bursts and scaling celebrations, cap transitions at 150ms, shorten the bomb telegraph to a static 250ms highlight, and keep the FIZZLE label and all turn information visible.\",\"PRD-ACC-05: Every audio cue has a visible counterpart: detonation and fizzle are labeled on the board, mute state is shown, and the win has an on-screen announcement.\",\"PRD-ACC-06: Honour prefers-reduced-motion: disable screen shake, particle bursts and scaling celebrations, cap transitions at 150ms, and shorten the bomb telegraph to 250ms without removing the target highlight.\"],\"acceptanceCriteria\":[\"Advancing the fake clock by 900ms commits the pending bomb exactly once and not before the boundary\",\"The board stays locked from roll until the sequence ends, then accepts a placement\",\"A hit shows KA-BOOM at burst start while a fizzle shows the FIZZLE label for its full duration\",\"Under reduced motion the highlight lasts 250ms, no shake class appears, and the FIZZLE label remains\",\"Quitting during a sequence clears every timer and produces no commit afterwards\"],\"constraints\":[\"The sequence reads outcome and target from the engine and never recalculates them\",\"No CSS animation governs when the engine commits\"],\"references\":[\"docs/features/gameplay-core.md#GAME-FR-05\",\"docs/features/presentation.md#FX-FR-03\",\"docs/features/presentation.md#FX-FR-06\",\"docs/PRD.md#PRD-ACC-05\",\"docs/PRD.md#PRD-ACC-06\"]}},{\"id\":\"FX-4\",\"title\":\"Synthesize sound cues and persist the mute toggle\",\"description\":\"Implement the Web Audio cue engine with placement, fuse, boom, fizzle and win fanfare, created lazily, resumed on the first user gesture, and silent when the API is unavailable. Add the mute toggle beside Quit match with an accessible pressed state, persist it in tictacboom.settings.v1, apply it immediately including a fuse already playing, and default to unmuted. Keep all cues under 500ms with the boom loudest and placement quietest. Do not reference audio files or remote media.\",\"ownerAgent\":\"presentation-engineer\",\"required\":true,\"dependencies\":[\"FX-3\"],\"expectedOutputs\":[\"src/audio/audio.ts\",\"src/audio/audio.test.ts\",\"src/ui/MuteToggle.tsx\",\"src/ui/MuteToggle.test.tsx\",\"src/ui/MatchScreen.tsx\"],\"validationCommands\":[\"npm test -- src/audio/audio.test.ts src/ui/MuteToggle.test.tsx\",\"npm run typecheck\"],\"contract\":{\"version\":1,\"kind\":\"implementation\",\"requirements\":[\"FX-FR-04: Synthesize five cues with the Web Audio API and no audio files: placement blip, rising fuse, filtered-noise boom, hissing fizzle, and a short three-note win fanfare. Resume the audio context on the first user gesture and degrade silently when audio is unavailable.\",\"FX-FR-05: Show a mute toggle on the match screen with an accessible pressed state, default to unmuted, persist the choice in tictacboom.settings.v1, and apply it immediately to every cue including the fuse in progress.\",\"PRD-ACC-05: Every audio cue has a visible counterpart: detonation and fizzle are labeled on the board, mute state is shown, and the win has an on-screen announcement.\",\"PRD-NFR-02: After the first load the game makes zero outbound network requests: no remote fonts, images, audio files, analytics or error reporting. All assets are bundled or generated in code.\"],\"acceptanceCriteria\":[\"Each of the five cues schedules its own nodes and returns without throwing when the context is suspended\",\"Placement, fuse, boom, fizzle and fanfare are wired to their gameplay events exactly once per event\",\"Toggling mute stops an in-progress fuse, suppresses later cues and survives a reload through the settings key\",\"The toggle exposes aria-pressed and an accessible name that flips between mute and unmute\",\"No audio file, URL or remote request is used\"],\"constraints\":[\"Never create an AudioContext before a user gesture\",\"Audio failure must not surface an error to the player\",\"PRD-CON-01: Use React 19.3.1, TypeScript 7.0.2, Vite 8.4.2, Vitest 5.1.2 and Playwright 1.65.2 at the versions in Section 6.1; add no runtime dependency beyond React and React DOM without explicit approval.\"],\"references\":[\"docs/features/presentation.md#4. UI / Interaction Design\",\"docs/features/presentation.md#FX-FR-04\",\"docs/features/presentation.md#FX-FR-05\",\"docs/PRD.md#PRD-ACC-05\",\"docs/PRD.md#PRD-NFR-02\",\"docs/PRD.md#PRD-CON-01\"]}}]}",
-      "updatedAt": "2026-12-08T22:30:11.024Z"
+      "updatedAt": "2026-12-08T23:09:54.281Z"
     },
     "PRESENTATION-3": {
       "phaseId": "PRESENTATION-3",

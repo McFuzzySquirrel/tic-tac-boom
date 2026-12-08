@@ -522,6 +522,15 @@ h3,
   background: var(--colour-locked);
 }
 
+/* Persistent winning-line highlight. motion.css adds the transient pulse on
+   top; the fill stays visible under reduced motion after that is removed. */
+.board__square--win {
+  background: var(--colour-active);
+  box-shadow:
+    inset 0 0 0 var(--outline) var(--colour-active-accent),
+    inset 0 -4px 0 var(--colour-paper-deep);
+}
+
 .board__square[data-mark="X"] {
   color: var(--colour-x);
 }

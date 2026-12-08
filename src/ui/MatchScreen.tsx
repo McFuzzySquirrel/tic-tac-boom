@@ -6,7 +6,7 @@ import {
   type KeyboardEvent,
 } from "react";
 
-import { canPlace, type Mark } from "../game/board";
+import { WINNING_LINES, canPlace, type Mark } from "../game/board";
 import type { BombEvent } from "../game/bomb";
 import {
   type MatchResult,
@@ -19,8 +19,9 @@ import {
   rollForTurn,
 } from "../game/match";
 import { createRngFromSeedParam, type Rng } from "../game/rng";
-import Board from "./Board";
+import Board, { useReducedMotion } from "./Board";
 import { Mark as MarkVisual } from "./Mark";
+import "../styles/motion.css";
 
 /**
  * How long a fixed bomb stays pending before its outcome is committed.
@@ -88,6 +89,16 @@ function rngFromLocation(): Rng {
   return createRngFromSeedParam(new URLSearchParams(window.location.search).get("seed"));
 }
 
+/** The engine's winning line, located for presentation only. */
+function findWinningLine(
+  board: MatchState["board"],
+  mark: Mark,
+): readonly [number, number, number] | undefined {
+  return WINNING_LINES.find(
+    ([a, b, c]) => board[a] === mark && board[b] === mark && board[c] === mark,
+  );
+}
+
 function bombSentence(event: BombEvent, aliasX: string, aliasO: string): string {
   const square = event.square + 1;
   if (event.outcome === "fizzle") {
@@ -117,15 +128,53 @@ export default function MatchScreen({
   );
   const [quitOpen, setQuitOpen] = useState(false);
   const [boardFocusKey, setBoardFocusKey] = useState(0);
+  const [celebrating, setCelebrating] = useState(false);
+  const reducedMotion = useReducedMotion();
 
   const quitButtonRef = useRef<HTMLButtonElement>(null);
   const keepPlayingRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const resultHeadingRef = useRef<HTMLHeadingElement>(null);
+  const resultRef = useRef<HTMLElement>(null);
   const notifiedResultRef = useRef<MatchState | null>(null);
 
   const pendingBomb = match.phase === "awaiting-bomb" ? match.pendingBomb : null;
   const finished = match.phase === "finished";
+  const winningLine =
+    match.outcome === "X" || match.outcome === "O"
+      ? findWinningLine(match.board, match.outcome)
+      : undefined;
+
+  // Start the banner celebration only for a real win with motion allowed.
+  // Rematches, draws and reduced motion all clear it.
+  useEffect(() => {
+    setCelebrating(
+      match.phase === "finished" &&
+        (match.outcome === "X" || match.outcome === "O") &&
+        !reducedMotion,
+    );
+  }, [match.phase, match.outcome, reducedMotion]);
+
+  // The celebration class is transient; a native animationend listener clears
+  // it without tying any gameplay step to CSS.
+  useEffect(() => {
+    if (!celebrating) {
+      return;
+    }
+    const node = resultRef.current;
+    if (!node) {
+      return;
+    }
+    const handleAnimationEnd = (event: Event): void => {
+      const animationName = (event as AnimationEvent).animationName;
+      if (animationName && animationName !== "result-celebrate") {
+        return;
+      }
+      setCelebrating(false);
+    };
+    node.addEventListener("animationend", handleAnimationEnd);
+    return () => node.removeEventListener("animationend", handleAnimationEnd);
+  }, [celebrating]);
 
   // Commit the fixed pending bomb after a short, observable lock.
   useEffect(() => {
@@ -270,11 +319,16 @@ export default function MatchScreen({
           disabled={pendingBomb !== null || finished}
           onPlace={(square) => dispatch({ type: "place", square })}
           focusKey={boardFocusKey}
+          winningLine={winningLine}
         />
       </div>
 
       {finished ? (
-        <section className="result" aria-labelledby="result-heading">
+        <section
+          ref={resultRef}
+          className={celebrating ? "result result--celebrating" : "result"}
+          aria-labelledby="result-heading"
+        >
           <h2 id="result-heading" ref={resultHeadingRef} tabIndex={-1}>
             {match.outcome === "draw" ? "It's a draw!" : `${winnerAlias} wins!`}
           </h2>

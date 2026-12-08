@@ -1,0 +1,110 @@
+/*
+ * Motion for Tic Tac Boom.
+ *
+ * Timing budget: placement 200ms, winning line 320ms per cell with a 90ms
+ * stagger, and the winner banner celebration 600ms. Every animated property is
+ * transform, opacity or filter; no layout property and no JS frame loop is
+ * involved. The engine commits outcomes independently of these animations.
+ */
+
+/* A placed mark squashes in and settles over 200ms. The class is transient:
+   Board removes it on animationend or when the board changes. */
+@keyframes board-place {
+  0% {
+    transform: scale(0.8);
+  }
+
+  55% {
+    transform: scale(1.05);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* The winning cells light up in reader order, then settle into the static
+   highlight supplied by ui.css. */
+@keyframes board-win-cell {
+  0% {
+    transform: scale(1);
+    filter: brightness(1);
+    opacity: 1;
+  }
+
+  45% {
+    transform: scale(1.08);
+    filter: brightness(1.35);
+    opacity: 1;
+  }
+
+  100% {
+    transform: scale(1);
+    filter: brightness(1);
+    opacity: 1;
+  }
+}
+
+/* The winner banner pops in alongside the settling line, for 600ms at most. */
+@keyframes result-celebrate {
+  0% {
+    transform: translateY(8px) scale(0.92);
+    opacity: 0;
+  }
+
+  60% {
+    transform: translateY(-2px) scale(1.02);
+    opacity: 1;
+  }
+
+  100% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+.board__square--placing {
+  animation: board-place 200ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+
+.board__square--win {
+  animation: board-win-cell 320ms ease-out both;
+}
+
+.board__square--win[data-win-order="1"] {
+  animation-delay: 90ms;
+}
+
+.board__square--win[data-win-order="2"] {
+  animation-delay: 180ms;
+}
+
+.result--celebrating {
+  animation: result-celebrate 600ms cubic-bezier(0.2, 0.9, 0.3, 1.1) both;
+}
+
+/*
+ * Reduced motion keeps the static target and winning-line highlights and the
+ * winner banner, but removes every scale and pop. Transitions are capped at
+ * 150ms. The attribute selector mirrors the data-motion state the board
+ * exposes so the override applies even before the media query is re-evaluated.
+ */
+.board[data-motion="reduced"] .board__square--placing,
+.board[data-motion="reduced"] .board__square--win {
+  animation: none;
+  transition-duration: 150ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .board__square--placing,
+  .board__square--win,
+  .result--celebrating {
+    animation: none;
+  }
+
+  .board,
+  .board__square,
+  .result {
+    transition-duration: 150ms;
+  }
+}
