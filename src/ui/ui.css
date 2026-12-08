@@ -314,3 +314,35 @@ input {
     max-width: 480px;
   }
 }
+
+/* Non-blocking storage or ledger notice above the active screen. */
+.notice {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+  width: calc(100% - 2rem);
+  max-width: 420px;
+  margin: 1rem auto 0;
+  padding: 0.75rem 1rem;
+  color: #3d2b00;
+  background: #fff3cd;
+  border: 2px solid #8a5a00;
+  border-radius: 0.5rem;
+}
+
+.notice__message {
+  margin: 0;
+}
+
+.notice__dismiss {
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  color: #3d2b00;
+  background: #ffffff;
+  border: 2px solid #3d2b00;
+  border-radius: 0.5rem;
+  cursor: pointer;
+}

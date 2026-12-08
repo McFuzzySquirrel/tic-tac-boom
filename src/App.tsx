@@ -1,60 +1,116 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import type { MatchResult } from "./game/match";
 import type { Rng } from "./game/rng";
+import {
+  STORAGE_WRITE_FAILED_REASON,
+  createLedgerStore,
+  type LedgerStore,
+} from "./leaderboard/store";
 import MatchScreen from "./ui/MatchScreen";
+import Notice from "./ui/Notice";
 import StartScreen, { type AliasSlots } from "./ui/StartScreen";
 import "./ui/ui.css";
 
 export interface AppProps {
-  /** Last aliases used in each slot; supplied by the data layer once wired. */
+  /** Last aliases used in each slot; takes precedence over stored slots. */
   rememberedAliases?: AliasSlots | undefined;
-  /** Called once for each finished match, for the caller's recording path. */
+  /** Called once for each finished match, after the ledger write is attempted. */
   onMatchFinished?: ((result: MatchResult) => void) | undefined;
   /** Injected in tests; production uses the URL seed or Math.random. */
   rng?: Rng | undefined;
+  /** Injected in tests; production uses this browser's local storage. */
+  store?: LedgerStore | undefined;
 }
 
 type View =
   | { kind: "start"; aliases: AliasSlots }
   | { kind: "match"; aliases: AliasSlots };
 
-const EMPTY_ALIASES: AliasSlots = { X: "", O: "" };
+interface Boot {
+  store: LedgerStore;
+  slots: AliasSlots;
+  notice: string | null;
+}
+
+function boot(storeProp: LedgerStore | undefined, remembered: AliasSlots | undefined): Boot {
+  const store = storeProp ?? createLedgerStore();
+  const loaded = store.load();
+  return {
+    store,
+    slots: remembered ?? { ...loaded.ledger.slots },
+    notice: loaded.status === "reset" ? loaded.reason : null,
+  };
+}
 
 /**
- * Composition root. Navigation is plain in-memory state: the start screen
- * hands two validated aliases to the match screen, and quitting or changing
- * players returns to the start screen with those aliases prefilled.
+ * Composition root. Navigation is plain in-memory state; the ledger store is
+ * wired here so a finished match is recorded exactly once, remembered aliases
+ * prefill the start screen, and storage trouble only surfaces a dismissible
+ * notice instead of interrupting play.
  */
-export default function App({ rememberedAliases, onMatchFinished, rng }: AppProps) {
-  const [view, setView] = useState<View>({
-    kind: "start",
-    aliases: rememberedAliases ?? EMPTY_ALIASES,
-  });
+export default function App({
+  rememberedAliases,
+  onMatchFinished,
+  rng,
+  store: storeProp,
+}: AppProps) {
+  const [booted] = useState(() => boot(storeProp, rememberedAliases));
+  const [view, setView] = useState<View>({ kind: "start", aliases: booted.slots });
+  const [notice, setNotice] = useState<string | null>(booted.notice);
+  // The same finished-match object is handed over at most once, even if a
+  // caller re-renders or the completion effect is observed twice.
+  const recordedRef = useRef<MatchResult | null>(null);
 
   function returnToStart(aliases: AliasSlots): void {
     setView({ kind: "start", aliases });
   }
 
-  if (view.kind === "start") {
-    return (
-      <StartScreen
-        rememberedAliases={view.aliases}
-        onStart={(aliasX, aliasO) => {
-          setView({ kind: "match", aliases: { X: aliasX, O: aliasO } });
-        }}
-      />
-    );
+  function startMatch(aliasX: string, aliasO: string): void {
+    const slots = { X: aliasX, O: aliasO };
+    const saved = booted.store.saveSlots(slots);
+    if (!saved.ok) {
+      setNotice(saved.reason);
+    }
+    setView({ kind: "match", aliases: slots });
+  }
+
+  function finishMatch(result: MatchResult): void {
+    if (recordedRef.current !== result) {
+      recordedRef.current = result;
+      try {
+        const saved = booted.store.recordMatch(result);
+        if (!saved.ok) {
+          setNotice(saved.reason);
+        }
+      } catch {
+        // A store that throws unexpectedly must not take the game down.
+        setNotice(STORAGE_WRITE_FAILED_REASON);
+      }
+    }
+    onMatchFinished?.(result);
   }
 
   return (
-    <MatchScreen
-      aliasX={view.aliases.X}
-      aliasO={view.aliases.O}
-      onQuit={() => returnToStart(view.aliases)}
-      onChangePlayers={() => returnToStart(view.aliases)}
-      onMatchFinished={onMatchFinished}
-      rng={rng}
-    />
+    <>
+      {notice === null ? null : (
+        <Notice message={notice} onDismiss={() => setNotice(null)} />
+      )}
+      {view.kind === "start" ? (
+        <StartScreen
+          rememberedAliases={view.aliases}
+          onStart={startMatch}
+        />
+      ) : (
+        <MatchScreen
+          aliasX={view.aliases.X}
+          aliasO={view.aliases.O}
+          onQuit={() => returnToStart(view.aliases)}
+          onChangePlayers={() => returnToStart(view.aliases)}
+          onMatchFinished={finishMatch}
+          rng={rng}
+        />
+      )}
+    </>
   );
 }
