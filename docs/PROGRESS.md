@@ -1,9 +1,9 @@
 # Project Progress
 
 ## Current State
-**Phase**: LEADERBOARD-1
+**Phase**: LEADERBOARD-2
 **Status**: In Progress
-**Last Updated**: 2026-12-08T22:56:30.718Z
+**Last Updated**: 2026-12-08T22:59:03.131Z
 **Run ID**: 9ad67f10-e438-4940-b218-07a5324498c8
 **Harness**: freehand
 **Execution Mode**: auto
@@ -25,6 +25,8 @@
   - Files: src/leaderboard/model.ts, src/leaderboard/model.test.ts
 - [x] Phase LEADERBOARD-1, Task LB-2: Build the leaderboard screen and management controls (@ui-engineer)
   - Files: src/ui/LeaderboardScreen.tsx, src/ui/LeaderboardScreen.test.tsx, src/App.tsx, src/leaderboard/store.test.ts, src/leaderboard/store.ts, src/ui/MatchScreen.tsx, src/ui/StartScreen.tsx, src/ui/ui.css
+- [x] Phase LEADERBOARD-2, Task LB-3: Implement leaderboard export and import parsing (@data-engineer)
+  - Files: src/leaderboard/io.ts, src/leaderboard/io.test.ts
 
 ## Current Task
 - None currently running

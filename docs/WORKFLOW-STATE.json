@@ -1,12 +1,12 @@
 {
   "runId": "9ad67f10-e438-4940-b218-07a5324498c8",
   "startedAt": "2026-12-08T22:30:11.024Z",
-  "lastUpdatedAt": "2026-12-08T22:56:30.717Z",
+  "lastUpdatedAt": "2026-12-08T22:59:03.130Z",
   "manifestPath": "/home/mcfuzzysquirrel/Projects/tic-tac-boom/docs/EXECUTION-MANIFEST.json",
   "manifestVersion": "1.0",
   "harness": "freehand",
   "status": "running",
-  "currentPhase": "LEADERBOARD-1",
+  "currentPhase": "LEADERBOARD-2",
   "tasks": {
     "GAME-1": {
       "taskId": "GAME-1",
@@ -368,10 +368,44 @@
     },
     "LB-3": {
       "taskId": "LB-3",
-      "status": "pending",
+      "status": "complete",
       "ownerAgent": "data-engineer",
-      "attempt": 0,
-      "outputFiles": []
+      "attempt": 1,
+      "outputFiles": [
+        "src/leaderboard/io.ts",
+        "src/leaderboard/io.test.ts"
+      ],
+      "startedAt": "2026-12-08T22:56:30.752Z",
+      "usage": {
+        "inputTokens": 881903,
+        "outputTokens": 29157,
+        "cacheReadTokens": 844160,
+        "cacheWriteTokens": 0,
+        "costUsd": 0,
+        "source": "harness"
+      },
+      "attemptHistory": [
+        {
+          "attempt": 1,
+          "outcome": "passed",
+          "resultPath": "docs/artifacts/LB-3.2026-12-08T22-59-03-123Z.attempt-1.result.json",
+          "usage": {
+            "inputTokens": 881903,
+            "outputTokens": 29157,
+            "cacheReadTokens": 844160,
+            "cacheWriteTokens": 0,
+            "costUsd": 0,
+            "source": "harness"
+          }
+        }
+      ],
+      "completedAt": "2026-12-08T22:59:03.124Z",
+      "agentOutput": "Implemented the leaderboard file codec and its full validation test suite.\n\n**Files created**\n- `src/leaderboard/io.ts`\n- `src/leaderboard/io.test.ts`\n\n**What it provides**\n- `createLeaderboardFile`, `serializeLeaderboardFile`, `exportFileName` — schemaVersion 1, ISO `exportedAt`, exact entry fields, dated filename.\n- `downloadLeaderboardFile` — injectable anchor/object-URL/revoke scheduler; revokes only after the click, on the next task by default.\n- `parseLeaderboardText` / `parseLeaderboardFile` — size-first validation, typed success/readable rejection, no storage access.\n\n**Actual validation output**\n- `npm test -- src/leaderboard/io.test.ts` — 36 tests passed.\n- `npm test -- src/leaderboard/io.test.ts src/leaderboard/store.test.ts src/leaderboard/model.test.ts` — 83 tests passed.\n- `npm test` — 264 tests passed across 12 files.\n- `npm run typecheck` — exit 0.\n\n```forge-result\n{\"summary\":\"Implemented the leaderboard file codec with versioned serialization, dated injectable downloads, byte-accurate 1 MiB enforcement, complete LB-FR-05 validation, and a 36-test rejection/round-trip suite; focused, full unit and typecheck checks pass.\",\"unresolved\":[],\"decisions\":[\"Imports are checked in order: byte size, JSON syntax, schemaVersion, exportedAt, aliases array, alias count, name, counters, arithmetic, then duplicates.\",\"The limit is enforced on UTF-8 bytes via TextEncoder and file.size; exactly 1 MiB is accepted and one byte more is rejected.\",\"exportedAt is required and must be an ISO-8601 date-time with a timezone designator; unsupported versions are rejected, never migrated.\",\"Alias display spelling is preserved exactly, while duplicate identity uses trimmed case-insensitive comparison.\",\"Counters must be safe non-negative integers summing wins + draws + losses to plays; invalid arithmetic is rejected rather than repaired.\",\"The object URL is revoked on the next task after the click; anchor creation, URL creation/revocation and scheduling are all injectable.\",\"The module never imports storage or performs storage I/O, so rejected files cannot alter the ledger.\"],\"interfaces\":[\"src/leaderboard/io.ts exports MAX_IMPORT_BYTES=1048576, MAX_ALIASES=500, LeaderboardFile, LeaderboardParseResult, LeaderboardDownloadResult, DownloadAnchor and LeaderboardDownloadOptions.\",\"parseLeaderboardText(text): LeaderboardParseResult and parseLeaderboardFile(file): Promise<LeaderboardParseResult> return { ok: true, entries } or { ok: false, reason }.\",\"createLeaderboardFile(entries, now?) and serializeLeaderboardFile(entries, now?) produce the schemaVersion 1 contract.\",\"exportFileName(date?) returns tic-tac-boom-leaderboard-YYYY-MM-DD.json; downloadLeaderboardFile(entries, options?) returns { ok: true, fileName, url } or a readable failure.\"],\"tests\":[\"npm test -- src/leaderboard/io.test.ts: 36 passed\",\"npm test -- src/leaderboard/io.test.ts src/leaderboard/store.test.ts src/leaderboard/model.test.ts: 83 passed\",\"npm test: 264 passed\",\"npm run typecheck: exit 0\"]}\n```",
+      "artifactId": "work-lb-3-001",
+      "inputArtifactIds": [
+        "work-lb-1-001",
+        "work-lb-2-001"
+      ]
     },
     "LB-4": {
       "taskId": "LB-4",
@@ -488,15 +522,22 @@
     },
     "LEADERBOARD-1": {
       "phaseId": "LEADERBOARD-1",
-      "status": "running",
+      "status": "complete",
       "contractFingerprint": "{\"title\":\"Phase 1: Ledger Model and Screen\",\"description\":\"```forge-task {   \\\"id\\\": \\\"LB-1\\\",\",\"completionPolicy\":\"strict\",\"dependencies\":[\"GAMEPLAY-CORE-3\"],\"requiredOutputs\":[\"src/leaderboard/model.ts\",\"src/leaderboard/model.test.ts\",\"src/ui/LeaderboardScreen.tsx\",\"src/ui/LeaderboardScreen.test.tsx\",\"src/App.tsx\"],\"validationCommands\":[],\"tasks\":[{\"id\":\"LB-1\",\"title\":\"Implement leaderboard ranking and derived rows\",\"description\":\"Implement pure functions over LedgerEntry arrays: compute win rate as a 0-100 percentage with one decimal and 0 for zero plays, rank by wins descending then win rate descending then case-insensitive alias ascending, assign ranks 1..n, sum total plays for import previews, and format the percentage for display. Keep the module free of React and storage. Do not implement persistence, file parsing or UI.\",\"ownerAgent\":\"data-engineer\",\"required\":true,\"dependencies\":[\"GAME-5\"],\"expectedOutputs\":[\"src/leaderboard/model.ts\",\"src/leaderboard/model.test.ts\"],\"validationCommands\":[\"npm test -- src/leaderboard/model.test.ts\",\"npm run typecheck\"],\"contract\":{\"version\":1,\"kind\":\"implementation\",\"requirements\":[\"LB-FR-02: Order rows by wins descending, then win rate descending, then alias ascending with a case-insensitive comparison. Win rate is wins divided by plays, rendered as a percentage with one decimal place, and is 0% when plays is 0. Ranks run 1..n in that order.\"],\"acceptanceCriteria\":[\"Ordering prefers more wins, then a higher win rate, then a case-insensitive name comparison\",\"A zero-play alias reports 0% and does not divide by zero\",\"Ranks are contiguous from 1 and follow the sorted order\",\"Percentage formatting keeps one decimal place and total plays sums every entry\"],\"constraints\":[\"No mutation of the input array\",\"No React or local storage imports\"],\"references\":[\"docs/PRD.md#6.3 Key Interfaces\",\"docs/features/leaderboard.md#LB-FR-02\"]}},{\"id\":\"LB-2\",\"title\":\"Build the leaderboard screen and management controls\",\"description\":\"Build the leaderboard view: responsive table above 640px and stacked cards below it, ranked rows from the ledger store, empty state, Back control, per-alias delete with a naming confirmation, and reset-all with a separate confirmation that also clears alias slots. Wire it into the App view switch from the start and end screens while keeping it unreachable during a match. Use colour plus a crown mark for the leader, meet 4.5:1 contrast and 44px targets, and keep dialogs keyboard-contained. Do not implement export, import or ranking logic.\",\"ownerAgent\":\"ui-engineer\",\"required\":true,\"dependencies\":[\"LB-1\"],\"expectedOutputs\":[\"src/ui/LeaderboardScreen.tsx\",\"src/ui/LeaderboardScreen.test.tsx\",\"src/App.tsx\"],\"validationCommands\":[\"npm test -- src/ui/LeaderboardScreen.test.tsx\",\"npm run typecheck\"],\"contract\":{\"version\":1,\"kind\":\"implementation\",\"requirements\":[\"LB-FR-01: Show one row per alias with rank, alias, plays, wins, draws, losses, blown up, bombs survived and win rate, plus a totals-free empty state reading that no matches have been recorded yet.\",\"LB-FR-06: Allow deleting a single alias after a confirmation naming it, and resetting the whole board after a separate confirmation. Reset removes every alias aggregate and both remembered alias slots but leaves the mute setting untouched.\",\"LB-FR-08: Reach the leaderboard from the start screen and the end screen only; while a match is in progress no control navigates to it, so an active match cannot be abandoned through the leaderboard.\",\"PRD-ACC-03: All text meets WCAG 2.1 AA contrast of at least 4.5:1 against its background, including text over the cartoon palette.\",\"PRD-ACC-04: Every interactive target is at least 44 by 44 CSS pixels on a phone viewport, with at least 8 pixels between adjacent board targets where space allows.\"],\"acceptanceCriteria\":[\"Rows render every counter and the formatted win rate in the ranked order\",\"An empty ledger shows the empty-state message and a working Back control\",\"Deleting an alias requires confirmation naming it; confirming removes only that row and cancelling changes nothing\",\"Reset requires its own confirmation and removes all rows and both alias slots while leaving the mute setting intact\",\"The leaderboard is reachable from start and end screens and no control offers it while a match is unfinished\",\"The leaderboard layout at 390x844 shows cards with no horizontal scroll\"],\"constraints\":[\"Read through the store API rather than local storage directly\",\"Delete and reset confirmations are separate dialogs with distinct wording\"],\"references\":[\"docs/features/leaderboard.md#4. UI / Interaction Design\",\"docs/features/leaderboard.md#LB-FR-01\",\"docs/features/leaderboard.md#LB-FR-06\",\"docs/features/leaderboard.md#LB-FR-08\",\"docs/PRD.md#PRD-ACC-03\",\"docs/PRD.md#PRD-ACC-04\"]}}]}",
-      "updatedAt": "2026-12-08T22:51:21.885Z"
+      "updatedAt": "2026-12-08T22:56:30.749Z",
+      "validationEvidence": [
+        "output exists: src/leaderboard/model.ts",
+        "output exists: src/leaderboard/model.test.ts",
+        "output exists: src/ui/LeaderboardScreen.tsx",
+        "output exists: src/ui/LeaderboardScreen.test.tsx",
+        "output exists: src/App.tsx"
+      ]
     },
     "LEADERBOARD-2": {
       "phaseId": "LEADERBOARD-2",
-      "status": "pending",
+      "status": "running",
       "contractFingerprint": "{\"title\":\"Phase 2: Files\",\"description\":\"```forge-task {   \\\"id\\\": \\\"LB-3\\\",\",\"completionPolicy\":\"strict\",\"dependencies\":[\"LEADERBOARD-1\"],\"requiredOutputs\":[\"src/leaderboard/io.ts\",\"src/leaderboard/io.test.ts\",\"src/ui/ImportDialog.tsx\",\"src/ui/ImportDialog.test.tsx\",\"src/ui/LeaderboardScreen.tsx\"],\"validationCommands\":[],\"tasks\":[{\"id\":\"LB-3\",\"title\":\"Implement leaderboard export and import parsing\",\"description\":\"Implement the file codec: serialize the full ledger as a LeaderboardFile with schemaVersion 1 and an ISO exportedAt, create an object URL and trigger a dated download before revoking it, and parse an incoming File or text into validated entries. Enforce LB-FR-05 limits and the name and counter rules, ignore unknown fields, and return a typed success or a human-readable rejection reason without touching storage. Do not build dialog UI or write to the store.\",\"ownerAgent\":\"data-engineer\",\"required\":true,\"dependencies\":[\"LB-1\"],\"expectedOutputs\":[\"src/leaderboard/io.ts\",\"src/leaderboard/io.test.ts\"],\"validationCommands\":[\"npm test -- src/leaderboard/io.test.ts\",\"npm run typecheck\"],\"contract\":{\"version\":1,\"kind\":\"implementation\",\"requirements\":[\"LB-FR-03: Export the whole ledger, including aliases with zero wins, as one JSON LeaderboardFile with schemaVersion 1, an ISO-8601 exportedAt and the aliases array. Trigger a browser download named tic-tac-boom-leaderboard-YYYY-MM-DD.json and revoke the object URL afterwards.\",\"LB-FR-05: Reject imports larger than 1 MiB, malformed JSON, schemaVersion other than 1, more than 500 aliases, duplicate names after case folding, names outside 1-16 allowed characters, non-integer or negative counters, and any entry where wins plus draws plus losses differs from plays. Report a readable reason and keep the current board.\",\"PRD-SEC-02: Treat imported leaderboard files as untrusted: parse as data only, enforce the Section 6.3 shape and the size/count limits in the leaderboard feature, and leave stored data untouched when validation fails.\"],\"acceptanceCriteria\":[\"A serialized ledger parses back to identical entries and carries schemaVersion 1 and an ISO exportedAt\",\"Downloads use the name tic-tac-boom-leaderboard-YYYY-MM-DD.json and revoke the object URL after the click\",\"Each rejection case in LB-FR-05 is covered by a test, including a file just over 1 MiB and duplicate names differing only by case\",\"Unknown top-level and entry fields are ignored while required fields are enforced\",\"Rejection returns a readable reason and performs no storage write\"],\"constraints\":[\"Treat parsed content as data only; never evaluate it\",\"No DOM download in unit tests: inject the anchor and URL factory\",\"PRD-CON-03: Leaderboard files use the versioned JSON contract in Section 6.3 with schemaVersion 1; unsupported versions are rejected, never migrated silently.\"],\"references\":[\"docs/PRD.md#6.3 Key Interfaces\",\"docs/features/leaderboard.md#LB-FR-03\",\"docs/features/leaderboard.md#LB-FR-05\",\"docs/PRD.md#PRD-SEC-02\",\"docs/PRD.md#PRD-CON-03\"]}},{\"id\":\"LB-4\",\"title\":\"Add the import preview and replace flow\",\"description\":\"Add an import dialog to the leaderboard screen: choose a file, parse it through the codec, show an inline rejection reason on failure, or show alias count and total plays on success. Replace the ledger in one store write only on explicit confirmation, close and refresh on success, reset the input for a repeat selection, trap focus, and return focus to the Import control on cancel. Do not reimplement parsing or ranking.\",\"ownerAgent\":\"ui-engineer\",\"required\":true,\"dependencies\":[\"LB-3\",\"LB-2\"],\"expectedOutputs\":[\"src/ui/ImportDialog.tsx\",\"src/ui/ImportDialog.test.tsx\",\"src/ui/LeaderboardScreen.tsx\"],\"validationCommands\":[\"npm test -- src/ui/ImportDialog.test.tsx\",\"npm run typecheck\"],\"contract\":{\"version\":1,\"kind\":\"implementation\",\"requirements\":[\"LB-FR-04: Import a chosen file by validating it first, then showing a preview of the alias count and total recorded plays. Replace the current board only when the player confirms, as one atomic write; cancelling or an invalid file leaves the stored ledger unchanged.\",\"LB-FR-05: Reject imports larger than 1 MiB, malformed JSON, schemaVersion other than 1, more than 500 aliases, duplicate names after case folding, names outside 1-16 allowed characters, non-integer or negative counters, and any entry where wins plus draws plus losses differs from plays. Report a readable reason and keep the current board.\",\"PRD-ACC-02: Every interactive control shows a visible focus indicator and follows a logical focus order; the board uses roving focus with arrow keys and Enter or Space to place.\",\"PRD-SEC-02: Treat imported leaderboard files as untrusted: parse as data only, enforce the Section 6.3 shape and the size/count limits in the leaderboard feature, and leave stored data untouched when validation fails.\"],\"acceptanceCriteria\":[\"A valid file shows the alias count and summed plays before any write happens\",\"Confirming performs exactly one replacement write; cancelling performs none\",\"An invalid file shows the codec reason, keeps the dialog open and leaves the board untouched\",\"Focus moves into the dialog, Replace is not the default action, and cancel returns focus to Import\",\"Selecting the same file twice works because the input resets after each attempt\"],\"constraints\":[\"Import replacement is atomic: either every alias is replaced or none\",\"The dialog never parses JSON itself\"],\"references\":[\"docs/features/leaderboard.md#4. UI / Interaction Design\",\"docs/features/leaderboard.md#LB-FR-04\",\"docs/features/leaderboard.md#LB-FR-05\",\"docs/PRD.md#PRD-ACC-02\",\"docs/PRD.md#PRD-SEC-02\"]}}]}",
-      "updatedAt": "2026-12-08T22:30:11.024Z"
+      "updatedAt": "2026-12-08T22:56:30.750Z"
     },
     "LEADERBOARD-3": {
       "phaseId": "LEADERBOARD-3",
