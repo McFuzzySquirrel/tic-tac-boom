@@ -1293,3 +1293,19 @@ h3,
   color: var(--colour-error);
   font-weight: var(--font-weight-bold);
 }
+
+/* ---------------------------------------------------------------- */
+/* Mute toggle                                                       */
+/* ---------------------------------------------------------------- */
+
+.mute-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.mute-toggle__icon {
+  width: 1.35em;
+  height: 1.35em;
+  flex: none;
+}

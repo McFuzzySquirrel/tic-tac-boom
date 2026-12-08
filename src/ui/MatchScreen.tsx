@@ -6,6 +6,12 @@ import {
   type KeyboardEvent,
 } from "react";
 
+import {
+  getSharedAudioEngine,
+  readMutedSetting,
+  writeMutedSetting,
+  type AudioEngine,
+} from "../audio/audio";
 import { WINNING_LINES, canPlace, type Mark } from "../game/board";
 import type { BombEvent } from "../game/bomb";
 import {
@@ -22,6 +28,7 @@ import { createRngFromSeedParam, type Rng } from "../game/rng";
 import Board, { useReducedMotion } from "./Board";
 import BombSequence, { BOMB_FUSE_MS } from "./BombSequence";
 import { Mark as MarkVisual } from "./Mark";
+import MuteToggle from "./MuteToggle";
 import "../styles/motion.css";
 
 /**
@@ -44,6 +51,8 @@ export interface MatchScreenProps {
   onMatchFinished?: ((result: MatchResult) => void) | undefined;
   /** Injected in tests; production reads ?seed= from the URL. */
   rng?: Rng | undefined;
+  /** Injected in tests; production uses the shared synthesized engine. */
+  audioEngine?: AudioEngine | undefined;
   /**
    * Test-only fuse override. Production leaves this unset so the sequence uses
    * 900ms, or 250ms when reduced motion is requested.
@@ -125,6 +134,7 @@ export default function MatchScreen({
   onOpenLeaderboard,
   onMatchFinished,
   rng,
+  audioEngine,
   bombLockMs,
 }: MatchScreenProps) {
   const [match, dispatch] = useReducer(matchReducer, undefined, () =>
@@ -134,8 +144,15 @@ export default function MatchScreen({
   const [boardFocusKey, setBoardFocusKey] = useState(0);
   const [celebrating, setCelebrating] = useState(false);
   const [sequenceRun, setSequenceRun] = useState<{ event: BombEvent } | null>(null);
+  const [muted, setMuted] = useState(() => readMutedSetting());
   const reducedMotion = useReducedMotion();
 
+  const audioRef = useRef<AudioEngine | null>(null);
+  if (audioRef.current === null) {
+    audioRef.current = audioEngine ?? getSharedAudioEngine();
+  }
+
+  const playedFuseRef = useRef<BombEvent | null>(null);
   const quitButtonRef = useRef<HTMLButtonElement>(null);
   const keepPlayingRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -181,6 +198,33 @@ export default function MatchScreen({
     return () => node.removeEventListener("animationend", handleAnimationEnd);
   }, [celebrating]);
 
+  // Apply the persisted mute choice before any sequence effect can schedule a
+  // cue, including on the very first render of a match.
+  useEffect(() => {
+    audioRef.current?.setMuted(muted);
+  }, [muted]);
+
+  // Create or resume the AudioContext only from a real gesture. The listener
+  // runs in the capture phase so the placement click itself is already audio
+  // unlocked when it schedules the blip.
+  useEffect(() => {
+    const engine = audioRef.current;
+    if (engine === null) {
+      return;
+    }
+    const unlock = (): void => {
+      engine.unlock();
+      window.removeEventListener("pointerdown", unlock, true);
+      window.removeEventListener("keydown", unlock, true);
+    };
+    window.addEventListener("pointerdown", unlock, true);
+    window.addEventListener("keydown", unlock, true);
+    return () => {
+      window.removeEventListener("pointerdown", unlock, true);
+      window.removeEventListener("keydown", unlock, true);
+    };
+  }, []);
+
   // Hold the engine's pending event in a run that outlives the commit: the
   // burst must keep the board locked after `resolvePendingBomb` clears it.
   useEffect(() => {
@@ -191,6 +235,21 @@ export default function MatchScreen({
       current !== null && current.event === pendingBomb ? current : { event: pendingBomb },
     );
   }, [pendingBomb]);
+
+  // The fuse cue fires once when the sequence starts and stops with it, so
+  // muting mid-fuse and quitting both silence it immediately.
+  useEffect(() => {
+    const engine = audioRef.current;
+    if (sequenceRun === null) {
+      engine?.stop("fuse");
+      return () => engine?.stop("fuse");
+    }
+    if (playedFuseRef.current !== sequenceRun.event) {
+      playedFuseRef.current = sequenceRun.event;
+      engine?.play("fuse");
+    }
+    return () => engine?.stop("fuse");
+  }, [sequenceRun]);
 
   function finishBombSequence(): void {
     setSequenceRun(null);
@@ -205,6 +264,10 @@ export default function MatchScreen({
     const result = getMatchResult(match);
     if (result !== null) {
       onMatchFinished?.(result);
+      // The win has a visible banner above; the fanfare is its audible twin.
+      if (result.outcome !== "draw") {
+        audioRef.current?.play("fanfare");
+      }
     }
   }, [match, onMatchFinished]);
 
@@ -251,6 +314,34 @@ export default function MatchScreen({
         ? ""
         : `${bombSentence(lastDetonation, aliasX, aliasO)} `;
     status = `${bombPrefix}${activeAlias} (${match.activeMark}), your turn.`;
+  }
+
+  function handlePlace(square: number): void {
+    if (match.phase !== "awaiting-placement" || !canPlace(match.board, square)) {
+      return;
+    }
+    // The click/keypress is a gesture: unlock here so the blip is audible.
+    const engine = audioRef.current;
+    engine?.unlock();
+    engine?.play("placement");
+    dispatch({ type: "place", square });
+  }
+
+  function handleBombCommit(): void {
+    const event = sequenceRun === null ? pendingBomb : sequenceRun.event;
+    const engine = audioRef.current;
+    engine?.stop("fuse");
+    if (event !== null) {
+      engine?.play(event.outcome === "hit" ? "boom" : "fizzle");
+    }
+    dispatch({ type: "resolve-bomb" });
+  }
+
+  function handleMuteToggle(next: boolean): void {
+    setMuted(next);
+    writeMutedSetting(next);
+    // Stop a sounding fuse now rather than waiting for the next cue.
+    audioRef.current?.setMuted(next);
   }
 
   function closeQuit(): void {
@@ -333,14 +424,14 @@ export default function MatchScreen({
           event={sequenceRun?.event ?? null}
           reducedMotion={reducedMotion}
           fuseMs={bombLockMs}
-          onCommit={() => dispatch({ type: "resolve-bomb" })}
+          onCommit={handleBombCommit}
           onFinish={finishBombSequence}
         >
           <Board
             board={match.board}
             activeMark={match.activeMark}
             disabled={pendingBomb !== null || sequenceRun !== null || finished}
-            onPlace={(square) => dispatch({ type: "place", square })}
+            onPlace={handlePlace}
             focusKey={boardFocusKey}
             winningLine={winningLine}
           />
@@ -384,6 +475,7 @@ export default function MatchScreen({
           >
             Quit match
           </button>
+          <MuteToggle muted={muted} onToggle={handleMuteToggle} />
         </div>
       )}
 

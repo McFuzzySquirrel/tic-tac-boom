@@ -1,7 +1,7 @@
 {
   "runId": "9ad67f10-e438-4940-b218-07a5324498c8",
   "startedAt": "2026-12-08T22:30:11.024Z",
-  "lastUpdatedAt": "2026-12-08T23:18:13.336Z",
+  "lastUpdatedAt": "2026-12-08T23:21:17.640Z",
   "manifestPath": "/home/mcfuzzysquirrel/Projects/tic-tac-boom/docs/EXECUTION-MANIFEST.json",
   "manifestVersion": "1.0",
   "harness": "freehand",
@@ -652,10 +652,51 @@
     },
     "FX-4": {
       "taskId": "FX-4",
-      "status": "pending",
+      "status": "complete",
       "ownerAgent": "presentation-engineer",
-      "attempt": 0,
-      "outputFiles": []
+      "attempt": 1,
+      "outputFiles": [
+        "src/audio/audio.ts",
+        "src/audio/audio.test.ts",
+        "src/ui/MuteToggle.tsx",
+        "src/ui/MuteToggle.test.tsx",
+        "src/ui/MatchScreen.tsx",
+        "src/ui/ui.css"
+      ],
+      "startedAt": "2026-12-08T23:18:13.366Z",
+      "usage": {
+        "inputTokens": 1306094,
+        "outputTokens": 39019,
+        "cacheReadTokens": 1253120,
+        "cacheWriteTokens": 0,
+        "costUsd": 0,
+        "source": "harness"
+      },
+      "attemptHistory": [
+        {
+          "attempt": 1,
+          "outcome": "passed",
+          "resultPath": "docs/artifacts/FX-4.2026-12-08T23-21-17-632Z.attempt-1.result.json",
+          "usage": {
+            "inputTokens": 1306094,
+            "outputTokens": 39019,
+            "cacheReadTokens": 1253120,
+            "cacheWriteTokens": 0,
+            "costUsd": 0,
+            "source": "harness"
+          }
+        }
+      ],
+      "completedAt": "2026-12-08T23:21:17.633Z",
+      "agentOutput": "Implemented and verified. Summary of the work:\n\n**Audio engine (`src/audio/audio.ts`)**\n- Five synthesized cues using oscillators, a generated noise buffer, gain envelopes and biquad filters: placement (two sine blips, 120ms), fuse (rising 300→900Hz sweep, 450ms), boom (400Hz lowpassed noise, 350ms, gain 0.8 — loudest), fizzle (2kHz highpassed hiss, 250ms), fanfare (three ascending triangle notes, 450ms). Every cue is under 500ms and non-looping.\n- Lazy `AudioContext` creation: nothing is constructed until `unlock()` or `play()`, both reached only from user gestures; suspended contexts are resumed best-effort. Missing/throwing APIs and node failures are swallowed.\n- Mute is checked at play time and `setMuted(true)` stops and disconnects every active voice immediately, including a fuse already sounding.\n- Mute persistence reads/writes `tictacboom.settings.v1` (key imported from the store), preserves other settings, defaults to unmuted, and never throws.\n\n**Mute toggle (`src/ui/MuteToggle.tsx`)**\n- Inline-SVG speaker button with `aria-pressed`, visible and accessible name flipping between “Mute sound” and “Unmute sound”.\n\n**Match screen (`src/ui/MatchScreen.tsx`)**\n- Wires placement, fuse, boom/fizzle and win fanfare exactly once per event; first pointerdown/keydown unlocks audio; mute applies immediately and is persisted. Toggle sits directly after Quit match.\n\n**Files created**\n- `src/audio/audio.ts`\n- `src/audio/audio.test.ts`\n- `src/ui/MuteToggle.tsx`\n- `src/ui/MuteToggle.test.tsx`\n\n**Files changed**\n- `src/ui/MatchScreen.tsx`\n- `src/ui/ui.css`\n\n**Validation actually run**\n- `npm test -- src/audio/audio.test.ts src/ui/MuteToggle.test.tsx` — 2 files, 22 tests passed.\n- `npm run typecheck` — exit 0.\n- `npm test` — 18 files, 320 tests passed.\n- `npm run build` — exit 0, 36 modules transformed, bundle emitted.\n- `npm run test:e2e -- tests/game.spec.ts` — 2 browser journeys passed (confirms the new control did not disturb keyboard quit/rematch order).\n\n```forge-result\n{\"summary\":\"Added five synthesized Web Audio cues with a gesture-gated lazy context, immediate mute gating, and persisted mute settings; wired all cues to MatchScreen events once per event and added an accessible mute toggle beside Quit match. Focused tests, full suite, typecheck, build and the match browser journey pass.\",\"unresolved\":[],\"decisions\":[\"The fuse cue is a 450ms rising sweep to satisfy the contract's under-500ms cue limit, while the mechanical fuse and commit remain the BombSequence's 900ms timers.\",\"The AudioContext is created only from a pointerdown/keydown listener, a placement handler or the mute button; mounting the match screen never creates it.\",\"Mute is stored as {\\\"muted\\\":boolean} under the existing SETTINGS_STORAGE_KEY, merging other keys and swallowing storage failures.\",\"MatchScreen accepts an optional AudioEngine for tests while production uses a shared singleton engine.\"],\"interfaces\":[\"audio.ts exports AudioCue, CUE_DURATIONS_MS, CUE_GAINS, createAudioEngine, getSharedAudioEngine, resetSharedAudioEngine, readMutedSetting, writeMutedSetting and the AudioEngine interface.\",\"MuteToggle props: muted, onToggle(nextMuted); renders aria-pressed and the accessible name Mute sound/Unmute sound.\",\"MatchScreen gains the optional audioEngine prop; existing props, roles and labels are unchanged.\"],\"tests\":[\"npm test -- src/audio/audio.test.ts src/ui/MuteToggle.test.tsx: 22 passed\",\"npm run typecheck: exit 0\",\"npm test: 320 passed across 18 files\",\"npm run build: exit 0\",\"npm run test:e2e -- tests/game.spec.ts: 2 passed\"],\"validationLimitations\":[\"Cue scheduling and mute cancellation are verified against a stubbed AudioContext; audible balance on real speakers is left to the FX-REVIEW human pass.\"]}\n```",
+      "validationLimitations": [
+        "Cue scheduling and mute cancellation are verified against a stubbed AudioContext; audible balance on real speakers is left to the FX-REVIEW human pass."
+      ],
+      "artifactId": "work-fx-4-001",
+      "inputArtifactIds": [
+        "work-fx-3-001",
+        "work-fx-1-001"
+      ]
     },
     "FX-5": {
       "taskId": "FX-5",
