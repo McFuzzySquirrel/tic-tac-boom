@@ -1,5 +1,6 @@
 # Next actions
 
-Next: `forge-launcher compile-manifest` (see below for the exact command)
-Exact: `npx forge-launcher compile-manifest --repo "$PWD"`
-After that: `forge-launcher engine-run --repo . --harness freehand --yes`
+Next: choose one build path
+Autonomous: `forge-launcher engine-run --repo . --harness freehand --yes`
+Interactive: `@project-orchestrator Execute the full build`
+Monitor: `tail -f docs/PROGRESS.md`

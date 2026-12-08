@@ -1,0 +1,1262 @@
+{
+  "version": "1.0",
+  "generatedAt": "2026-12-08T22:28:54.814Z",
+  "granularity": "fine",
+  "sourceLayout": "features",
+  "repoRoot": "/home/mcfuzzysquirrel/Projects/tic-tac-boom",
+  "harnessRoot": ".agents",
+  "prdPath": "/home/mcfuzzysquirrel/Projects/tic-tac-boom/docs/PRD.md",
+  "visionPath": "/home/mcfuzzysquirrel/Projects/tic-tac-boom/docs/PRD.md",
+  "featureOrder": [
+    "Gameplay Core",
+    "Leaderboard",
+    "Presentation"
+  ],
+  "progressPath": "/home/mcfuzzysquirrel/Projects/tic-tac-boom/docs/PROGRESS.md",
+  "auditPath": "/home/mcfuzzysquirrel/Projects/tic-tac-boom/docs/EXECUTION-AUDIT.jsonl",
+  "validationCommands": [],
+  "approvalGates": {
+    "preflight": true,
+    "betweenPhases": true
+  },
+  "phases": [
+    {
+      "id": "GAMEPLAY-CORE-1",
+      "title": "Phase 1: Foundation",
+      "feature": "Gameplay Core",
+      "description": "```forge-task {   \"id\": \"GAME-1\",",
+      "ownerAgents": [
+        "ui-engineer",
+        "game-engineer"
+      ],
+      "dependencies": [],
+      "approvalRequired": false,
+      "completionPolicy": "strict",
+      "requiredOutputs": [
+        "package.json",
+        "package-lock.json",
+        ".gitignore",
+        "index.html",
+        "vite.config.ts",
+        "tsconfig.json",
+        "tsconfig.node.json",
+        "playwright.config.ts",
+        "src/main.tsx",
+        "src/App.tsx",
+        "src/App.test.tsx",
+        "src/test/setup.ts",
+        "tests/smoke.spec.ts",
+        "src/game/board.ts",
+        "src/game/bomb.ts",
+        "src/game/rng.ts",
+        "src/game/board.test.ts",
+        "src/game/bomb.test.ts",
+        "src/game/rng.test.ts"
+      ],
+      "validationCommands": [],
+      "tasks": [
+        {
+          "id": "GAME-1",
+          "title": "Scaffold the React application and test harness",
+          "description": "Scaffold the Vite 8 + React 19 + TypeScript 7 single-page app with the versions pinned in PRD-CON-01, a Vitest/jsdom setup, a Playwright Chromium configuration that serves the app with npm run dev at a 390x844 viewport, and a placeholder composition root rendering the product title. Add npm scripts dev, build, preview, typecheck, test and test:e2e. Keep runtime dependencies to react and react-dom and load no remote fonts or assets. Do not implement board rules, screens, styling or storage.",
+          "ownerAgent": "ui-engineer",
+          "dependencies": [],
+          "required": true,
+          "expectedOutputs": [
+            "package.json",
+            "package-lock.json",
+            ".gitignore",
+            "index.html",
+            "vite.config.ts",
+            "tsconfig.json",
+            "tsconfig.node.json",
+            "playwright.config.ts",
+            "src/main.tsx",
+            "src/App.tsx",
+            "src/App.test.tsx",
+            "src/test/setup.ts",
+            "tests/smoke.spec.ts"
+          ],
+          "validationCommands": [
+            "npm test -- src/App.test.tsx",
+            "npm run typecheck",
+            "npm run build",
+            "npx playwright install chromium",
+            "npm run test:e2e -- tests/smoke.spec.ts"
+          ],
+          "contract": {
+            "version": 1,
+            "kind": "implementation",
+            "requirements": [
+              "PRD-NFR-02: After the first load the game makes zero outbound network requests: no remote fonts, images, audio files, analytics or error reporting. All assets are bundled or generated in code.",
+              "PRD-SEC-01: Collect no personal data beyond the aliases a player types; store them only in this browser's local storage; transmit nothing off the device. Export happens only when the player asks."
+            ],
+            "acceptanceCriteria": [
+              "Vitest renders the placeholder App and asserts the product title is visible",
+              "npm run typecheck and npm run build complete without errors",
+              "The Playwright smoke test loads the served page at 390x844 and finds the title",
+              "index.html and bundled sources reference no remote URL for fonts, scripts, images or analytics"
+            ],
+            "constraints": [
+              "No CSS framework, router or state-management library",
+              "Playwright targets Chromium only",
+              "PRD-CON-01: Use React 19.3.1, TypeScript 7.0.2, Vite 8.4.2, Vitest 5.1.2 and Playwright 1.65.2 at the versions in Section 6.1; add no runtime dependency beyond React and React DOM without explicit approval.",
+              "PRD-CON-02: Ship a static single-page build with no server, router or remote API; navigation is in-memory view state owned by src/App.tsx."
+            ],
+            "references": [
+              "docs/features/gameplay-core.md#6. Testing Strategy",
+              "docs/PRD.md#PRD-NFR-02",
+              "docs/PRD.md#PRD-SEC-01",
+              "docs/PRD.md#PRD-CON-01",
+              "docs/PRD.md#PRD-CON-02"
+            ]
+          },
+          "requiredCapabilities": [
+            "repository-tools"
+          ],
+          "approvalRequired": false,
+          "sourceLines": [],
+          "produces": "work.game-1",
+          "inputs": []
+        },
+        {
+          "id": "GAME-2",
+          "title": "Implement board and bomb rules",
+          "description": "Implement the pure rules engine: board creation, placement that rejects occupied, out-of-range or non-integer squares, detection of the eight winning lines, draw detection on a full board, uniform selection of one of nine detonation squares, and a detonation outcome of hit with the removed mark or fizzle on an empty square. Add an RNG module returning Math.random by default and a seeded sequence when a seed is requested. Keep every module free of React, DOM and storage access, and do not implement turn sequencing or recording.",
+          "ownerAgent": "game-engineer",
+          "dependencies": [
+            "GAME-1"
+          ],
+          "required": true,
+          "expectedOutputs": [
+            "src/game/board.ts",
+            "src/game/bomb.ts",
+            "src/game/rng.ts",
+            "src/game/board.test.ts",
+            "src/game/bomb.test.ts",
+            "src/game/rng.test.ts"
+          ],
+          "validationCommands": [
+            "npm test -- src/game/board.test.ts src/game/bomb.test.ts src/game/rng.test.ts",
+            "npm run typecheck"
+          ],
+          "contract": {
+            "version": 1,
+            "kind": "implementation",
+            "requirements": [
+              "GAME-FR-01: Present a 3x3 board addressed 0-8 in row-major order. X always takes the first turn and marks alternate; a mark may be placed only on an empty in-range square, and a placed mark never moves except when removed by a bomb.",
+              "GAME-FR-02: Detect a win on any of the eight rows, columns and diagonals, and a draw when all nine squares hold marks with no line. Evaluate after every placement, end the match at once, and accept no further placement or bomb for that match.",
+              "GAME-FR-04: On a successful roll choose one of the nine squares uniformly, including empty ones. If it holds a mark, remove exactly that mark and report a hit; if empty, remove nothing and report a fizzle. Return the square and outcome to the caller.",
+              "GAME-FR-09: Use Math.random in production and a seeded pseudo-random generator only when the URL contains a valid integer seed parameter; expose no in-game control for the seed."
+            ],
+            "acceptanceCriteria": [
+              "Tests cover all eight winning lines, a near-win that is not a win, and a full-board draw",
+              "Placement rejects an occupied square, an index below 0 or above 8, and a fractional index without mutating the board",
+              "With a stubbed RNG at each boundary, selection maps uniformly across indices 0-8 and never lands outside them",
+              "Detonation returns a hit with the removed mark on an occupied square and a fizzle with no board change on an empty one",
+              "The same seed produces the same sequence and different seeds do not produce an identical first ten values"
+            ],
+            "constraints": [
+              "No React imports and no local storage in src/game",
+              "Bomb chance is read from one exported constant, not hard-coded per call site"
+            ],
+            "references": [
+              "docs/PRD.md#6.3 Key Interfaces",
+              "docs/features/gameplay-core.md#GAME-FR-01",
+              "docs/features/gameplay-core.md#GAME-FR-02",
+              "docs/features/gameplay-core.md#GAME-FR-04",
+              "docs/features/gameplay-core.md#GAME-FR-09"
+            ]
+          },
+          "requiredCapabilities": [
+            "repository-tools"
+          ],
+          "approvalRequired": false,
+          "sourceLines": [],
+          "produces": "work.game-2",
+          "inputs": [
+            "work.game-1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "GAMEPLAY-CORE-2",
+      "title": "Phase 2: Playable match",
+      "feature": "Gameplay Core",
+      "description": "```forge-task {   \"id\": \"GAME-3\",",
+      "ownerAgents": [
+        "game-engineer",
+        "ui-engineer",
+        "data-engineer"
+      ],
+      "dependencies": [
+        "GAMEPLAY-CORE-1"
+      ],
+      "approvalRequired": true,
+      "completionPolicy": "strict",
+      "requiredOutputs": [
+        "src/game/match.ts",
+        "src/game/match.test.ts",
+        "src/ui/StartScreen.tsx",
+        "src/ui/MatchScreen.tsx",
+        "src/ui/Board.tsx",
+        "src/ui/StartScreen.test.tsx",
+        "src/ui/MatchScreen.test.tsx",
+        "src/App.tsx",
+        "src/leaderboard/store.ts",
+        "src/leaderboard/store.test.ts",
+        "src/ui/Notice.tsx",
+        "src/ui/Notice.test.tsx"
+      ],
+      "validationCommands": [],
+      "tasks": [
+        {
+          "id": "GAME-3",
+          "title": "Implement the match state machine",
+          "description": "Implement a framework-free match state machine over the board rules: first placement bomb-free, then each turn a bomb roll with the shared 0.25 constant and an injected RNG; a pending bomb fixes its square and outcome, blocks placement, and applies its effect on commit; win or draw is evaluated immediately after each placement; the finished state rejects every further action. Produce a MatchResult carrying the outcome, every detonation, and per-player blownUp and survived counters. Quit returns no result. Do not build UI or touch local storage.",
+          "ownerAgent": "game-engineer",
+          "dependencies": [
+            "GAME-2"
+          ],
+          "required": true,
+          "expectedOutputs": [
+            "src/game/match.ts",
+            "src/game/match.test.ts"
+          ],
+          "validationCommands": [
+            "npm test -- src/game/match.test.ts",
+            "npm run typecheck"
+          ],
+          "contract": {
+            "version": 1,
+            "kind": "implementation",
+            "requirements": [
+              "GAME-FR-02: Detect a win on any of the eight rows, columns and diagonals, and a draw when all nine squares hold marks with no line. Evaluate after every placement, end the match at once, and accept no further placement or bomb for that match.",
+              "GAME-FR-03: At the start of every turn after the match's first placement, roll exactly once for a bomb with probability 0.25 taken from a single exported constant. The first placement of a match is always bomb-free.",
+              "GAME-FR-05: Order each turn as roll, bomb resolution, placement, win/draw check. Fix the bomb target and outcome at roll time, apply the removal only when resolution is committed, and reject placements while a bomb is pending. A completed line is checked before the next turn's roll, so no bomb can undo a win.",
+              "GAME-FR-07: Record a match exactly once, only when it ends in a win or draw, applying the per-alias aggregates defined by LB-FR-07. Abandoned matches produce no record. A storage failure must never block play; show a dismissible notice that records are not being saved."
+            ],
+            "acceptanceCriteria": [
+              "With a forced 1.0 RNG the first turn produces no bomb and the second turn does; with 0.0 no quarter-probability roll ever detonates",
+              "A pending bomb rejects a placement; committing it applies the documented hit or fizzle exactly once",
+              "A placement completing a line finishes the match and any later bomb request is refused, proving a win cannot be cancelled",
+              "Bomb counters match the glossary across a hit, a fizzle, and a sequence where both players are hit",
+              "Quit produces no MatchResult and leaves no finished match behind"
+            ],
+            "constraints": [
+              "The state machine receives its RNG through a parameter so tests never depend on Math.random",
+              "No timers, promises or animation delays inside the rules layer"
+            ],
+            "references": [
+              "docs/PRD.md#6.5 Randomness",
+              "docs/features/gameplay-core.md#GAME-FR-02",
+              "docs/features/gameplay-core.md#GAME-FR-03",
+              "docs/features/gameplay-core.md#GAME-FR-05",
+              "docs/features/gameplay-core.md#GAME-FR-07"
+            ]
+          },
+          "requiredCapabilities": [
+            "repository-tools"
+          ],
+          "approvalRequired": false,
+          "sourceLines": [],
+          "produces": "work.game-3",
+          "inputs": [
+            "work.game-2",
+            "work.game-1"
+          ]
+        },
+        {
+          "id": "GAME-4",
+          "title": "Build the start and match screens",
+          "description": "Build the start screen and match screen with the App view switch: alias validation per GAME-FR-06, remembered-name prefill through a prop, board with roving keyboard focus and Enter/Space placement, active-player header with live-region status, pending-bomb input lock, end screen with winner or draw plus detonation count, rematch and change-players actions, and a quit confirmation modal that discards the match. Apply 44px minimum targets and the portrait-first single-column layout. Do not add leaderboard screens, storage calls, motion or audio.",
+          "ownerAgent": "ui-engineer",
+          "dependencies": [
+            "GAME-3"
+          ],
+          "required": true,
+          "expectedOutputs": [
+            "src/ui/StartScreen.tsx",
+            "src/ui/MatchScreen.tsx",
+            "src/ui/Board.tsx",
+            "src/ui/StartScreen.test.tsx",
+            "src/ui/MatchScreen.test.tsx",
+            "src/App.tsx"
+          ],
+          "validationCommands": [
+            "npm test -- src/ui/StartScreen.test.tsx src/ui/MatchScreen.test.tsx",
+            "npm run typecheck"
+          ],
+          "contract": {
+            "version": 1,
+            "kind": "implementation",
+            "requirements": [
+              "GAME-FR-06: Require two aliases before a match: 1-16 characters after trimming, limited to Unicode letters, digits, space, hyphen and underscore, distinct when compared case-insensitively. Remember the last alias used in each mark slot, prefill them next time, and allow editing or swapping them on the start screen. Rematch reuses both aliases with a fresh board and X starting.",
+              "GAME-FR-08: Show both aliases with their marks at all times during a match, highlight the active player, and announce the active alias and mark through a polite live region on every turn change.",
+              "PRD-ACC-01: A full match, including alias entry, placement, bomb resolution, quit confirmation and rematch, is completable using only the keyboard.",
+              "PRD-ACC-02: Every interactive control shows a visible focus indicator and follows a logical focus order; the board uses roving focus with arrow keys and Enter or Space to place.",
+              "PRD-ACC-04: Every interactive target is at least 44 by 44 CSS pixels on a phone viewport, with at least 8 pixels between adjacent board targets where space allows."
+            ],
+            "acceptanceCriteria": [
+              "Component tests reject empty, 17-character, apostrophe-containing and duplicate-by-case aliases while accepting a valid pair",
+              "Start match is disabled until both aliases are valid and passes both names into the match screen",
+              "Arrow keys move focus across the board without wrapping past an edge, Enter and Space place on the focused empty square, and occupied squares ignore both keys",
+              "The active alias and mark appear in a polite live region and change after each placement",
+              "While a bomb is pending the board ignores pointer and keyboard placement",
+              "Quit shows the discard confirmation; Keep playing returns to the board and Quit returns to the start screen with prefilled names",
+              "The end screen names the winner or declares a draw, offers rematch with the same aliases and X starting, and offers change players"
+            ],
+            "constraints": [
+              "Screens receive remembered aliases and completion callbacks as props; no direct local storage access in src/ui",
+              "PRD-CON-02: Ship a static single-page build with no server, router or remote API; navigation is in-memory view state owned by src/App.tsx."
+            ],
+            "references": [
+              "docs/features/gameplay-core.md#GAME-FR-06",
+              "docs/features/gameplay-core.md#GAME-FR-08",
+              "docs/PRD.md#PRD-ACC-01",
+              "docs/PRD.md#PRD-ACC-02",
+              "docs/PRD.md#PRD-ACC-04",
+              "docs/PRD.md#PRD-CON-02"
+            ]
+          },
+          "requiredCapabilities": [
+            "repository-tools"
+          ],
+          "approvalRequired": false,
+          "sourceLines": [],
+          "produces": "work.game-4",
+          "inputs": [
+            "work.game-3",
+            "work.game-1",
+            "work.game-2"
+          ]
+        },
+        {
+          "id": "GAME-5",
+          "title": "Persist completed matches and alias slots",
+          "description": "Implement the ledger store over local storage: read and write tictacboom.ledger.v1 with schemaVersion 1, aliases aggregated per LedgerEntry and slots for each mark; recordMatch applies plays, wins, draws, losses, blownUp and bombsSurvived exactly per LB-FR-07 and preserves the first display spelling of a case-insensitive alias. Reset corrupt or unsupported stored data to an empty ledger with a notice. Wire the store into App so a finished match is recorded once, the start screen prefills from slots, and a storage exception shows a dismissible notice without interrupting play. Do not build the leaderboard screen, export or import.",
+          "ownerAgent": "data-engineer",
+          "dependencies": [
+            "GAME-4"
+          ],
+          "required": true,
+          "expectedOutputs": [
+            "src/leaderboard/store.ts",
+            "src/leaderboard/store.test.ts",
+            "src/ui/Notice.tsx",
+            "src/ui/Notice.test.tsx",
+            "src/App.tsx"
+          ],
+          "validationCommands": [
+            "npm test -- src/leaderboard/store.test.ts src/ui/Notice.test.tsx",
+            "npm run typecheck"
+          ],
+          "contract": {
+            "version": 1,
+            "kind": "implementation",
+            "requirements": [
+              "GAME-FR-07: Record a match exactly once, only when it ends in a win or draw, applying the per-alias aggregates defined by LB-FR-07. Abandoned matches produce no record. A storage failure must never block play; show a dismissible notice that records are not being saved.",
+              "GAME-FR-06: Require two aliases before a match: 1-16 characters after trimming, limited to Unicode letters, digits, space, hyphen and underscore, distinct when compared case-insensitively. Remember the last alias used in each mark slot, prefill them next time, and allow editing or swapping them on the start screen. Rematch reuses both aliases with a fresh board and X starting.",
+              "LB-FR-07: Define aggregation for a completed match: both aliases gain one play; the winner gains a win and the loser a loss, or both gain a draw; each removed own mark adds one blownUp to its owner and one bombsSurvived to the opponent; each fizzle adds one bombsSurvived to both. No other counter changes.",
+              "LB-FR-09: Persist the ledger across reloads in this browser and keep no per-match history. Unreadable stored data, a missing aliases array or an unsupported stored schemaVersion starts an empty ledger with a non-blocking notice rather than an error.",
+              "PRD-SEC-01: Collect no personal data beyond the aliases a player types; store them only in this browser's local storage; transmit nothing off the device. Export happens only when the player asks."
+            ],
+            "acceptanceCriteria": [
+              "A win increments winner plays/wins, loser plays/losses, and a draw increments plays and draws for both",
+              "Each detonation increments blownUp for the player whose mark was removed and bombsSurvived for the other; a fizzle increments bombsSurvived for both",
+              "Recording the same finished match through the App completion path stores exactly one update",
+              "Alias identity is case-insensitive and keeps the spelling first stored",
+              "A throwing or full local storage leaves the match playable and shows the dismissible not-saved notice",
+              "Corrupt JSON, a wrong schemaVersion and a non-array aliases field each reset to an empty ledger with a notice instead of an exception"
+            ],
+            "constraints": [
+              "Store keys are exactly tictacboom.ledger.v1 and tictacboom.settings.v1",
+              "No network access from the store"
+            ],
+            "references": [
+              "docs/PRD.md#6.3 Key Interfaces",
+              "docs/features/gameplay-core.md#GAME-FR-07",
+              "docs/features/gameplay-core.md#GAME-FR-06",
+              "docs/features/leaderboard.md#LB-FR-07",
+              "docs/features/leaderboard.md#LB-FR-09",
+              "docs/PRD.md#PRD-SEC-01"
+            ]
+          },
+          "requiredCapabilities": [
+            "repository-tools"
+          ],
+          "approvalRequired": false,
+          "sourceLines": [],
+          "produces": "work.game-5",
+          "inputs": [
+            "work.game-4",
+            "work.game-1",
+            "work.game-2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "GAMEPLAY-CORE-3",
+      "title": "Phase 3: End-to-end Verification",
+      "feature": "Gameplay Core",
+      "description": "```forge-task {   \"id\": \"GAME-6\",",
+      "ownerAgents": [
+        "qa-engineer"
+      ],
+      "dependencies": [
+        "GAMEPLAY-CORE-2"
+      ],
+      "approvalRequired": true,
+      "completionPolicy": "strict",
+      "requiredOutputs": [
+        "tests/game.spec.ts"
+      ],
+      "validationCommands": [],
+      "tasks": [
+        {
+          "id": "GAME-6",
+          "title": "Verify a full match in a browser",
+          "description": "Add a Playwright journey that starts from the start screen, enters two aliases, plays a complete match to a win or draw using only the keyboard, and asserts the board locks while a bomb is pending and unlocks after resolution. Choose an integer seed via the URL that produces at least one detonation and at least one removal; assert the end screen, the recorded ledger aggregates, and a second match from Rematch. Add a second case that quits mid-match and asserts no new record. Do not test leaderboard export or visual effects here.",
+          "ownerAgent": "qa-engineer",
+          "dependencies": [
+            "GAME-5"
+          ],
+          "required": true,
+          "expectedOutputs": [
+            "tests/game.spec.ts"
+          ],
+          "validationCommands": [
+            "npx playwright install chromium",
+            "npm run test:e2e -- tests/game.spec.ts"
+          ],
+          "contract": {
+            "version": 1,
+            "kind": "implementation",
+            "requirements": [
+              "GAME-FR-05: Order each turn as roll, bomb resolution, placement, win/draw check. Fix the bomb target and outcome at roll time, apply the removal only when resolution is committed, and reject placements while a bomb is pending. A completed line is checked before the next turn's roll, so no bomb can undo a win.",
+              "GAME-FR-07: Record a match exactly once, only when it ends in a win or draw, applying the per-alias aggregates defined by LB-FR-07. Abandoned matches produce no record. A storage failure must never block play; show a dismissible notice that records are not being saved.",
+              "PRD-ACC-01: A full match, including alias entry, placement, bomb resolution, quit confirmation and rematch, is completable using only the keyboard."
+            ],
+            "acceptanceCriteria": [
+              "The seeded journey observes at least one detonation and the corresponding mark removal before the match ends",
+              "Placement attempts during the pending bomb change nothing, and placement succeeds after resolution",
+              "The journey reaches a win or draw through keyboard input only",
+              "The ledger shows the expected plays, wins or draws for both aliases after one completed match and again after Rematch",
+              "The quit case leaves the ledger unchanged"
+            ],
+            "constraints": [
+              "Use the seed query parameter rather than stubbing randomness in the browser",
+              "Do not assert animation durations here; Presentation owns them"
+            ],
+            "references": [
+              "docs/PRD.md#6.5 Randomness",
+              "docs/features/gameplay-core.md#GAME-FR-05",
+              "docs/features/gameplay-core.md#GAME-FR-07",
+              "docs/PRD.md#PRD-ACC-01"
+            ]
+          },
+          "requiredCapabilities": [
+            "repository-tools"
+          ],
+          "approvalRequired": false,
+          "sourceLines": [],
+          "produces": "work.game-6",
+          "inputs": [
+            "work.game-5",
+            "work.game-3",
+            "work.game-4"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "LEADERBOARD-1",
+      "title": "Phase 1: Ledger Model and Screen",
+      "feature": "Leaderboard",
+      "description": "```forge-task {   \"id\": \"LB-1\",",
+      "ownerAgents": [
+        "data-engineer",
+        "ui-engineer"
+      ],
+      "dependencies": [
+        "GAMEPLAY-CORE-3"
+      ],
+      "approvalRequired": true,
+      "completionPolicy": "strict",
+      "requiredOutputs": [
+        "src/leaderboard/model.ts",
+        "src/leaderboard/model.test.ts",
+        "src/ui/LeaderboardScreen.tsx",
+        "src/ui/LeaderboardScreen.test.tsx",
+        "src/App.tsx"
+      ],
+      "validationCommands": [],
+      "tasks": [
+        {
+          "id": "LB-1",
+          "title": "Implement leaderboard ranking and derived rows",
+          "description": "Implement pure functions over LedgerEntry arrays: compute win rate as a 0-100 percentage with one decimal and 0 for zero plays, rank by wins descending then win rate descending then case-insensitive alias ascending, assign ranks 1..n, sum total plays for import previews, and format the percentage for display. Keep the module free of React and storage. Do not implement persistence, file parsing or UI.",
+          "ownerAgent": "data-engineer",
+          "dependencies": [
+            "GAME-5"
+          ],
+          "required": true,
+          "expectedOutputs": [
+            "src/leaderboard/model.ts",
+            "src/leaderboard/model.test.ts"
+          ],
+          "validationCommands": [
+            "npm test -- src/leaderboard/model.test.ts",
+            "npm run typecheck"
+          ],
+          "contract": {
+            "version": 1,
+            "kind": "implementation",
+            "requirements": [
+              "LB-FR-02: Order rows by wins descending, then win rate descending, then alias ascending with a case-insensitive comparison. Win rate is wins divided by plays, rendered as a percentage with one decimal place, and is 0% when plays is 0. Ranks run 1..n in that order."
+            ],
+            "acceptanceCriteria": [
+              "Ordering prefers more wins, then a higher win rate, then a case-insensitive name comparison",
+              "A zero-play alias reports 0% and does not divide by zero",
+              "Ranks are contiguous from 1 and follow the sorted order",
+              "Percentage formatting keeps one decimal place and total plays sums every entry"
+            ],
+            "constraints": [
+              "No mutation of the input array",
+              "No React or local storage imports"
+            ],
+            "references": [
+              "docs/PRD.md#6.3 Key Interfaces",
+              "docs/features/leaderboard.md#LB-FR-02"
+            ]
+          },
+          "requiredCapabilities": [
+            "repository-tools"
+          ],
+          "approvalRequired": false,
+          "sourceLines": [],
+          "produces": "work.lb-1",
+          "inputs": [
+            "work.game-5",
+            "work.game-6"
+          ]
+        },
+        {
+          "id": "LB-2",
+          "title": "Build the leaderboard screen and management controls",
+          "description": "Build the leaderboard view: responsive table above 640px and stacked cards below it, ranked rows from the ledger store, empty state, Back control, per-alias delete with a naming confirmation, and reset-all with a separate confirmation that also clears alias slots. Wire it into the App view switch from the start and end screens while keeping it unreachable during a match. Use colour plus a crown mark for the leader, meet 4.5:1 contrast and 44px targets, and keep dialogs keyboard-contained. Do not implement export, import or ranking logic.",
+          "ownerAgent": "ui-engineer",
+          "dependencies": [
+            "LB-1"
+          ],
+          "required": true,
+          "expectedOutputs": [
+            "src/ui/LeaderboardScreen.tsx",
+            "src/ui/LeaderboardScreen.test.tsx",
+            "src/App.tsx"
+          ],
+          "validationCommands": [
+            "npm test -- src/ui/LeaderboardScreen.test.tsx",
+            "npm run typecheck"
+          ],
+          "contract": {
+            "version": 1,
+            "kind": "implementation",
+            "requirements": [
+              "LB-FR-01: Show one row per alias with rank, alias, plays, wins, draws, losses, blown up, bombs survived and win rate, plus a totals-free empty state reading that no matches have been recorded yet.",
+              "LB-FR-06: Allow deleting a single alias after a confirmation naming it, and resetting the whole board after a separate confirmation. Reset removes every alias aggregate and both remembered alias slots but leaves the mute setting untouched.",
+              "LB-FR-08: Reach the leaderboard from the start screen and the end screen only; while a match is in progress no control navigates to it, so an active match cannot be abandoned through the leaderboard.",
+              "PRD-ACC-03: All text meets WCAG 2.1 AA contrast of at least 4.5:1 against its background, including text over the cartoon palette.",
+              "PRD-ACC-04: Every interactive target is at least 44 by 44 CSS pixels on a phone viewport, with at least 8 pixels between adjacent board targets where space allows."
+            ],
+            "acceptanceCriteria": [
+              "Rows render every counter and the formatted win rate in the ranked order",
+              "An empty ledger shows the empty-state message and a working Back control",
+              "Deleting an alias requires confirmation naming it; confirming removes only that row and cancelling changes nothing",
+              "Reset requires its own confirmation and removes all rows and both alias slots while leaving the mute setting intact",
+              "The leaderboard is reachable from start and end screens and no control offers it while a match is unfinished",
+              "The leaderboard layout at 390x844 shows cards with no horizontal scroll"
+            ],
+            "constraints": [
+              "Read through the store API rather than local storage directly",
+              "Delete and reset confirmations are separate dialogs with distinct wording"
+            ],
+            "references": [
+              "docs/features/leaderboard.md#4. UI / Interaction Design",
+              "docs/features/leaderboard.md#LB-FR-01",
+              "docs/features/leaderboard.md#LB-FR-06",
+              "docs/features/leaderboard.md#LB-FR-08",
+              "docs/PRD.md#PRD-ACC-03",
+              "docs/PRD.md#PRD-ACC-04"
+            ]
+          },
+          "requiredCapabilities": [
+            "repository-tools"
+          ],
+          "approvalRequired": false,
+          "sourceLines": [],
+          "produces": "work.lb-2",
+          "inputs": [
+            "work.lb-1",
+            "work.game-6"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "LEADERBOARD-2",
+      "title": "Phase 2: Files",
+      "feature": "Leaderboard",
+      "description": "```forge-task {   \"id\": \"LB-3\",",
+      "ownerAgents": [
+        "data-engineer",
+        "ui-engineer"
+      ],
+      "dependencies": [
+        "LEADERBOARD-1"
+      ],
+      "approvalRequired": true,
+      "completionPolicy": "strict",
+      "requiredOutputs": [
+        "src/leaderboard/io.ts",
+        "src/leaderboard/io.test.ts",
+        "src/ui/ImportDialog.tsx",
+        "src/ui/ImportDialog.test.tsx",
+        "src/ui/LeaderboardScreen.tsx"
+      ],
+      "validationCommands": [],
+      "tasks": [
+        {
+          "id": "LB-3",
+          "title": "Implement leaderboard export and import parsing",
+          "description": "Implement the file codec: serialize the full ledger as a LeaderboardFile with schemaVersion 1 and an ISO exportedAt, create an object URL and trigger a dated download before revoking it, and parse an incoming File or text into validated entries. Enforce LB-FR-05 limits and the name and counter rules, ignore unknown fields, and return a typed success or a human-readable rejection reason without touching storage. Do not build dialog UI or write to the store.",
+          "ownerAgent": "data-engineer",
+          "dependencies": [
+            "LB-1"
+          ],
+          "required": true,
+          "expectedOutputs": [
+            "src/leaderboard/io.ts",
+            "src/leaderboard/io.test.ts"
+          ],
+          "validationCommands": [
+            "npm test -- src/leaderboard/io.test.ts",
+            "npm run typecheck"
+          ],
+          "contract": {
+            "version": 1,
+            "kind": "implementation",
+            "requirements": [
+              "LB-FR-03: Export the whole ledger, including aliases with zero wins, as one JSON LeaderboardFile with schemaVersion 1, an ISO-8601 exportedAt and the aliases array. Trigger a browser download named tic-tac-boom-leaderboard-YYYY-MM-DD.json and revoke the object URL afterwards.",
+              "LB-FR-05: Reject imports larger than 1 MiB, malformed JSON, schemaVersion other than 1, more than 500 aliases, duplicate names after case folding, names outside 1-16 allowed characters, non-integer or negative counters, and any entry where wins plus draws plus losses differs from plays. Report a readable reason and keep the current board.",
+              "PRD-SEC-02: Treat imported leaderboard files as untrusted: parse as data only, enforce the Section 6.3 shape and the size/count limits in the leaderboard feature, and leave stored data untouched when validation fails."
+            ],
+            "acceptanceCriteria": [
+              "A serialized ledger parses back to identical entries and carries schemaVersion 1 and an ISO exportedAt",
+              "Downloads use the name tic-tac-boom-leaderboard-YYYY-MM-DD.json and revoke the object URL after the click",
+              "Each rejection case in LB-FR-05 is covered by a test, including a file just over 1 MiB and duplicate names differing only by case",
+              "Unknown top-level and entry fields are ignored while required fields are enforced",
+              "Rejection returns a readable reason and performs no storage write"
+            ],
+            "constraints": [
+              "Treat parsed content as data only; never evaluate it",
+              "No DOM download in unit tests: inject the anchor and URL factory",
+              "PRD-CON-03: Leaderboard files use the versioned JSON contract in Section 6.3 with schemaVersion 1; unsupported versions are rejected, never migrated silently."
+            ],
+            "references": [
+              "docs/PRD.md#6.3 Key Interfaces",
+              "docs/features/leaderboard.md#LB-FR-03",
+              "docs/features/leaderboard.md#LB-FR-05",
+              "docs/PRD.md#PRD-SEC-02",
+              "docs/PRD.md#PRD-CON-03"
+            ]
+          },
+          "requiredCapabilities": [
+            "repository-tools"
+          ],
+          "approvalRequired": false,
+          "sourceLines": [],
+          "produces": "work.lb-3",
+          "inputs": [
+            "work.lb-1",
+            "work.lb-2"
+          ]
+        },
+        {
+          "id": "LB-4",
+          "title": "Add the import preview and replace flow",
+          "description": "Add an import dialog to the leaderboard screen: choose a file, parse it through the codec, show an inline rejection reason on failure, or show alias count and total plays on success. Replace the ledger in one store write only on explicit confirmation, close and refresh on success, reset the input for a repeat selection, trap focus, and return focus to the Import control on cancel. Do not reimplement parsing or ranking.",
+          "ownerAgent": "ui-engineer",
+          "dependencies": [
+            "LB-3",
+            "LB-2"
+          ],
+          "required": true,
+          "expectedOutputs": [
+            "src/ui/ImportDialog.tsx",
+            "src/ui/ImportDialog.test.tsx",
+            "src/ui/LeaderboardScreen.tsx"
+          ],
+          "validationCommands": [
+            "npm test -- src/ui/ImportDialog.test.tsx",
+            "npm run typecheck"
+          ],
+          "contract": {
+            "version": 1,
+            "kind": "implementation",
+            "requirements": [
+              "LB-FR-04: Import a chosen file by validating it first, then showing a preview of the alias count and total recorded plays. Replace the current board only when the player confirms, as one atomic write; cancelling or an invalid file leaves the stored ledger unchanged.",
+              "LB-FR-05: Reject imports larger than 1 MiB, malformed JSON, schemaVersion other than 1, more than 500 aliases, duplicate names after case folding, names outside 1-16 allowed characters, non-integer or negative counters, and any entry where wins plus draws plus losses differs from plays. Report a readable reason and keep the current board.",
+              "PRD-ACC-02: Every interactive control shows a visible focus indicator and follows a logical focus order; the board uses roving focus with arrow keys and Enter or Space to place.",
+              "PRD-SEC-02: Treat imported leaderboard files as untrusted: parse as data only, enforce the Section 6.3 shape and the size/count limits in the leaderboard feature, and leave stored data untouched when validation fails."
+            ],
+            "acceptanceCriteria": [
+              "A valid file shows the alias count and summed plays before any write happens",
+              "Confirming performs exactly one replacement write; cancelling performs none",
+              "An invalid file shows the codec reason, keeps the dialog open and leaves the board untouched",
+              "Focus moves into the dialog, Replace is not the default action, and cancel returns focus to Import",
+              "Selecting the same file twice works because the input resets after each attempt"
+            ],
+            "constraints": [
+              "Import replacement is atomic: either every alias is replaced or none",
+              "The dialog never parses JSON itself"
+            ],
+            "references": [
+              "docs/features/leaderboard.md#4. UI / Interaction Design",
+              "docs/features/leaderboard.md#LB-FR-04",
+              "docs/features/leaderboard.md#LB-FR-05",
+              "docs/PRD.md#PRD-ACC-02",
+              "docs/PRD.md#PRD-SEC-02"
+            ]
+          },
+          "requiredCapabilities": [
+            "repository-tools"
+          ],
+          "approvalRequired": false,
+          "sourceLines": [],
+          "produces": "work.lb-4",
+          "inputs": [
+            "work.lb-3",
+            "work.lb-2",
+            "work.lb-1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "LEADERBOARD-3",
+      "title": "Phase 3: End-to-End Verification",
+      "feature": "Leaderboard",
+      "description": "```forge-task {   \"id\": \"LB-5\",",
+      "ownerAgents": [
+        "qa-engineer"
+      ],
+      "dependencies": [
+        "LEADERBOARD-2"
+      ],
+      "approvalRequired": true,
+      "completionPolicy": "strict",
+      "requiredOutputs": [
+        "tests/leaderboard.spec.ts"
+      ],
+      "validationCommands": [],
+      "tasks": [
+        {
+          "id": "LB-5",
+          "title": "Verify the leaderboard file journey in a browser",
+          "description": "Add a Playwright journey that completes two seeded matches on one device, opens the leaderboard, and asserts ranking and counters. Delete one alias through its confirmation, export the file and capture the download, reset the board, then import the captured file and assert every alias and counter is restored. Finally upload an invalid file and assert the readable error with no board change. Do not test visual styling or sound here.",
+          "ownerAgent": "qa-engineer",
+          "dependencies": [
+            "LB-4",
+            "GAME-6"
+          ],
+          "required": true,
+          "expectedOutputs": [
+            "tests/leaderboard.spec.ts"
+          ],
+          "validationCommands": [
+            "npx playwright install chromium",
+            "npm run test:e2e -- tests/leaderboard.spec.ts"
+          ],
+          "contract": {
+            "version": 1,
+            "kind": "implementation",
+            "requirements": [
+              "LB-FR-03: Export the whole ledger, including aliases with zero wins, as one JSON LeaderboardFile with schemaVersion 1, an ISO-8601 exportedAt and the aliases array. Trigger a browser download named tic-tac-boom-leaderboard-YYYY-MM-DD.json and revoke the object URL afterwards.",
+              "LB-FR-04: Import a chosen file by validating it first, then showing a preview of the alias count and total recorded plays. Replace the current board only when the player confirms, as one atomic write; cancelling or an invalid file leaves the stored ledger unchanged.",
+              "LB-FR-06: Allow deleting a single alias after a confirmation naming it, and resetting the whole board after a separate confirmation. Reset removes every alias aggregate and both remembered alias slots but leaves the mute setting untouched.",
+              "LB-FR-01: Show one row per alias with rank, alias, plays, wins, draws, losses, blown up, bombs survived and win rate, plus a totals-free empty state reading that no matches have been recorded yet."
+            ],
+            "acceptanceCriteria": [
+              "Two completed matches produce the expected ranked rows with both aliases and correct counters",
+              "Deleting one alias removes only that row after its confirmation",
+              "The download filename matches the dated pattern and the file parses with schemaVersion 1",
+              "After reset the board is empty, and importing the captured file restores the exact entries including the deleted alias being absent",
+              "An invalid upload shows a reason and leaves the visible board unchanged"
+            ],
+            "constraints": [
+              "Drive the app through the UI, not by writing local storage directly",
+              "Use the seeded match parameter so matches are reproducible"
+            ],
+            "references": [
+              "docs/features/leaderboard.md#4. UI / Interaction Design",
+              "docs/features/leaderboard.md#LB-FR-03",
+              "docs/features/leaderboard.md#LB-FR-04",
+              "docs/features/leaderboard.md#LB-FR-06",
+              "docs/features/leaderboard.md#LB-FR-01"
+            ]
+          },
+          "requiredCapabilities": [
+            "repository-tools"
+          ],
+          "approvalRequired": false,
+          "sourceLines": [],
+          "produces": "work.lb-5",
+          "inputs": [
+            "work.lb-4",
+            "work.game-6",
+            "work.lb-3"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "PRESENTATION-1",
+      "title": "Phase 1: Visual Identity",
+      "feature": "Presentation",
+      "description": "```forge-task {   \"id\": \"FX-1\",",
+      "ownerAgents": [
+        "presentation-engineer"
+      ],
+      "dependencies": [
+        "GAMEPLAY-CORE-3",
+        "LEADERBOARD-3"
+      ],
+      "approvalRequired": true,
+      "completionPolicy": "strict",
+      "requiredOutputs": [
+        "src/styles/theme.css",
+        "src/ui/Mark.tsx",
+        "src/ui/Board.tsx",
+        "src/ui/BoardPreview.tsx",
+        "src/ui/BoardPreview.test.tsx",
+        "src/ui/StartScreen.tsx",
+        "src/ui/MatchScreen.tsx",
+        "src/ui/LeaderboardScreen.tsx",
+        "src/App.tsx"
+      ],
+      "validationCommands": [],
+      "tasks": [
+        {
+          "id": "FX-1",
+          "title": "Apply the cartoon theme and add a board preview",
+          "description": "Create the theme tokens and cartoon visuals: palette, spacing, outlines, chunky X and O marks, bomb with fuse, board frame, buttons and leader crown. Apply them through classes on the start, match and leaderboard screens without changing behaviour. Add a development-only board preview reachable solely with ?preview=board that shows a filled board with an X, an O, a bomb mid-fuse and a fizzle puff for visual review. Use the system font stack and inline SVG or CSS only. Do not add animation, audio or reduced-motion behaviour.",
+          "ownerAgent": "presentation-engineer",
+          "dependencies": [
+            "LB-2"
+          ],
+          "required": true,
+          "expectedOutputs": [
+            "src/styles/theme.css",
+            "src/ui/Mark.tsx",
+            "src/ui/Board.tsx",
+            "src/ui/BoardPreview.tsx",
+            "src/ui/BoardPreview.test.tsx",
+            "src/ui/StartScreen.tsx",
+            "src/ui/MatchScreen.tsx",
+            "src/ui/LeaderboardScreen.tsx",
+            "src/App.tsx"
+          ],
+          "validationCommands": [
+            "npm test -- src/ui/BoardPreview.test.tsx",
+            "npm run typecheck",
+            "npm run build"
+          ],
+          "contract": {
+            "version": 1,
+            "kind": "implementation",
+            "requirements": [
+              "FX-FR-01: Apply one cartoon visual language across the start, match and leaderboard screens: saturated palette, heavy rounded typography from the system font stack, chunky X and O marks with dark outlines, a round bomb with a sparking fuse, a grid frame, and the leader marked with a crown as well as colour.",
+              "PRD-ACC-03: All text meets WCAG 2.1 AA contrast of at least 4.5:1 against its background, including text over the cartoon palette.",
+              "PRD-NFR-02: After the first load the game makes zero outbound network requests: no remote fonts, images, audio files, analytics or error reporting. All assets are bundled or generated in code."
+            ],
+            "acceptanceCriteria": [
+              "Every screen uses theme tokens for colour and no inline palette values remain",
+              "The preview renders nine squares, an X, an O, a bomb with fuse and a fizzle puff, and is reachable only with ?preview=board in a development build",
+              "No font, image or audio is loaded from a remote URL",
+              "The crown has an accessible text name and the active-player style is not colour alone"
+            ],
+            "constraints": [
+              "No external assets or icon packages",
+              "Preview route must not appear in a production build"
+            ],
+            "references": [
+              "docs/features/presentation.md#4. UI / Interaction Design",
+              "docs/features/presentation.md#FX-FR-01",
+              "docs/PRD.md#PRD-ACC-03",
+              "docs/PRD.md#PRD-NFR-02"
+            ]
+          },
+          "requiredCapabilities": [
+            "repository-tools"
+          ],
+          "approvalRequired": false,
+          "sourceLines": [],
+          "produces": "work.fx-1",
+          "inputs": [
+            "work.lb-2",
+            "work.game-6",
+            "work.lb-5"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "PRESENTATION-2",
+      "title": "Phase 2: Motion and Sound",
+      "feature": "Presentation",
+      "description": "```forge-task {   \"id\": \"FX-2\",",
+      "ownerAgents": [
+        "presentation-engineer"
+      ],
+      "dependencies": [
+        "PRESENTATION-1"
+      ],
+      "approvalRequired": true,
+      "completionPolicy": "strict",
+      "requiredOutputs": [
+        "src/styles/motion.css",
+        "src/ui/Board.tsx",
+        "src/ui/MatchScreen.tsx",
+        "src/ui/motion.test.tsx",
+        "src/ui/BombSequence.tsx",
+        "src/ui/BombSequence.test.tsx",
+        "src/audio/audio.ts",
+        "src/audio/audio.test.ts",
+        "src/ui/MuteToggle.tsx",
+        "src/ui/MuteToggle.test.tsx"
+      ],
+      "validationCommands": [],
+      "tasks": [
+        {
+          "id": "FX-2",
+          "title": "Animate placement and winning line with reduced motion",
+          "description": "Add the placement squash-and-stretch and the winning-line highlight and celebration, with class cleanup on animation end and on rematch. Read prefers-reduced-motion through matchMedia, keep it reactive to changes, and in reduced mode remove scaling and celebration motion while leaving a static winner banner and the highlighted line. Animate only transform, opacity and filter, and expose data-motion on the board. Do not time the bomb sequence or touch audio.",
+          "ownerAgent": "presentation-engineer",
+          "dependencies": [
+            "FX-1"
+          ],
+          "required": true,
+          "expectedOutputs": [
+            "src/styles/motion.css",
+            "src/ui/Board.tsx",
+            "src/ui/MatchScreen.tsx",
+            "src/ui/motion.test.tsx"
+          ],
+          "validationCommands": [
+            "npm test -- src/ui/motion.test.tsx",
+            "npm run typecheck"
+          ],
+          "contract": {
+            "version": 1,
+            "kind": "implementation",
+            "requirements": [
+              "FX-FR-02: Animate a placement with a 200ms squash-and-stretch scale, and a win with a line highlight plus a celebration of no more than 600ms. Animations may not block the next input beyond their own duration and must be skippable under reduced motion.",
+              "FX-FR-06: Under prefers-reduced-motion disable screen shake, particle bursts and scaling celebrations, cap transitions at 150ms, shorten the bomb telegraph to a static 250ms highlight, and keep the FIZZLE label and all turn information visible.",
+              "FX-FR-07: Animate only transform, opacity and filter; do not animate width, height, top, left, margin or other layout properties, and do not run a JavaScript frame loop for effects.",
+              "PRD-ACC-06: Honour prefers-reduced-motion: disable screen shake, particle bursts and scaling celebrations, cap transitions at 150ms, and shorten the bomb telegraph to 250ms without removing the target highlight.",
+              "PRD-NFR-01: Animations run at 60fps on a mid-range phone: animate only transform, opacity and filter; no layout-triggering properties; the initial load is under one second on broadband."
+            ],
+            "acceptanceCriteria": [
+              "A placement applies the squash class and removes it after the animation end event",
+              "A win highlights exactly the three winning cells and shows the winner banner",
+              "With reduced motion emulated, data-motion is reduced, no shake or scale class is applied, and the winner banner and line highlight still render",
+              "Rematch clears placement, win and celebration classes",
+              "motion.css animates only transform, opacity and filter"
+            ],
+            "constraints": [
+              "No JavaScript animation loop",
+              "Media-query changes are observed without a page reload"
+            ],
+            "references": [
+              "docs/features/presentation.md#FX-FR-02",
+              "docs/features/presentation.md#FX-FR-06",
+              "docs/features/presentation.md#FX-FR-07",
+              "docs/PRD.md#PRD-ACC-06",
+              "docs/PRD.md#PRD-NFR-01"
+            ]
+          },
+          "requiredCapabilities": [
+            "repository-tools"
+          ],
+          "approvalRequired": false,
+          "sourceLines": [],
+          "produces": "work.fx-2",
+          "inputs": [
+            "work.fx-1"
+          ]
+        },
+        {
+          "id": "FX-3",
+          "title": "Sequence the bomb telegraph and burst",
+          "description": "Replace the immediate commit of a pending bomb with one timed sequence: highlight the target, run the 900ms fuse, commit the engine's fixed outcome at the burst start, show a 400ms burst with KA-BOOM or a fizzle puff with FIZZLE, and unlock input only after the sequence ends. Keep the whole sequence at or under 1.4 seconds, drive it with JS timers in one component so fake clocks control it, cancel cleanly on unmount or quit, and under reduced motion use a static 250ms highlight with no shake or particles. Do not compute outcomes or change the board yourself.",
+          "ownerAgent": "presentation-engineer",
+          "dependencies": [
+            "FX-2"
+          ],
+          "required": true,
+          "expectedOutputs": [
+            "src/ui/BombSequence.tsx",
+            "src/ui/BombSequence.test.tsx",
+            "src/ui/MatchScreen.tsx"
+          ],
+          "validationCommands": [
+            "npm test -- src/ui/BombSequence.test.tsx",
+            "npm run typecheck"
+          ],
+          "contract": {
+            "version": 1,
+            "kind": "implementation",
+            "requirements": [
+              "FX-FR-03: Sequence a detonation as a glowing target square, a rising fuse of 900ms, and a 400ms burst with screen shake and a KA-BOOM label, or a fizzle puff with a visible FIZZLE label. Keep the board locked from roll until the sequence ends, keep the whole sequence at or under 1.4 seconds, and never alter the outcome the engine already fixed.",
+              "FX-FR-06: Under prefers-reduced-motion disable screen shake, particle bursts and scaling celebrations, cap transitions at 150ms, shorten the bomb telegraph to a static 250ms highlight, and keep the FIZZLE label and all turn information visible.",
+              "PRD-ACC-05: Every audio cue has a visible counterpart: detonation and fizzle are labeled on the board, mute state is shown, and the win has an on-screen announcement.",
+              "PRD-ACC-06: Honour prefers-reduced-motion: disable screen shake, particle bursts and scaling celebrations, cap transitions at 150ms, and shorten the bomb telegraph to 250ms without removing the target highlight."
+            ],
+            "acceptanceCriteria": [
+              "Advancing the fake clock by 900ms commits the pending bomb exactly once and not before the boundary",
+              "The board stays locked from roll until the sequence ends, then accepts a placement",
+              "A hit shows KA-BOOM at burst start while a fizzle shows the FIZZLE label for its full duration",
+              "Under reduced motion the highlight lasts 250ms, no shake class appears, and the FIZZLE label remains",
+              "Quitting during a sequence clears every timer and produces no commit afterwards"
+            ],
+            "constraints": [
+              "The sequence reads outcome and target from the engine and never recalculates them",
+              "No CSS animation governs when the engine commits"
+            ],
+            "references": [
+              "docs/features/gameplay-core.md#GAME-FR-05",
+              "docs/features/presentation.md#FX-FR-03",
+              "docs/features/presentation.md#FX-FR-06",
+              "docs/PRD.md#PRD-ACC-05",
+              "docs/PRD.md#PRD-ACC-06"
+            ]
+          },
+          "requiredCapabilities": [
+            "repository-tools"
+          ],
+          "approvalRequired": false,
+          "sourceLines": [],
+          "produces": "work.fx-3",
+          "inputs": [
+            "work.fx-2",
+            "work.fx-1"
+          ]
+        },
+        {
+          "id": "FX-4",
+          "title": "Synthesize sound cues and persist the mute toggle",
+          "description": "Implement the Web Audio cue engine with placement, fuse, boom, fizzle and win fanfare, created lazily, resumed on the first user gesture, and silent when the API is unavailable. Add the mute toggle beside Quit match with an accessible pressed state, persist it in tictacboom.settings.v1, apply it immediately including a fuse already playing, and default to unmuted. Keep all cues under 500ms with the boom loudest and placement quietest. Do not reference audio files or remote media.",
+          "ownerAgent": "presentation-engineer",
+          "dependencies": [
+            "FX-3"
+          ],
+          "required": true,
+          "expectedOutputs": [
+            "src/audio/audio.ts",
+            "src/audio/audio.test.ts",
+            "src/ui/MuteToggle.tsx",
+            "src/ui/MuteToggle.test.tsx",
+            "src/ui/MatchScreen.tsx"
+          ],
+          "validationCommands": [
+            "npm test -- src/audio/audio.test.ts src/ui/MuteToggle.test.tsx",
+            "npm run typecheck"
+          ],
+          "contract": {
+            "version": 1,
+            "kind": "implementation",
+            "requirements": [
+              "FX-FR-04: Synthesize five cues with the Web Audio API and no audio files: placement blip, rising fuse, filtered-noise boom, hissing fizzle, and a short three-note win fanfare. Resume the audio context on the first user gesture and degrade silently when audio is unavailable.",
+              "FX-FR-05: Show a mute toggle on the match screen with an accessible pressed state, default to unmuted, persist the choice in tictacboom.settings.v1, and apply it immediately to every cue including the fuse in progress.",
+              "PRD-ACC-05: Every audio cue has a visible counterpart: detonation and fizzle are labeled on the board, mute state is shown, and the win has an on-screen announcement.",
+              "PRD-NFR-02: After the first load the game makes zero outbound network requests: no remote fonts, images, audio files, analytics or error reporting. All assets are bundled or generated in code."
+            ],
+            "acceptanceCriteria": [
+              "Each of the five cues schedules its own nodes and returns without throwing when the context is suspended",
+              "Placement, fuse, boom, fizzle and fanfare are wired to their gameplay events exactly once per event",
+              "Toggling mute stops an in-progress fuse, suppresses later cues and survives a reload through the settings key",
+              "The toggle exposes aria-pressed and an accessible name that flips between mute and unmute",
+              "No audio file, URL or remote request is used"
+            ],
+            "constraints": [
+              "Never create an AudioContext before a user gesture",
+              "Audio failure must not surface an error to the player",
+              "PRD-CON-01: Use React 19.3.1, TypeScript 7.0.2, Vite 8.4.2, Vitest 5.1.2 and Playwright 1.65.2 at the versions in Section 6.1; add no runtime dependency beyond React and React DOM without explicit approval."
+            ],
+            "references": [
+              "docs/features/presentation.md#4. UI / Interaction Design",
+              "docs/features/presentation.md#FX-FR-04",
+              "docs/features/presentation.md#FX-FR-05",
+              "docs/PRD.md#PRD-ACC-05",
+              "docs/PRD.md#PRD-NFR-02",
+              "docs/PRD.md#PRD-CON-01"
+            ]
+          },
+          "requiredCapabilities": [
+            "repository-tools"
+          ],
+          "approvalRequired": false,
+          "sourceLines": [],
+          "produces": "work.fx-4",
+          "inputs": [
+            "work.fx-3",
+            "work.fx-1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "PRESENTATION-3",
+      "title": "Phase 3: Verification and Review",
+      "feature": "Presentation",
+      "description": "```forge-task {   \"id\": \"FX-5\",",
+      "ownerAgents": [
+        "qa-engineer"
+      ],
+      "dependencies": [
+        "PRESENTATION-2"
+      ],
+      "approvalRequired": true,
+      "completionPolicy": "strict",
+      "requiredOutputs": [
+        "tests/presentation.spec.ts"
+      ],
+      "validationCommands": [],
+      "tasks": [
+        {
+          "id": "FX-5",
+          "title": "Verify motion, sound and mute in a browser",
+          "description": "Add a Playwright journey for presentation: with reduced motion emulated, assert data-motion, the 250ms telegraph, a visible FIZZLE label and the absence of shake; with motion allowed, use the page clock to assert the board unlocks only after the bomb sequence; toggle mute, reload and assert the state persists with no console errors. Keep assertions on observable state and labels rather than pixel comparison. Do not re-test leaderboard file handling.",
+          "ownerAgent": "qa-engineer",
+          "dependencies": [
+            "FX-4"
+          ],
+          "required": true,
+          "expectedOutputs": [
+            "tests/presentation.spec.ts"
+          ],
+          "validationCommands": [
+            "npx playwright install chromium",
+            "npm run test:e2e -- tests/presentation.spec.ts"
+          ],
+          "contract": {
+            "version": 1,
+            "kind": "implementation",
+            "requirements": [
+              "FX-FR-03: Sequence a detonation as a glowing target square, a rising fuse of 900ms, and a 400ms burst with screen shake and a KA-BOOM label, or a fizzle puff with a visible FIZZLE label. Keep the board locked from roll until the sequence ends, keep the whole sequence at or under 1.4 seconds, and never alter the outcome the engine already fixed.",
+              "FX-FR-05: Show a mute toggle on the match screen with an accessible pressed state, default to unmuted, persist the choice in tictacboom.settings.v1, and apply it immediately to every cue including the fuse in progress.",
+              "FX-FR-06: Under prefers-reduced-motion disable screen shake, particle bursts and scaling celebrations, cap transitions at 150ms, shorten the bomb telegraph to a static 250ms highlight, and keep the FIZZLE label and all turn information visible.",
+              "PRD-ACC-06: Honour prefers-reduced-motion: disable screen shake, particle bursts and scaling celebrations, cap transitions at 150ms, and shorten the bomb telegraph to 250ms without removing the target highlight."
+            ],
+            "acceptanceCriteria": [
+              "Reduced-motion emulation sets data-motion to reduced, shows the target highlight and FIZZLE label, and applies no shake class",
+              "With the clock advanced, placement is refused during the fuse and accepted after the sequence",
+              "Mute persists across a reload and the toggle's accessible name reflects the state",
+              "The journey finishes with no console errors or failed network requests for audio or fonts"
+            ],
+            "constraints": [
+              "Use Playwright clock control instead of real waits for sequence timing",
+              "Do not assert specific colours or pixels"
+            ],
+            "references": [
+              "docs/features/presentation.md#4. UI / Interaction Design",
+              "docs/features/presentation.md#FX-FR-03",
+              "docs/features/presentation.md#FX-FR-05",
+              "docs/features/presentation.md#FX-FR-06",
+              "docs/PRD.md#PRD-ACC-06"
+            ]
+          },
+          "requiredCapabilities": [
+            "repository-tools"
+          ],
+          "approvalRequired": false,
+          "sourceLines": [],
+          "produces": "work.fx-5",
+          "inputs": [
+            "work.fx-4",
+            "work.fx-2",
+            "work.fx-3"
+          ]
+        },
+        {
+          "id": "FX-REVIEW",
+          "title": "Review the finished game with a pair of players",
+          "description": "Perform this review against the running system, in order:\n1. Run npm install and npm run dev, then open the app at a 390x844 viewport and at a desktop viewport.\n2. Start a match with two new aliases and play until at least one detonation and one fizzle have occurred; confirm the target glows, the fuse is audible, the burst shakes, and the fizzle is both labeled and audible.\n3. With sound on, mute during a fuse, reload, and confirm silence persists and the toggle reflects it; unmute afterwards.\n4. Emulate prefers-reduced-motion in the browser, replay a detonation, and confirm there is no shake, the telegraph is shorter, and the FIZZLE label and turn status remain visible.\n5. Complete a match with the keyboard only, then export the leaderboard, reset it, import the file, and confirm the rows and counters return.\n6. Inspect the visible contrast, the 44px targets, the leader crown, and the empty leaderboard state.\n7. Record the observed browser, viewport, detonation count, export filename, any mismatch, and a yes or no for each acceptance criterion in the review notes; do not approve if any criterion fails.",
+          "dependencies": [
+            "FX-5",
+            "LB-5"
+          ],
+          "required": true,
+          "expectedOutputs": [],
+          "validationCommands": [],
+          "contract": {
+            "version": 1,
+            "kind": "human-review",
+            "requirements": [
+              "FX-FR-01: Apply one cartoon visual language across the start, match and leaderboard screens: saturated palette, heavy rounded typography from the system font stack, chunky X and O marks with dark outlines, a round bomb with a sparking fuse, a grid frame, and the leader marked with a crown as well as colour.",
+              "FX-FR-03: Sequence a detonation as a glowing target square, a rising fuse of 900ms, and a 400ms burst with screen shake and a KA-BOOM label, or a fizzle puff with a visible FIZZLE label. Keep the board locked from roll until the sequence ends, keep the whole sequence at or under 1.4 seconds, and never alter the outcome the engine already fixed.",
+              "FX-FR-05: Show a mute toggle on the match screen with an accessible pressed state, default to unmuted, persist the choice in tictacboom.settings.v1, and apply it immediately to every cue including the fuse in progress.",
+              "FX-FR-06: Under prefers-reduced-motion disable screen shake, particle bursts and scaling celebrations, cap transitions at 150ms, shorten the bomb telegraph to a static 250ms highlight, and keep the FIZZLE label and all turn information visible.",
+              "PRD-ACC-05: Every audio cue has a visible counterpart: detonation and fizzle are labeled on the board, mute state is shown, and the win has an on-screen announcement."
+            ],
+            "acceptanceCriteria": [
+              "The reviewer completed the primary journey on phone and desktop viewports against the running app",
+              "A detonation shows a glowing target, audible fuse, burst and KA-BOOM, and a fizzle is audible and visibly labeled",
+              "Mute survives a reload, and reduced motion removes shake while keeping all information visible",
+              "A keyboard-only match and a leaderboard export, reset and import round-trip both succeed",
+              "The review notes record browser, viewport, detonation count, export filename and a pass or fail per criterion"
+            ],
+            "constraints": [
+              "Review the running system, not screenshots alone",
+              "Do not approve with a standing visual or control defect"
+            ],
+            "references": [
+              "docs/features/presentation.md#4. UI / Interaction Design",
+              "docs/PRD.md#9. Accessibility",
+              "docs/features/presentation.md#FX-FR-01",
+              "docs/features/presentation.md#FX-FR-03",
+              "docs/features/presentation.md#FX-FR-05",
+              "docs/features/presentation.md#FX-FR-06",
+              "docs/PRD.md#PRD-ACC-05"
+            ],
+            "reviewFile": "docs/reviews/final-play-review.json"
+          },
+          "requiredCapabilities": [
+            "repository-tools"
+          ],
+          "approvalRequired": false,
+          "sourceLines": [],
+          "produces": "work.fx-review",
+          "inputs": [
+            "work.fx-5",
+            "work.lb-5",
+            "work.fx-2",
+            "work.fx-3",
+            "work.fx-4"
+          ]
+        }
+      ]
+    }
+  ],
+  "warnings": [
+    "Team validation: file 'src/App.tsx' is owned by multiple agents (ui-engineer, data-engineer, presentation-engineer).",
+    "Team validation: file 'src/ui/StartScreen.tsx' is owned by multiple agents (ui-engineer, presentation-engineer).",
+    "Team validation: file 'src/ui/MatchScreen.tsx' is owned by multiple agents (ui-engineer, presentation-engineer).",
+    "Team validation: file 'src/ui/Board.tsx' is owned by multiple agents (ui-engineer, presentation-engineer).",
+    "Team validation: file 'src/ui/LeaderboardScreen.tsx' is owned by multiple agents (ui-engineer, presentation-engineer)."
+  ],
+  "responsibilityMatrixPath": "/home/mcfuzzysquirrel/Projects/tic-tac-boom/docs/agent-responsibility-matrix.md"
+}
