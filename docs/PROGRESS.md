@@ -1,9 +1,9 @@
 # Project Progress
 
 ## Current State
-**Phase**: GAMEPLAY-CORE-1
+**Phase**: GAMEPLAY-CORE-2
 **Status**: In Progress
-**Last Updated**: 2026-12-08T22:35:40.736Z
+**Last Updated**: 2026-12-08T22:38:17.406Z
 **Run ID**: 9ad67f10-e438-4940-b218-07a5324498c8
 **Harness**: freehand
 **Execution Mode**: auto
@@ -13,6 +13,8 @@
   - Files: package.json, package-lock.json, .gitignore, index.html, vite.config.ts, tsconfig.json, tsconfig.node.json, playwright.config.ts, src/main.tsx, src/App.tsx, src/App.test.tsx, src/test/setup.ts, tests/smoke.spec.ts
 - [x] Phase GAMEPLAY-CORE-1, Task GAME-2: Implement board and bomb rules (@game-engineer)
   - Files: src/game/board.ts, src/game/bomb.ts, src/game/rng.ts, src/game/board.test.ts, src/game/bomb.test.ts, src/game/rng.test.ts
+- [x] Phase GAMEPLAY-CORE-2, Task GAME-3: Implement the match state machine (@game-engineer)
+  - Files: src/game/match.ts, src/game/match.test.ts
 
 ## Current Task
 - None currently running
