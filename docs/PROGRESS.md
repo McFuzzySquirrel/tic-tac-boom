@@ -1,9 +1,9 @@
 # Project Progress
 
 ## Current State
-**Phase**: LEADERBOARD-2
+**Phase**: LEADERBOARD-3
 **Status**: In Progress
-**Last Updated**: 2026-12-08T23:00:54.523Z
+**Last Updated**: 2026-12-08T23:04:51.683Z
 **Run ID**: 9ad67f10-e438-4940-b218-07a5324498c8
 **Harness**: freehand
 **Execution Mode**: auto
@@ -29,12 +29,13 @@
   - Files: src/leaderboard/io.ts, src/leaderboard/io.test.ts
 - [x] Phase LEADERBOARD-2, Task LB-4: Add the import preview and replace flow (@ui-engineer)
   - Files: src/ui/ImportDialog.tsx, src/ui/ImportDialog.test.tsx, src/ui/LeaderboardScreen.tsx, src/leaderboard/store.test.ts, src/leaderboard/store.ts, src/ui/ui.css
+- [x] Phase LEADERBOARD-3, Task LB-5: Verify the leaderboard file journey in a browser (@qa-engineer)
+  - Files: tests/leaderboard.spec.ts, src/ui/LeaderboardScreen.tsx
 
 ## Current Task
 - None currently running
 
 ## Remaining
-- [ ] Phase LEADERBOARD-3: Phase 3: End-to-End Verification
 - [ ] Phase PRESENTATION-1: Phase 1: Visual Identity
 - [ ] Phase PRESENTATION-2: Phase 2: Motion and Sound
 - [ ] Phase PRESENTATION-3: Phase 3: Verification and Review

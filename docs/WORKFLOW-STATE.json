@@ -1,12 +1,12 @@
 {
   "runId": "9ad67f10-e438-4940-b218-07a5324498c8",
   "startedAt": "2026-12-08T22:30:11.024Z",
-  "lastUpdatedAt": "2026-12-08T23:00:54.523Z",
+  "lastUpdatedAt": "2026-12-08T23:04:51.682Z",
   "manifestPath": "/home/mcfuzzysquirrel/Projects/tic-tac-boom/docs/EXECUTION-MANIFEST.json",
   "manifestVersion": "1.0",
   "harness": "freehand",
   "status": "running",
-  "currentPhase": "LEADERBOARD-2",
+  "currentPhase": "LEADERBOARD-3",
   "tasks": {
     "GAME-1": {
       "taskId": "GAME-1",
@@ -455,10 +455,59 @@
     },
     "LB-5": {
       "taskId": "LB-5",
-      "status": "pending",
+      "status": "complete",
       "ownerAgent": "qa-engineer",
-      "attempt": 0,
-      "outputFiles": []
+      "attempt": 2,
+      "outputFiles": [
+        "tests/leaderboard.spec.ts",
+        "src/ui/LeaderboardScreen.tsx"
+      ],
+      "startedAt": "2026-12-08T23:03:18.089Z",
+      "usage": {
+        "inputTokens": 1412297,
+        "outputTokens": 29500,
+        "cacheReadTokens": 1325696,
+        "cacheWriteTokens": 0,
+        "costUsd": 0,
+        "source": "harness"
+      },
+      "attemptHistory": [
+        {
+          "attempt": 1,
+          "outcome": "failed",
+          "reason": "Unresolved task requirements: LB-FR-03 is unreachable in the UI: src/ui/LeaderboardScreen.tsx renders Import and Reset controls but no Export control, so no browser download can be started. tests/leaderboard.spec.ts fails at the Export visibility assertion and leaves the test failing rather than weakening it; the UI owner must wire downloadLeaderboardFile to a visible Export button (an LB-2 scope gap).",
+          "resultPath": "docs/artifacts/LB-5.2026-12-08T23-03-13-082Z.attempt-1.result.json",
+          "usage": {
+            "inputTokens": 829870,
+            "outputTokens": 20760,
+            "cacheReadTokens": 782464,
+            "cacheWriteTokens": 0,
+            "costUsd": 0,
+            "source": "harness"
+          }
+        },
+        {
+          "attempt": 2,
+          "outcome": "passed",
+          "resultPath": "docs/artifacts/LB-5.2026-12-08T23-04-51-676Z.attempt-2.result.json",
+          "usage": {
+            "inputTokens": 582427,
+            "outputTokens": 8740,
+            "cacheReadTokens": 543232,
+            "cacheWriteTokens": 0,
+            "costUsd": 0,
+            "source": "harness"
+          }
+        }
+      ],
+      "completedAt": "2026-12-08T23:04:51.677Z",
+      "agentOutput": "## Result report\n\nImplemented and verified the leaderboard file journey.\n\n**What was done**\n- Added `tests/leaderboard.spec.ts` with three seeded, UI-driven Playwright journeys:\n  1. Two seeded matches produce the expected ranked rows and counters; deleting `Sol` removes only that row after its naming confirmation.\n  2. Export downloads a dated `schemaVersion 1` file containing the remaining zero-win alias, reset empties the board, and importing the captured file restores the exact row while the deleted alias stays absent.\n  3. An invalid JSON upload shows the codec reason and leaves the visible board unchanged.\n- Wired the missing LB-FR-03 **Export** control in `LeaderboardScreen` to the existing `downloadLeaderboardFile` codec. It is available in the controls row (including the empty state) and reports download failures in an alert. This resolves the attempt-1 rejection.\n\n**Validation actually run**\n- `npx playwright install chromium` — exit 0\n- `npm run test:e2e -- tests/leaderboard.spec.ts` — 3 passed\n- `npm run test:e2e -- tests/leaderboard.spec.ts --repeat-each=2` — 6 passed\n- `npm run test:e2e` — 6 passed across all specs\n- `npm test` — 276 passed across 13 files\n- `npm run typecheck` — exit 0\n- `npm test -- src/ui/LeaderboardScreen.test.tsx` — 9 passed\n\n**Files created or changed**\n- `tests/leaderboard.spec.ts` (created)\n- `src/ui/LeaderboardScreen.tsx` (Export control wiring)\n\n```forge-result\n{\"summary\":\"Added three seeded Playwright journeys covering ranked rows, alias deletion, dated zero-win export, reset, file round-trip and invalid-upload rejection, and wired the missing LB-FR-03 Export control to the existing download codec; all unit, typecheck and e2e checks pass.\",\"unresolved\":[],\"decisions\":[\"Added the Export button to LeaderboardScreen because no visible control could start the LB-FR-03 download; it reuses downloadLeaderboardFile and surfaces failures via role=alert without changing the ledger.\",\"The export journey deletes the winner so the captured file proves a zero-win alias is included and the deleted alias remains absent after restore.\"],\"interfaces\":[\"LeaderboardScreen renders an always-enabled Export control in the controls row; export failures render in an alert.\"],\"tests\":[\"npx playwright install chromium: exit 0\",\"npm run test:e2e -- tests/leaderboard.spec.ts: 3 passed\",\"npm run test:e2e -- tests/leaderboard.spec.ts --repeat-each=2: 6 passed\",\"npm run test:e2e: 6 passed\",\"npm test: 276 passed across 13 files\",\"npm run typecheck: exit 0\",\"npm test -- src/ui/LeaderboardScreen.test.tsx: 9 passed\"]}\n```",
+      "artifactId": "work-lb-5-001",
+      "inputArtifactIds": [
+        "work-lb-4-001",
+        "work-game-6-001",
+        "work-lb-3-001"
+      ]
     },
     "FX-1": {
       "taskId": "FX-1",
@@ -574,15 +623,22 @@
     },
     "LEADERBOARD-2": {
       "phaseId": "LEADERBOARD-2",
-      "status": "running",
+      "status": "complete",
       "contractFingerprint": "{\"title\":\"Phase 2: Files\",\"description\":\"```forge-task {   \\\"id\\\": \\\"LB-3\\\",\",\"completionPolicy\":\"strict\",\"dependencies\":[\"LEADERBOARD-1\"],\"requiredOutputs\":[\"src/leaderboard/io.ts\",\"src/leaderboard/io.test.ts\",\"src/ui/ImportDialog.tsx\",\"src/ui/ImportDialog.test.tsx\",\"src/ui/LeaderboardScreen.tsx\"],\"validationCommands\":[],\"tasks\":[{\"id\":\"LB-3\",\"title\":\"Implement leaderboard export and import parsing\",\"description\":\"Implement the file codec: serialize the full ledger as a LeaderboardFile with schemaVersion 1 and an ISO exportedAt, create an object URL and trigger a dated download before revoking it, and parse an incoming File or text into validated entries. Enforce LB-FR-05 limits and the name and counter rules, ignore unknown fields, and return a typed success or a human-readable rejection reason without touching storage. Do not build dialog UI or write to the store.\",\"ownerAgent\":\"data-engineer\",\"required\":true,\"dependencies\":[\"LB-1\"],\"expectedOutputs\":[\"src/leaderboard/io.ts\",\"src/leaderboard/io.test.ts\"],\"validationCommands\":[\"npm test -- src/leaderboard/io.test.ts\",\"npm run typecheck\"],\"contract\":{\"version\":1,\"kind\":\"implementation\",\"requirements\":[\"LB-FR-03: Export the whole ledger, including aliases with zero wins, as one JSON LeaderboardFile with schemaVersion 1, an ISO-8601 exportedAt and the aliases array. Trigger a browser download named tic-tac-boom-leaderboard-YYYY-MM-DD.json and revoke the object URL afterwards.\",\"LB-FR-05: Reject imports larger than 1 MiB, malformed JSON, schemaVersion other than 1, more than 500 aliases, duplicate names after case folding, names outside 1-16 allowed characters, non-integer or negative counters, and any entry where wins plus draws plus losses differs from plays. Report a readable reason and keep the current board.\",\"PRD-SEC-02: Treat imported leaderboard files as untrusted: parse as data only, enforce the Section 6.3 shape and the size/count limits in the leaderboard feature, and leave stored data untouched when validation fails.\"],\"acceptanceCriteria\":[\"A serialized ledger parses back to identical entries and carries schemaVersion 1 and an ISO exportedAt\",\"Downloads use the name tic-tac-boom-leaderboard-YYYY-MM-DD.json and revoke the object URL after the click\",\"Each rejection case in LB-FR-05 is covered by a test, including a file just over 1 MiB and duplicate names differing only by case\",\"Unknown top-level and entry fields are ignored while required fields are enforced\",\"Rejection returns a readable reason and performs no storage write\"],\"constraints\":[\"Treat parsed content as data only; never evaluate it\",\"No DOM download in unit tests: inject the anchor and URL factory\",\"PRD-CON-03: Leaderboard files use the versioned JSON contract in Section 6.3 with schemaVersion 1; unsupported versions are rejected, never migrated silently.\"],\"references\":[\"docs/PRD.md#6.3 Key Interfaces\",\"docs/features/leaderboard.md#LB-FR-03\",\"docs/features/leaderboard.md#LB-FR-05\",\"docs/PRD.md#PRD-SEC-02\",\"docs/PRD.md#PRD-CON-03\"]}},{\"id\":\"LB-4\",\"title\":\"Add the import preview and replace flow\",\"description\":\"Add an import dialog to the leaderboard screen: choose a file, parse it through the codec, show an inline rejection reason on failure, or show alias count and total plays on success. Replace the ledger in one store write only on explicit confirmation, close and refresh on success, reset the input for a repeat selection, trap focus, and return focus to the Import control on cancel. Do not reimplement parsing or ranking.\",\"ownerAgent\":\"ui-engineer\",\"required\":true,\"dependencies\":[\"LB-3\",\"LB-2\"],\"expectedOutputs\":[\"src/ui/ImportDialog.tsx\",\"src/ui/ImportDialog.test.tsx\",\"src/ui/LeaderboardScreen.tsx\"],\"validationCommands\":[\"npm test -- src/ui/ImportDialog.test.tsx\",\"npm run typecheck\"],\"contract\":{\"version\":1,\"kind\":\"implementation\",\"requirements\":[\"LB-FR-04: Import a chosen file by validating it first, then showing a preview of the alias count and total recorded plays. Replace the current board only when the player confirms, as one atomic write; cancelling or an invalid file leaves the stored ledger unchanged.\",\"LB-FR-05: Reject imports larger than 1 MiB, malformed JSON, schemaVersion other than 1, more than 500 aliases, duplicate names after case folding, names outside 1-16 allowed characters, non-integer or negative counters, and any entry where wins plus draws plus losses differs from plays. Report a readable reason and keep the current board.\",\"PRD-ACC-02: Every interactive control shows a visible focus indicator and follows a logical focus order; the board uses roving focus with arrow keys and Enter or Space to place.\",\"PRD-SEC-02: Treat imported leaderboard files as untrusted: parse as data only, enforce the Section 6.3 shape and the size/count limits in the leaderboard feature, and leave stored data untouched when validation fails.\"],\"acceptanceCriteria\":[\"A valid file shows the alias count and summed plays before any write happens\",\"Confirming performs exactly one replacement write; cancelling performs none\",\"An invalid file shows the codec reason, keeps the dialog open and leaves the board untouched\",\"Focus moves into the dialog, Replace is not the default action, and cancel returns focus to Import\",\"Selecting the same file twice works because the input resets after each attempt\"],\"constraints\":[\"Import replacement is atomic: either every alias is replaced or none\",\"The dialog never parses JSON itself\"],\"references\":[\"docs/features/leaderboard.md#4. UI / Interaction Design\",\"docs/features/leaderboard.md#LB-FR-04\",\"docs/features/leaderboard.md#LB-FR-05\",\"docs/PRD.md#PRD-ACC-02\",\"docs/PRD.md#PRD-SEC-02\"]}}]}",
-      "updatedAt": "2026-12-08T22:56:30.750Z"
+      "updatedAt": "2026-12-08T23:00:54.554Z",
+      "validationEvidence": [
+        "output exists: src/leaderboard/io.ts",
+        "output exists: src/leaderboard/io.test.ts",
+        "output exists: src/ui/ImportDialog.tsx",
+        "output exists: src/ui/ImportDialog.test.tsx",
+        "output exists: src/ui/LeaderboardScreen.tsx"
+      ]
     },
     "LEADERBOARD-3": {
       "phaseId": "LEADERBOARD-3",
-      "status": "pending",
+      "status": "running",
       "contractFingerprint": "{\"title\":\"Phase 3: End-to-End Verification\",\"description\":\"```forge-task {   \\\"id\\\": \\\"LB-5\\\",\",\"completionPolicy\":\"strict\",\"dependencies\":[\"LEADERBOARD-2\"],\"requiredOutputs\":[\"tests/leaderboard.spec.ts\"],\"validationCommands\":[],\"tasks\":[{\"id\":\"LB-5\",\"title\":\"Verify the leaderboard file journey in a browser\",\"description\":\"Add a Playwright journey that completes two seeded matches on one device, opens the leaderboard, and asserts ranking and counters. Delete one alias through its confirmation, export the file and capture the download, reset the board, then import the captured file and assert every alias and counter is restored. Finally upload an invalid file and assert the readable error with no board change. Do not test visual styling or sound here.\",\"ownerAgent\":\"qa-engineer\",\"required\":true,\"dependencies\":[\"LB-4\",\"GAME-6\"],\"expectedOutputs\":[\"tests/leaderboard.spec.ts\"],\"validationCommands\":[\"npx playwright install chromium\",\"npm run test:e2e -- tests/leaderboard.spec.ts\"],\"contract\":{\"version\":1,\"kind\":\"implementation\",\"requirements\":[\"LB-FR-03: Export the whole ledger, including aliases with zero wins, as one JSON LeaderboardFile with schemaVersion 1, an ISO-8601 exportedAt and the aliases array. Trigger a browser download named tic-tac-boom-leaderboard-YYYY-MM-DD.json and revoke the object URL afterwards.\",\"LB-FR-04: Import a chosen file by validating it first, then showing a preview of the alias count and total recorded plays. Replace the current board only when the player confirms, as one atomic write; cancelling or an invalid file leaves the stored ledger unchanged.\",\"LB-FR-06: Allow deleting a single alias after a confirmation naming it, and resetting the whole board after a separate confirmation. Reset removes every alias aggregate and both remembered alias slots but leaves the mute setting untouched.\",\"LB-FR-01: Show one row per alias with rank, alias, plays, wins, draws, losses, blown up, bombs survived and win rate, plus a totals-free empty state reading that no matches have been recorded yet.\"],\"acceptanceCriteria\":[\"Two completed matches produce the expected ranked rows with both aliases and correct counters\",\"Deleting one alias removes only that row after its confirmation\",\"The download filename matches the dated pattern and the file parses with schemaVersion 1\",\"After reset the board is empty, and importing the captured file restores the exact entries including the deleted alias being absent\",\"An invalid upload shows a reason and leaves the visible board unchanged\"],\"constraints\":[\"Drive the app through the UI, not by writing local storage directly\",\"Use the seeded match parameter so matches are reproducible\"],\"references\":[\"docs/features/leaderboard.md#4. UI / Interaction Design\",\"docs/features/leaderboard.md#LB-FR-03\",\"docs/features/leaderboard.md#LB-FR-04\",\"docs/features/leaderboard.md#LB-FR-06\",\"docs/features/leaderboard.md#LB-FR-01\"]}}]}",
-      "updatedAt": "2026-12-08T22:30:11.024Z"
+      "updatedAt": "2026-12-08T23:00:54.554Z"
     },
     "PRESENTATION-1": {
       "phaseId": "PRESENTATION-1",

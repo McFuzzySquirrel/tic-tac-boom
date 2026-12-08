@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 
+import { downloadLeaderboardFile } from "../leaderboard/io";
 import { formatPercent, rankEntries } from "../leaderboard/model";
 import type { LedgerEntry, LedgerStore } from "../leaderboard/store";
 import ImportDialog, { type ImportReplaceResult } from "./ImportDialog";
@@ -28,6 +29,7 @@ export default function LeaderboardScreen({ store, onBack }: LeaderboardScreenPr
   );
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [exportError, setExportError] = useState<string | null>(null);
   const [importOpen, setImportOpen] = useState(false);
 
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -43,6 +45,14 @@ export default function LeaderboardScreen({ store, onBack }: LeaderboardScreenPr
       cancelRef.current?.focus();
     }
   }, [confirmation]);
+
+  function handleExport(): void {
+    setExportError(null);
+    const result = downloadLeaderboardFile(entries);
+    if (!result.ok) {
+      setExportError(result.reason);
+    }
+  }
 
   function replaceFromImport(entries: readonly LedgerEntry[]): ImportReplaceResult {
     const result = store.replaceEntries(entries);
@@ -154,6 +164,9 @@ export default function LeaderboardScreen({ store, onBack }: LeaderboardScreenPr
       )}
 
       <div className="leaderboard__controls">
+        <button className="button button--secondary" type="button" onClick={handleExport}>
+          Export
+        </button>
         <button
           ref={importTriggerRef}
           className="button button--secondary"
@@ -171,6 +184,12 @@ export default function LeaderboardScreen({ store, onBack }: LeaderboardScreenPr
           Reset leaderboard
         </button>
       </div>
+
+      {exportError === null ? null : (
+        <p className="leaderboard__notice" role="alert">
+          {exportError}
+        </p>
+      )}
 
       {rows.length === 0 ? (
         <section className="leaderboard__empty" aria-labelledby="leaderboard-empty-heading">
