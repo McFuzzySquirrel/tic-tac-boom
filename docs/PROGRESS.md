@@ -3,7 +3,7 @@
 ## Current State
 **Phase**: GAMEPLAY-CORE-1
 **Status**: In Progress
-**Last Updated**: 2026-12-08T22:33:08.576Z
+**Last Updated**: 2026-12-08T22:35:40.736Z
 **Run ID**: 9ad67f10-e438-4940-b218-07a5324498c8
 **Harness**: freehand
 **Execution Mode**: auto
@@ -11,12 +11,13 @@
 ## Completed Tasks
 - [x] Phase GAMEPLAY-CORE-1, Task GAME-1: Scaffold the React application and test harness (@ui-engineer)
   - Files: package.json, package-lock.json, .gitignore, index.html, vite.config.ts, tsconfig.json, tsconfig.node.json, playwright.config.ts, src/main.tsx, src/App.tsx, src/App.test.tsx, src/test/setup.ts, tests/smoke.spec.ts
+- [x] Phase GAMEPLAY-CORE-1, Task GAME-2: Implement board and bomb rules (@game-engineer)
+  - Files: src/game/board.ts, src/game/bomb.ts, src/game/rng.ts, src/game/board.test.ts, src/game/bomb.test.ts, src/game/rng.test.ts
 
 ## Current Task
 - None currently running
 
 ## Remaining
-- [ ] Phase GAMEPLAY-CORE-1: Phase 1: Foundation
 - [ ] Phase GAMEPLAY-CORE-2: Phase 2: Playable match
 - [ ] Phase GAMEPLAY-CORE-3: Phase 3: End-to-end Verification
 - [ ] Phase LEADERBOARD-1: Phase 1: Ledger Model and Screen
