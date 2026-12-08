@@ -1,7 +1,7 @@
 {
   "runId": "9ad67f10-e438-4940-b218-07a5324498c8",
   "startedAt": "2026-12-08T22:30:11.024Z",
-  "lastUpdatedAt": "2026-12-08T22:38:17.406Z",
+  "lastUpdatedAt": "2026-12-08T22:43:53.655Z",
   "manifestPath": "/home/mcfuzzysquirrel/Projects/tic-tac-boom/docs/EXECUTION-MANIFEST.json",
   "manifestVersion": "1.0",
   "harness": "freehand",
@@ -143,10 +143,52 @@
     },
     "GAME-4": {
       "taskId": "GAME-4",
-      "status": "pending",
+      "status": "complete",
       "ownerAgent": "ui-engineer",
-      "attempt": 0,
-      "outputFiles": []
+      "attempt": 1,
+      "outputFiles": [
+        "src/ui/StartScreen.tsx",
+        "src/ui/MatchScreen.tsx",
+        "src/ui/Board.tsx",
+        "src/ui/StartScreen.test.tsx",
+        "src/ui/MatchScreen.test.tsx",
+        "src/App.tsx",
+        "src/App.test.tsx",
+        "src/ui/ui.css",
+        "src/vite-env.d.ts"
+      ],
+      "startedAt": "2026-12-08T22:38:17.433Z",
+      "usage": {
+        "inputTokens": 1882826,
+        "outputTokens": 65224,
+        "cacheReadTokens": 1838464,
+        "cacheWriteTokens": 0,
+        "costUsd": 0,
+        "source": "harness"
+      },
+      "attemptHistory": [
+        {
+          "attempt": 1,
+          "outcome": "passed",
+          "resultPath": "docs/artifacts/GAME-4.2026-12-08T22-43-53-647Z.attempt-1.result.json",
+          "usage": {
+            "inputTokens": 1882826,
+            "outputTokens": 65224,
+            "cacheReadTokens": 1838464,
+            "cacheWriteTokens": 0,
+            "costUsd": 0,
+            "source": "harness"
+          }
+        }
+      ],
+      "completedAt": "2026-12-08T22:43:53.649Z",
+      "agentOutput": "Implemented the GAME-4 start and match screens, the roving-focus board and the App view switch.\n\n**Files created**\n- `src/ui/StartScreen.tsx`\n- `src/ui/MatchScreen.tsx`\n- `src/ui/Board.tsx`\n- `src/ui/StartScreen.test.tsx`\n- `src/ui/MatchScreen.test.tsx`\n- `src/ui/ui.css`\n- `src/vite-env.d.ts`\n\n**Files changed**\n- `src/App.tsx`\n- `src/App.test.tsx`\n\n**Validation actually run**\n- `npm test -- src/ui/StartScreen.test.tsx src/ui/MatchScreen.test.tsx` — 2 files, 17 tests passed.\n- `npm run typecheck` — exit 0.\n- `npm test` — 7 files, 164 tests passed.\n- `npm run build` — exit 0, static bundle emitted.\n- `npm run test:e2e -- tests/smoke.spec.ts` — 1 passed.\n- A temporary real-browser Playwright journey (removed afterwards) verified start, keyboard placement, 44px square sizing, Tab leaving the board, and the quit dialog.\n\n```forge-result\n{\"summary\":\"Built the start and match screens with alias validation and swap, roving-focus keyboard board, polite turn/bomb live status, pending-bomb input lock, quit confirmation dialog, winner/draw end screen with detonation count, rematch and change-players, plus the in-memory App view switch; all required and full-suite checks pass.\",\"unresolved\":[],\"decisions\":[\"The board is a group of nine buttons with one tabIndex=0 square; arrows clamp at edges, Enter/Space activate, and occupied or locked squares ignore placement.\",\"Aliases are trimmed for validation/play but keep their display spelling; comparison is case-insensitive and the 1-16 limit counts code points.\",\"The pending bomb uses a temporary 800ms static lock window (DEFAULT_BOMB_LOCK_MS) so GAME-6 can observe the lock; Presentation's bomb sequence replaces this later.\",\"App keeps remembered aliases in memory, passes them to StartScreen on return from Quit/Change players, and forwards an optional onMatchFinished callback exactly once per finished match.\",\"No leaderboard entry was added, per the task's no-leaderboard scope.\"],\"interfaces\":[\"StartScreen props: rememberedAliases?, onStart(aliasX, aliasO); exports aliasError, aliasesMatch, normalizeAlias, AliasSlots.\",\"Board props: board, activeMark, disabled?, onPlace(square), focusKey?; accessible group name 'Game board' and square names 'Square N, empty|X|O'.\",\"MatchScreen props: aliasX, aliasO, onQuit, onChangePlayers, onMatchFinished?, rng?, bombLockMs?; DEFAULT_BOMB_LOCK_MS exported.\",\"App props: rememberedAliases?, onMatchFinished?, rng?.\"],\"tests\":[\"npm test -- src/ui/StartScreen.test.tsx src/ui/MatchScreen.test.tsx: exit 0, 17 passed\",\"npm run typecheck: exit 0\",\"npm test: exit 0, 164 passed\",\"npm run build: exit 0\",\"npm run test:e2e -- tests/smoke.spec.ts: 1 passed\"]}\n```",
+      "artifactId": "work-game-4-001",
+      "inputArtifactIds": [
+        "work-game-3-001",
+        "work-game-1-001",
+        "work-game-2-001"
+      ]
     },
     "GAME-5": {
       "taskId": "GAME-5",

@@ -1,0 +1,341 @@
+import {
+  useEffect,
+  useReducer,
+  useRef,
+  useState,
+  type KeyboardEvent,
+} from "react";
+
+import { canPlace, type Mark } from "../game/board";
+import type { BombEvent } from "../game/bomb";
+import {
+  type MatchResult,
+  type MatchState,
+  createMatch,
+  getMatchResult,
+  placeMark,
+  quitMatch,
+  resolvePendingBomb,
+  rollForTurn,
+} from "../game/match";
+import { createRngFromSeedParam, type Rng } from "../game/rng";
+import Board from "./Board";
+
+/**
+ * How long a fixed bomb stays pending before its outcome is committed.
+ * GAME-4 only needs an observable lock; Presentation replaces this window with
+ * the designed fuse and burst sequence.
+ */
+export const DEFAULT_BOMB_LOCK_MS = 800;
+
+export interface MatchScreenProps {
+  aliasX: string;
+  aliasO: string;
+  /** Leave the match without a result; the caller returns to the start screen. */
+  onQuit: () => void;
+  /** Return to the start screen with the current aliases prefilled. */
+  onChangePlayers: () => void;
+  /** Called once when a win or draw finishes the match. */
+  onMatchFinished?: ((result: MatchResult) => void) | undefined;
+  /** Injected in tests; production reads ?seed= from the URL. */
+  rng?: Rng | undefined;
+  /** Override the pending-bomb window in tests. */
+  bombLockMs?: number;
+}
+
+type MatchAction =
+  | { type: "place"; square: number }
+  | { type: "resolve-bomb" }
+  | { type: "rematch" }
+  | { type: "quit" };
+
+function matchReducer(state: MatchState, action: MatchAction): MatchState {
+  switch (action.type) {
+    case "place": {
+      if (state.phase !== "awaiting-placement" || !canPlace(state.board, action.square)) {
+        return state;
+      }
+      let next = placeMark(state, action.square);
+      // The bomb for the next player's turn is rolled immediately. When it
+      // detonates the match waits in `awaiting-bomb` until the timer commits it.
+      if (next.phase === "awaiting-roll") {
+        next = rollForTurn(next);
+      }
+      return next;
+    }
+    case "resolve-bomb":
+      return state.phase === "awaiting-bomb" ? resolvePendingBomb(state) : state;
+    case "rematch":
+      return createMatch({
+        aliasX: state.aliasX,
+        aliasO: state.aliasO,
+        rng: state.rng,
+      });
+    case "quit":
+      return state.phase === "finished" || state.phase === "abandoned" ? state : quitMatch(state);
+    default:
+      return state;
+  }
+}
+
+function rngFromLocation(): Rng {
+  if (typeof window === "undefined") {
+    return createRngFromSeedParam(null);
+  }
+  return createRngFromSeedParam(new URLSearchParams(window.location.search).get("seed"));
+}
+
+function bombSentence(event: BombEvent, aliasX: string, aliasO: string): string {
+  const square = event.square + 1;
+  if (event.outcome === "fizzle") {
+    return `Bomb fizzled on square ${square}.`;
+  }
+  const owner = event.mark === "X" ? aliasX : aliasO;
+  return `Bomb hit ${owner}'s mark on square ${square}.`;
+}
+
+/**
+ * The live match. It renders the engine state and dispatches actions; it never
+ * computes board, bomb or turn rules itself. All navigation is delegated to the
+ * caller through props.
+ */
+export default function MatchScreen({
+  aliasX,
+  aliasO,
+  onQuit,
+  onChangePlayers,
+  onMatchFinished,
+  rng,
+  bombLockMs = DEFAULT_BOMB_LOCK_MS,
+}: MatchScreenProps) {
+  const [match, dispatch] = useReducer(matchReducer, undefined, () =>
+    createMatch({ aliasX, aliasO, rng: rng ?? rngFromLocation() }),
+  );
+  const [quitOpen, setQuitOpen] = useState(false);
+  const [boardFocusKey, setBoardFocusKey] = useState(0);
+
+  const quitButtonRef = useRef<HTMLButtonElement>(null);
+  const keepPlayingRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const resultHeadingRef = useRef<HTMLHeadingElement>(null);
+  const notifiedResultRef = useRef<MatchState | null>(null);
+
+  const pendingBomb = match.phase === "awaiting-bomb" ? match.pendingBomb : null;
+  const finished = match.phase === "finished";
+
+  // Commit the fixed pending bomb after a short, observable lock.
+  useEffect(() => {
+    if (match.phase !== "awaiting-bomb") {
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      dispatch({ type: "resolve-bomb" });
+    }, bombLockMs);
+    return () => window.clearTimeout(timer);
+  }, [match.phase, match.pendingBomb, bombLockMs]);
+
+  // Hand a finished match to the caller exactly once.
+  useEffect(() => {
+    if (match.phase !== "finished" || notifiedResultRef.current === match) {
+      return;
+    }
+    notifiedResultRef.current = match;
+    const result = getMatchResult(match);
+    if (result !== null) {
+      onMatchFinished?.(result);
+    }
+  }, [match, onMatchFinished]);
+
+  // Move focus to the result when the match ends so keyboard play continues
+  // from the end screen rather than an inert board.
+  useEffect(() => {
+    if (finished) {
+      resultHeadingRef.current?.focus();
+    }
+  }, [finished]);
+
+  useEffect(() => {
+    if (quitOpen) {
+      keepPlayingRef.current?.focus();
+    }
+  }, [quitOpen]);
+
+  const players: ReadonlyArray<{ mark: Mark; alias: string }> = [
+    { mark: "X", alias: aliasX },
+    { mark: "O", alias: aliasO },
+  ];
+  const activeAlias = match.activeMark === "X" ? aliasX : aliasO;
+  const lastDetonation =
+    match.detonations.length > 0 ? match.detonations[match.detonations.length - 1] : undefined;
+  const winnerAlias = match.outcome === "O" ? aliasO : aliasX;
+
+  let status: string;
+  if (finished) {
+    status =
+      match.outcome === "draw"
+        ? `It's a draw after ${match.detonations.length} detonations.`
+        : `${winnerAlias} wins with ${match.outcome}.`;
+  } else if (pendingBomb !== null) {
+    status = `${activeAlias} (${match.activeMark}), bomb incoming on square ${
+      pendingBomb.square + 1
+    }. The board is locked.`;
+  } else {
+    const bombPrefix =
+      lastDetonation === undefined
+        ? ""
+        : `${bombSentence(lastDetonation, aliasX, aliasO)} `;
+    status = `${bombPrefix}${activeAlias} (${match.activeMark}), your turn.`;
+  }
+
+  function closeQuit(): void {
+    setQuitOpen(false);
+    quitButtonRef.current?.focus();
+  }
+
+  function confirmQuit(): void {
+    dispatch({ type: "quit" });
+    onQuit();
+  }
+
+  function startRematch(): void {
+    dispatch({ type: "rematch" });
+    setBoardFocusKey((key) => key + 1);
+  }
+
+  function handleDialogKeyDown(event: KeyboardEvent<HTMLDivElement>): void {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      closeQuit();
+      return;
+    }
+    if (event.key !== "Tab") {
+      return;
+    }
+
+    const focusable = dialogRef.current?.querySelectorAll<HTMLButtonElement>("button:not([disabled])");
+    if (!focusable || focusable.length === 0) {
+      return;
+    }
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (!first || !last) {
+      return;
+    }
+
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  }
+
+  return (
+    <main className="screen match-screen">
+      <header className="match-screen__header">
+        <h1>Tic Tac Boom</h1>
+        <ul className="players" aria-label="Players">
+          {players.map(({ mark, alias }) => {
+            const isActive = !finished && match.activeMark === mark;
+            return (
+              <li
+                key={mark}
+                className={isActive ? "player player--active" : "player"}
+                aria-current={isActive ? "true" : undefined}
+              >
+                <span className="player__mark" aria-hidden="true">
+                  {mark}
+                </span>
+                <span className="player__alias">{alias}</span>
+                <span className="player__mark-name">({mark})</span>
+                {isActive ? <span className="player__turn">Playing</span> : null}
+              </li>
+            );
+          })}
+        </ul>
+        <p className="match-screen__status" role="status" aria-live="polite" aria-atomic="true">
+          {status}
+        </p>
+      </header>
+
+      <div className="match-screen__board">
+        <Board
+          board={match.board}
+          activeMark={match.activeMark}
+          disabled={pendingBomb !== null || finished}
+          onPlace={(square) => dispatch({ type: "place", square })}
+          focusKey={boardFocusKey}
+        />
+      </div>
+
+      {finished ? (
+        <section className="result" aria-labelledby="result-heading">
+          <h2 id="result-heading" ref={resultHeadingRef} tabIndex={-1}>
+            {match.outcome === "draw" ? "It's a draw!" : `${winnerAlias} wins!`}
+          </h2>
+          <p className="result__detonations">Detonations: {match.detonations.length}</p>
+          <p className="result__score">
+            {aliasX} (X) vs {aliasO} (O)
+          </p>
+          <div className="result__actions">
+            <button className="button button--primary" type="button" onClick={startRematch}>
+              Rematch
+            </button>
+            <button className="button button--secondary" type="button" onClick={onChangePlayers}>
+              Change players
+            </button>
+          </div>
+        </section>
+      ) : (
+        <div className="match-screen__controls">
+          <button
+            ref={quitButtonRef}
+            className="button button--secondary"
+            type="button"
+            onClick={() => setQuitOpen(true)}
+          >
+            Quit match
+          </button>
+        </div>
+      )}
+
+      {quitOpen && !finished ? (
+        <div
+          className="modal-backdrop"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) {
+              closeQuit();
+            }
+          }}
+        >
+          <div
+            ref={dialogRef}
+            className="modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="quit-title"
+            aria-describedby="quit-description"
+            onKeyDown={handleDialogKeyDown}
+          >
+            <h2 id="quit-title">Quit this match?</h2>
+            <p id="quit-description">It won&apos;t be recorded.</p>
+            <div className="modal__actions">
+              <button
+                ref={keepPlayingRef}
+                className="button button--secondary"
+                type="button"
+                onClick={closeQuit}
+              >
+                Keep playing
+              </button>
+              <button className="button button--danger" type="button" onClick={confirmQuit}>
+                Quit
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+    </main>
+  );
+}

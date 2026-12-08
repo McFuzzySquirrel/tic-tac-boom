@@ -3,7 +3,7 @@
 ## Current State
 **Phase**: GAMEPLAY-CORE-2
 **Status**: In Progress
-**Last Updated**: 2026-12-08T22:38:17.406Z
+**Last Updated**: 2026-12-08T22:43:53.655Z
 **Run ID**: 9ad67f10-e438-4940-b218-07a5324498c8
 **Harness**: freehand
 **Execution Mode**: auto
@@ -15,6 +15,8 @@
   - Files: src/game/board.ts, src/game/bomb.ts, src/game/rng.ts, src/game/board.test.ts, src/game/bomb.test.ts, src/game/rng.test.ts
 - [x] Phase GAMEPLAY-CORE-2, Task GAME-3: Implement the match state machine (@game-engineer)
   - Files: src/game/match.ts, src/game/match.test.ts
+- [x] Phase GAMEPLAY-CORE-2, Task GAME-4: Build the start and match screens (@ui-engineer)
+  - Files: src/ui/StartScreen.tsx, src/ui/MatchScreen.tsx, src/ui/Board.tsx, src/ui/StartScreen.test.tsx, src/ui/MatchScreen.test.tsx, src/App.tsx, src/App.test.tsx, src/ui/ui.css, src/vite-env.d.ts
 
 ## Current Task
 - None currently running
