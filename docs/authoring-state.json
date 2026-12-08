@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "stages": {
+    "team": {
+      "status": "complete",
+      "inputFingerprint": "566d9afa02e7ce631cd635a197b9dc345322ea2130156f02fcbe0a9acb0124a4",
+      "outputs": [
+        ".agents/agents",
+        "docs/SKILL-CANDIDATES.json"
+      ],
+      "outputFingerprint": "de20ce77193665e3918327dab3bfa7e213c14fd631560104e437e6b1ab2bdb49",
+      "completedAt": "2026-12-08T22:28:49.361Z"
+    },
+    "skills": {
+      "status": "complete",
+      "inputFingerprint": "c1800919f8c49c916240595a9ffb515d22428f98f414054d6aa948ca898339e6",
+      "outputs": [
+        ".agents/skills/bomb-rules-testing/SKILL.md",
+        ".agents/skills/leaderboard-file-contract/SKILL.md",
+        ".agents/skills/accessible-web-effects/SKILL.md",
+        ".agents/skills/playwright-browser-journeys/SKILL.md"
+      ],
+      "outputFingerprint": "62b04b4221ce05c0efd58d1cf0e91f495fb286f3983b1ea3e8fb170f23c990cf",
+      "completedAt": "2026-12-08T22:28:49.365Z"
+    }
+  }
+}
