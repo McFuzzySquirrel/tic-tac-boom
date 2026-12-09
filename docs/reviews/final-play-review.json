@@ -1,0 +1,13 @@
+{
+  "taskId": "FX-REVIEW",
+  "taskDigest": "ec44280dfb3728a4fb5647314a0057de8565b5d081ac62e6841dc89fb2403a52",
+  "reviewer": "McFuzzySquirrel",
+  "reviewedAt": "2026-12-09T04:05:13.880Z",
+  "decision": "approved",
+  "evidence": [
+    {
+      "path": "docs/reviews/final-play-notes.md",
+      "sha256": "df9fae4f34548c18563c1c86dbd022b870922b2ca8bee511261b18e9dcdf45bf"
+    }
+  ]
+}

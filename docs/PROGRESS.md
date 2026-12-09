@@ -2,9 +2,9 @@
 
 ## Current State
 **Phase**: PRESENTATION-3
-**Status**: Paused
+**Status**: In Progress
 **Validation Gaps**: 2 unverified check(s) - see "Validation Gaps"
-**Last Updated**: 2026-12-08T23:24:34.948Z
+**Last Updated**: 2026-12-09T04:05:54.361Z
 **Run ID**: 9ad67f10-e438-4940-b218-07a5324498c8
 **Harness**: freehand
 **Execution Mode**: auto
@@ -42,12 +42,14 @@
   - Files: src/audio/audio.ts, src/audio/audio.test.ts, src/ui/MuteToggle.tsx, src/ui/MuteToggle.test.tsx, src/ui/MatchScreen.tsx, src/ui/ui.css
 - [x] Phase PRESENTATION-3, Task FX-5: Verify motion, sound and mute in a browser (@qa-engineer)
   - Files: tests/presentation.spec.ts
+- [x] Phase PRESENTATION-3, Task FX-REVIEW: Review the finished game with a pair of players
+  - Files: docs/reviews/final-play-review.json
 
 ## Current Task
 - None currently running
 
 ## Remaining
-- [ ] Phase PRESENTATION-3: Phase 3: Verification and Review
+- [x] No remaining phases
 
 ## Blockers
 - None

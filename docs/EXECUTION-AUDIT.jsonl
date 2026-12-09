@@ -123,3 +123,6 @@
 {"timestamp":"2026-12-08T23:24:34.919Z","action":"task.complete","runId":"9ad67f10-e438-4940-b218-07a5324498c8","taskId":"FX-5","phaseId":"PRESENTATION-3","outputFiles":["tests/presentation.spec.ts"],"durationMs":193030,"usage":{"inputTokens":1369114,"outputTokens":23704,"cacheReadTokens":1315968,"cacheWriteTokens":0,"costUsd":0,"source":"harness"}}
 {"timestamp":"2026-12-08T23:24:34.945Z","action":"task.committed","runId":"9ad67f10-e438-4940-b218-07a5324498c8","taskId":"FX-5","commitSha":"0d4b4ec31ae70d5bdbdcca801097d6f17eee9496"}
 {"timestamp":"2026-12-08T23:24:34.947Z","action":"run.paused","runId":"9ad67f10-e438-4940-b218-07a5324498c8","note":"Human review required for FX-REVIEW. Record operator evidence with workflow-engine approve-task (or the Console), then resume. --yes does not approve human work."}
+{"timestamp":"2026-12-09T04:05:54.060Z","action":"run.started","runId":"9ad67f10-e438-4940-b218-07a5324498c8","note":"harness=freehand"}
+{"timestamp":"2026-12-09T04:05:54.343Z","action":"phase.started","runId":"9ad67f10-e438-4940-b218-07a5324498c8","phaseId":"PRESENTATION-3"}
+{"timestamp":"2026-12-09T04:05:54.351Z","action":"task.complete","runId":"9ad67f10-e438-4940-b218-07a5324498c8","taskId":"FX-REVIEW","note":"Human attestation: docs/reviews/final-play-review.json"}

@@ -1,11 +1,11 @@
 {
   "runId": "9ad67f10-e438-4940-b218-07a5324498c8",
   "startedAt": "2026-12-08T22:30:11.024Z",
-  "lastUpdatedAt": "2026-12-08T23:24:34.919Z",
+  "lastUpdatedAt": "2026-12-09T04:05:54.355Z",
   "manifestPath": "/home/mcfuzzysquirrel/Projects/tic-tac-boom/docs/EXECUTION-MANIFEST.json",
   "manifestVersion": "1.0",
   "harness": "freehand",
-  "status": "paused",
+  "status": "running",
   "currentPhase": "PRESENTATION-3",
   "tasks": {
     "GAME-1": {
@@ -741,9 +741,15 @@
     },
     "FX-REVIEW": {
       "taskId": "FX-REVIEW",
-      "status": "pending",
-      "attempt": 0,
-      "outputFiles": []
+      "status": "complete",
+      "attempt": 1,
+      "outputFiles": [
+        "docs/reviews/final-play-review.json"
+      ],
+      "startedAt": "2026-12-09T04:05:54.351Z",
+      "completedAt": "2026-12-09T04:05:54.351Z",
+      "agentOutput": "Human review approved with evidence.",
+      "artifactId": "work-fx-review-001"
     }
   },
   "phases": {
