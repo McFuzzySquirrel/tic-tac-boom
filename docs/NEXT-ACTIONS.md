@@ -1,17 +1,12 @@
 # Next actions
 
-Next: play the built game and complete the human review.
-  Dev server: http://127.0.0.1:5173 (already running; start with `npm run dev` if stopped)
-  Notes template: docs/reviews/final-play-notes.template.md
-  Record observations in: docs/reviews/final-play-notes.md
+Build complete: 17/17 tasks, 9/9 phases, human review approved.
 
-Approve (human operator only, never an agent):
-  cd .agents/skills/forge-workflow-engine
-  npm run workflow-engine -- approve-task FX-REVIEW \
-    --repo /home/mcfuzzysquirrel/Projects/tic-tac-boom \
-    --reviewer "<your name>" \
-    --evidence docs/reviews/final-play-notes.md \
-    --confirm-human-review
+Run locally: `npm run dev`
+Production build: `npm run build` then `npm run preview`
+Full verification: `npm test && npm run typecheck && npm run build && npm run test:e2e`
 
-Resume the build after approval:
-  forge-launcher engine-run --repo /home/mcfuzzysquirrel/Projects/tic-tac-boom --harness freehand --yes
+Optional follow-ups:
+- Add a feature: `/forge-build-feature-prd`
+- Audit project skills: `/forge-skill-review`
+- Retire the Forge lifecycle: `forge-launcher retire --repo .`

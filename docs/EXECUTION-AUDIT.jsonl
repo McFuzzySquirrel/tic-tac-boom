@@ -126,3 +126,7 @@
 {"timestamp":"2026-12-09T04:05:54.060Z","action":"run.started","runId":"9ad67f10-e438-4940-b218-07a5324498c8","note":"harness=freehand"}
 {"timestamp":"2026-12-09T04:05:54.343Z","action":"phase.started","runId":"9ad67f10-e438-4940-b218-07a5324498c8","phaseId":"PRESENTATION-3"}
 {"timestamp":"2026-12-09T04:05:54.351Z","action":"task.complete","runId":"9ad67f10-e438-4940-b218-07a5324498c8","taskId":"FX-REVIEW","note":"Human attestation: docs/reviews/final-play-review.json"}
+{"timestamp":"2026-12-09T04:05:54.393Z","action":"task.committed","runId":"9ad67f10-e438-4940-b218-07a5324498c8","taskId":"FX-REVIEW","commitSha":"259296a94d8f441228acefc7f8082620defc5720"}
+{"timestamp":"2026-12-09T04:05:54.397Z","action":"phase.validating","runId":"9ad67f10-e438-4940-b218-07a5324498c8","phaseId":"PRESENTATION-3"}
+{"timestamp":"2026-12-09T04:05:54.397Z","action":"phase.complete","runId":"9ad67f10-e438-4940-b218-07a5324498c8","phaseId":"PRESENTATION-3"}
+{"timestamp":"2026-12-09T04:05:54.400Z","action":"run.complete","runId":"9ad67f10-e438-4940-b218-07a5324498c8"}
