@@ -1,19 +1,98 @@
 # tic-tac-boom
 
-A cartoon pass-and-play tic-tac-toe where a random bomb can blow a mark off the board between turns, with a local leaderboard you can export and import as JSON.
+A browser-based pass-and-play tic-tac-toe for two players sharing one device. Bombs can remove marks between turns, and an optional Ultimate mode adds nested-board routing.
 
 **Play:** https://mcfuzzysquirrel.github.io/tic-tac-boom/
 
-## Run locally
+![Ultimate Tic Tac Boom showcase](docs/showcase/ultimate-mode-tour.gif)
+
+## Table of Contents
+
+- [About](#about)
+- [Features](#features)
+- [Tech Stack](#tech-stack)
+- [Architecture](#architecture)
+- [Project Structure](#project-structure)
+- [Getting Started](#getting-started)
+- [Configuration](#configuration)
+- [Security](#security)
+- [How to Contribute](#how-to-contribute)
+- [What's Next](#whats-next)
+- [License](#license)
+- [Acknowledgements](#acknowledgements)
+- [Author](#author)
+
+## About
+
+Tic Tac Boom is a local, two-player game with no accounts or networked opponents. Enter two aliases, choose Classic or Ultimate, and play by taking turns on the same device. Finished matches update a browser-local leaderboard that can be exported and imported as JSON.
+
+## Features
+
+| Feature | Description |
+|---|---|
+| Classic mode | Standard 3x3 tic-tac-toe with a 25% chance of a bomb before turns after the opening placement. |
+| Ultimate mode | Nine nested 3x3 boards with routed moves, local-board closure, and macro-board wins or draws. |
+| Bomb theatre | Bomb targets and outcomes are telegraphed before resolution, with synthesized sound and reduced-motion support. |
+| Leaderboard | Stores alias aggregates, ranks players, supports deletion and reset, and exports/imports a validated JSON file. |
+| Browser portability | Settings and leaderboard totals persist in local storage; JSON export moves records between devices. |
+
+## Tech Stack
+
+- React 19.3.1 and React DOM 19.3.1
+- TypeScript 7.0.2
+- Vite 8.4.2
+- Vitest 5.1.2 and jsdom 31.0.1
+- Playwright 1.65.2
+- GitHub Pages for static deployment
+
+The app has no runtime dependency beyond React and React DOM.
+
+## Architecture
+
+The app is a static single-page React application. `src/App.tsx` owns the in-memory start, match, and leaderboard views. Pure modules under `src/game/` implement board and match rules; `src/ui/` renders the screens and controls; `src/leaderboard/` owns ranking, local storage, and JSON import/export.
+
+```mermaid
+flowchart LR
+    A[Browser] --> B[src/App.tsx]
+    B --> C[Classic match UI]
+    B --> D[Ultimate match UI]
+    B --> E[Leaderboard UI]
+    C --> F[src/game/match.ts]
+    D --> G[src/game/ultimate-match.ts]
+    F --> H[src/leaderboard/store.ts]
+    G --> H
+    H --> I[Browser localStorage]
+    E --> J[Versioned JSON file]
+```
+
+Durable implementation decisions are recorded in [Architecture Decision Records](docs/adr/README.md).
+
+## Project Structure
+
+- `src/game/` - board, bomb, match, and Ultimate rules
+- `src/ui/` - start, match, Ultimate, leaderboard, controls, and presentation
+- `src/leaderboard/` - ranking, local persistence, and JSON file codec
+- `src/audio/` - synthesized game cues and mute behavior
+- `src/styles/` - theme and motion styles
+- `tests/` - Playwright browser journeys
+- `docs/features/` - implemented feature specifications
+- `docs/adr/` - architecture decision records
+
+## Getting Started
+
+Prerequisites:
+
+- Node.js 22, matching the deployment workflow
+- npm
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
-Open the printed URL, type two player names, and play.
+Open the URL printed by Vite. Enter two names to start the first match.
 
-## Verify
+Verify the implementation:
 
 ```bash
 npm test
@@ -22,13 +101,37 @@ npm run build
 npm run test:e2e
 ```
 
-## How it works
+See the [User Guide](docs/user-guide.md) for gameplay workflows and the [Administrator Guide](docs/admin-guide.md) for build and deployment operations.
 
-- Three-in-a-row wins; a draw is a full board.
-- The first move is bomb-free. After that, every turn starts with a 25% bomb roll that picks one of the nine squares; a mark there is removed, an empty square fizzles.
-- Wins are checked immediately after each placement, so a bomb can never cancel a victory.
-- The leaderboard keeps plays, wins, draws, losses, times blown up and bombs survived per alias, and moves between devices as a versioned JSON file.
+## Configuration
 
-## Deployment
+There are no required application environment variables or server settings.
 
-Pushes to `main` run `.github/workflows/deploy-pages.yml`, which tests, builds with the `/tic-tac-boom/` base path, and publishes `dist` to GitHub Pages.
+- `tictacboom.ledger.v1` stores leaderboard aggregates and remembered aliases in browser local storage.
+- `tictacboom.settings.v1` stores the mute setting.
+- `?seed=<integer>` selects a deterministic pseudorandom sequence for testing and development. It is not exposed as an in-game control.
+- `?preview=board` opens the development-only board preview in development builds.
+
+## Security
+
+The app collects aliases only and sends no gameplay data to a server. It makes no remote font, image, audio, analytics, or API requests after assets load. Imported leaderboard files are size-limited and validated before a confirmed replacement; invalid files leave stored data unchanged.
+
+## How to Contribute
+
+No standalone `CONTRIBUTING.md` is present. Set up the project with the Getting Started commands, keep changes scoped to the implementation or documentation being updated, and verify relevant unit, typecheck, build, and browser-test gates. A local change should preserve keyboard operation, reduced motion, sound independence, and the 25% bomb rule unless an approved requirement changes it.
+
+## What's Next
+
+No shipped roadmap items are tracked in this documentation set. This project currently has no recorded implementation gaps; future work should be added only after the repository shows implementation evidence.
+
+## License
+
+No license file or SPDX license declaration is present in this repository. No license is granted or claimed by this README.
+
+## Acknowledgements
+
+Built with React, Vite, TypeScript, Vitest, and Playwright. The project uses generated CSS/SVG presentation and synthesized Web Audio cues without remote media assets.
+
+## Author
+
+Maintained in the [McFuzzySquirrel/tic-tac-boom](https://github.com/McFuzzySquirrel/tic-tac-boom) repository. Use GitHub issues for bug reports and feature requests.
