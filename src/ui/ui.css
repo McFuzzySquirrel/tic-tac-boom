@@ -663,6 +663,7 @@ h3,
 }
 
 .ultimate-board__mini-grid {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 1px;
@@ -673,14 +674,19 @@ h3,
   line-height: 1;
 }
 
-.ultimate-board__mark--x,
-.ultimate-board__mini-result--x {
+.ultimate-board__mark--x {
   color: var(--colour-x);
 }
 
-.ultimate-board__mark--o,
-.ultimate-board__mini-result--o {
+.ultimate-board__mark--o {
   color: var(--colour-o);
+}
+
+.ultimate-board__winner {
+  position: absolute;
+  inset: 0;
+  opacity: 0.6;
+  pointer-events: none;
 }
 
 .ultimate-board__mini-result {

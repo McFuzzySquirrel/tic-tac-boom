@@ -61,17 +61,23 @@ function miniBoardChoice(number: number): HTMLButtonElement {
 }
 
 describe("UltimateMatchScreen", () => {
-  it("routes the opponent to the open mini-board matching the local square", async () => {
+  it("keeps both players on the chosen mini-board until it is claimed", async () => {
     const { user } = renderUltimate();
 
     await user.click(miniBoardChoice(1));
-    expect(screen.getByRole("group", { name: "Mini-board 1 placement board" })).toBeTruthy();
     await user.click(screen.getByRole("button", { name: "Square 3, empty" }));
 
-    expect(screen.getByRole("status").textContent).toContain("Bob (O)");
-    expect(screen.getByRole("status").textContent).toContain("mini-board 3");
-    expect(screen.getByRole("group", { name: "Mini-board 3 placement board" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Mini-board 1, open" }).textContent).toContain("X");
+    expect(screen.getByRole("group", { name: "Mini-board 1 placement board" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Square 3, X" })).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Square 4, empty" }));
+    await user.click(screen.getByRole("button", { name: "Square 2, empty" }));
+    await user.click(screen.getByRole("button", { name: "Square 5, empty" }));
+    await user.click(screen.getByRole("button", { name: "Square 1, empty" }));
+
+    expect(screen.getByRole("button", { name: "Mini-board 1, claimed by X" })).toBeTruthy();
+    expect(screen.getByRole("status").textContent).toContain("Bob (O), choose an open mini-board");
+    await user.click(miniBoardChoice(2));
+    expect(screen.getByRole("group", { name: "Mini-board 2 placement board" })).toBeTruthy();
   });
 
   it("locks only the selected board through the local bomb sequence", async () => {
@@ -84,17 +90,17 @@ describe("UltimateMatchScreen", () => {
     await user.click(screen.getByRole("button", { name: "Square 3, empty" }));
 
     expect(screen.getByRole("status").textContent).toMatch(
-      /bomb incoming on mini-board 3, square 4/i,
+      /bomb incoming on mini-board 1, square 4/i,
     );
     const focusedBoard = screen.getByRole("group", {
-      name: "Mini-board 3 placement board",
+      name: "Mini-board 1 placement board",
     });
     expect(focusedBoard.getAttribute("aria-disabled")).toBe("true");
 
     await waitFor(
       () =>
         expect(screen.getByRole("status").textContent).toMatch(
-          /bomb fizzled on mini-board 3, square 4/i,
+          /bomb fizzled on mini-board 1, square 4/i,
         ),
       { timeout: 2000 },
     );

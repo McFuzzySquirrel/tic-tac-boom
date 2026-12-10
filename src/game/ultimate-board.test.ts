@@ -100,43 +100,48 @@ describe("getUltimateOutcome", () => {
 });
 
 describe("playUltimateMove", () => {
-  it("routes to the local square and leaves the previous state unchanged", () => {
+  it("keeps the selected mini-board active and leaves the previous state unchanged", () => {
     const initial = createUltimateBoard();
 
     const next = playUltimateMove(initial, 3, 5, "X");
 
-    expect(next.targetMiniBoard).toBe(5);
-    expect(getPlayableMiniBoards(next)).toEqual([5]);
+    expect(next.targetMiniBoard).toBe(3);
+    expect(getPlayableMiniBoards(next)).toEqual([3]);
     expect(next.miniBoards[3]?.[5]).toBe("X");
     expect(initial.miniBoards[3]?.[5]).toBeNull();
     expect(initial.miniBoardResults).toEqual(Array<MiniBoardResult>(9).fill(null));
   });
 
-  it("rejects a move outside an open forced mini-board", () => {
+  it("rejects a move outside the active mini-board", () => {
     const state = playUltimateMove(createUltimateBoard(), 0, 2, "X");
 
-    expect(canPlayUltimateMove(state, 2, 0)).toBe(true);
+    expect(canPlayUltimateMove(state, 0, 0)).toBe(true);
     expect(canPlayUltimateMove(state, 1, 0)).toBe(false);
     expect(() => playUltimateMove(state, 1, 0, "O")).toThrow(/not available/i);
   });
 
-  it("allows any open mini-board when the routed destination is closed", () => {
+  it("allows any open mini-board after the active board is claimed", () => {
     const state = playMoves([
-      [0, 2, "X"],
-      [2, 1, "X"],
-      [1, 0, "X"],
-      [0, 1, "X"],
-      [1, 1, "X"],
-      [1, 2, "X"],
-      [2, 3, "O"],
-      [3, 1, "O"],
+      [1, 0, "X"], [1, 3, "O"], [1, 1, "X"], [1, 4, "O"], [1, 2, "X"],
     ]);
 
     expect(state.miniBoardResults[1]).toBe("X");
-    expect(state.targetMiniBoard).toBe(1);
+    expect(state.targetMiniBoard).toBeNull();
     expect(getPlayableMiniBoards(state)).toEqual([0, 2, 3, 4, 5, 6, 7, 8]);
     expect(canPlayUltimateMove(state, 1, 0)).toBe(false);
     expect(canPlayUltimateMove(state, 2, 0)).toBe(true);
+  });
+
+  it("allows another board to be chosen after a draw", () => {
+    const state = playMoves([
+      [0, 0, "X"], [0, 1, "O"], [0, 2, "X"],
+      [0, 4, "O"], [0, 3, "X"], [0, 5, "O"],
+      [0, 7, "X"], [0, 6, "O"], [0, 8, "X"],
+    ]);
+
+    expect(state.miniBoardResults[0]).toBe("draw");
+    expect(state.targetMiniBoard).toBeNull();
+    expect(getPlayableMiniBoards(state)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
   });
 
   it("rejects invalid board addresses and occupied local cells", () => {

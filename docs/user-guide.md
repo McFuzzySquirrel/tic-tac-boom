@@ -27,11 +27,10 @@ Placement is blocked while the bomb sequence is pending. A placement completing 
 
 ## Ultimate Workflow
 
-Ultimate play uses nine nested boards. X may choose any open mini-board for the opening move. After a placement:
+Ultimate play uses nine nested boards. X chooses any open mini-board for the opening move.
 
-- The opponent is routed to the mini-board with the same local cell index.
-- If that mini-board is closed, the opponent chooses any open mini-board.
-- Winning or filling a mini-board closes it.
+- Both players take turns on that mini-board until it is won or filled.
+- Once it closes, the next player chooses any remaining open mini-board.
 - Winning three mini-boards in a row, column, or diagonal wins the match.
 - The match is a draw when all mini-boards are closed without a macro-board win.
 

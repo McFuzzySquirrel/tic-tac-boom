@@ -6,7 +6,7 @@
 **Parent Document:** [PRD](../PRD.md)
 **Status:** Approved
 **Summary:** Add an Ultimate Tic-Tac-Toe-inspired pass-and-play mode to Tic Tac Boom, keeping the existing Classic mode, bomb theatre, aliases, and combined leaderboard.
-**Scope:** A second mode with nine nested 3×3 boards, move routing, mini-board and macro-board outcomes, existing bomb rules scoped to the playable mini-board, and integration with the existing match lifecycle.
+**Scope:** A second mode with nine nested 3×3 boards played one at a time, mini-board and macro-board outcomes, existing bomb rules scoped to the playable mini-board, and integration with the existing match lifecycle.
 **Dependencies:** Gameplay Core, Presentation
 
 ## 2. Context: Existing System State
@@ -36,7 +36,7 @@
 ### 3.1 Goals
 
 - Let players choose Classic or Ultimate before a match while reusing the existing aliases.
-- Implement standard Ultimate Tic-Tac-Toe routing across nine mini-boards.
+- Play each selected mini-board to completion before choosing another.
 - Preserve the Tic Tac Boom twist: the opening placement is bomb-free; later turns retain the existing 25% chance and bomb sequence.
 - Record Ultimate results in the existing combined per-alias leaderboard.
 - Keep both modes playable by keyboard and on a phone, with the current bomb theatre and reduced-motion behavior.
@@ -55,7 +55,7 @@
 ```
 
 ```forge-requirement
-{"id":"FT-ULT-US-02","kind":"story","text":"As a player, I want my local move to route my opponent to another mini-board so that the match has the strategic constraints of Ultimate Tic-Tac-Toe."}
+{"id":"FT-ULT-US-02","kind":"story","text":"As a player, I want both players to finish the selected mini-board before choosing another so that its moves remain visible throughout play."}
 ```
 
 | ID | Canonical Source | Ownership | Priority |
@@ -81,7 +81,7 @@
 - `src/game/ultimate-match.ts` and `ultimate-match.test.ts`: Ultimate turn state, board selection, bomb lifecycle, placement, and results.
 - `src/ui/UltimateBoard.tsx` and its component test: mini-board overview, target selection when needed, and the focused 3×3 placement surface.
 - `src/ui/UltimateMatchScreen.tsx` and its component test: match orchestration, status announcements, bomb sequence, quit, finish, and rematch behavior.
-- `tests/ultimate.spec.ts`: browser journey for mode selection and routed play.
+- `tests/ultimate.spec.ts`: browser journey for mode selection and completing mini-boards.
 
 ### 5.3 Technology Additions
 
@@ -94,7 +94,7 @@ None. Use the existing React, TypeScript, Vitest, and Playwright stack and no ne
 ```
 
 ```forge-requirement
-{"id":"FT-ULT-FR-02","kind":"requirement","text":"Represent Ultimate play as nine mini-boards, each using the existing 3×3 mark rules. X starts and may choose any open mini-board and empty cell. After a placement in local cell 0–8, the next player is routed to mini-board 0–8 at that same index if it is open; otherwise the next player may choose any open mini-board."}
+{"id":"FT-ULT-FR-02","kind":"requirement","text":"Represent Ultimate play as nine mini-boards, each using the existing 3×3 mark rules. X starts and may choose any open mini-board. Both players continue on that board until it is won or drawn, then the next player chooses any open mini-board."}
 ```
 
 ```forge-requirement
@@ -102,7 +102,7 @@ None. Use the existing React, TypeScript, Vitest, and Playwright stack and no ne
 ```
 
 ```forge-requirement
-{"id":"FT-ULT-FR-04","kind":"requirement","text":"Keep a claimed or neutral mini-board closed and immune to bombs. A turn with a forced open mini-board starts there; when the route points to a closed mini-board, require the player to choose an open mini-board before that turn's bomb roll."}
+{"id":"FT-ULT-FR-04","kind":"requirement","text":"Keep a claimed or neutral mini-board closed and immune to bombs. After a mini-board closes, require the next player to choose an open mini-board before that turn's bomb roll."}
 ```
 
 ```forge-requirement
@@ -151,7 +151,7 @@ None. Use the existing React, TypeScript, Vitest, and Playwright stack and no ne
 
 | Agent | New Responsibilities | Modified Boundaries |
 |-------|---------------------|-------------------|
-| `game-engineer` | Own the nested board model, Ultimate routing, mini-board closure, macro outcomes, and Ultimate turn/bomb state machine. | Adds new modules; existing Classic modules and contracts remain unchanged. |
+| `game-engineer` | Own the nested board model, mini-board selection and closure, macro outcomes, and Ultimate turn/bomb state machine. | Adds new modules; existing Classic modules and contracts remain unchanged. |
 | `ui-engineer` | Add the mode selector, Ultimate board overview, focused playable board, and match screen. | Extends `App.tsx` composition; leaves the Classic match screen and its board interaction intact. |
 | `qa-engineer` | Add deterministic Ultimate browser coverage and verify Classic remains the default. | Adds one new spec; existing journeys remain unchanged. |
 
@@ -168,6 +168,8 @@ None. Existing specialists cover the rules, UI, and verification.
 | `project-orchestrator`, `workflow-orchestrator`, `forge-team-builder` | Orchestration responsibilities do not change. |
 
 ## 9. Implementation Phases
+
+The completed tasks below describe the original routed implementation. The user-directed rules in Section 6 supersede those routing details.
 
 ### Task and Check Review
 
@@ -300,14 +302,14 @@ None. Existing specialists cover the rules, UI, and verification.
 
 | Level | Scope | Approach |
 |-------|-------|----------|
-| Unit | Nested board routing, closure, macro outcomes, turn and bomb sequencing | Pure Vitest tests with immutable board assertions and explicit RNG sequences |
+| Unit | Mini-board selection, closure, macro outcomes, turn and bomb sequencing | Pure Vitest tests with immutable board assertions and explicit RNG sequences |
 | Component | Mode selection, focused-board interaction, status, result lifecycle | Testing Library user events through `App` and the Ultimate screens |
-| End-to-end | Select Ultimate, route a move, choose a board when free, resolve a scoped bomb | Playwright with `?seed=<integer>` and fake-clock control |
+| End-to-end | Select Ultimate, complete a board, choose another, resolve a scoped bomb | Playwright with `?seed=<integer>` and fake-clock control |
 | Regression | Existing Classic start, gameplay, bomb order, and ledger write path | Run focused current Classic tests alongside affected integration tests |
 
 Key scenarios:
 
-1. A local move routes to the corresponding open mini-board; a closed destination permits any open board.
+1. Both players stay on the selected mini-board until it closes; the next player then chooses any open board.
 2. Local wins and neutral full boards close permanently; macro wins take precedence over a final-board draw.
 3. Bomb boundary and pending-event ordering match the existing 0.25 convention, including a bomb confined to the selected board.
 4. Mode selection defaults to Classic; Ultimate rematches retain mode and completed results update combined alias totals once.
@@ -323,7 +325,7 @@ Key scenarios:
 ## 12. Acceptance Criteria
 
 1. Players can start either Classic or Ultimate with the existing aliases; Classic remains the default and unchanged.
-2. Ultimate enforces local-cell routing, neutral closure, macro-board wins, and match draws exactly as specified.
+2. Ultimate keeps players on a mini-board until closure and enforces neutral closure, macro-board wins, and match draws exactly as specified.
 3. Existing bomb probability, first-move exception, animation, mute, and reduced-motion behavior apply in Ultimate; bombs affect only the selected open mini-board.
 4. Ultimate records finished matches once in the existing combined leaderboard and never records an abandoned match.
 5. Unit, component, and browser checks cover the new rules and integration, while affected Classic tests remain passing.
@@ -333,5 +335,5 @@ Key scenarios:
 | # | Question | Default Assumption |
 |---|----------|--------------------|
 | 1 | Is a macro-board overview plus one enlarged playable mini-board an acceptable phone layout instead of 81 simultaneously interactive cells? | Yes; it preserves visible match context and the existing 44px target requirement. |
-| 2 | When the last move routes to a closed mini-board, should the player choose an open mini-board before the bomb roll? | Yes; it makes the bomb's selected-board scope explicit while keeping the bomb before placement. |
+| 2 | Who chooses a new mini-board after one closes? | The next player chooses an open board before the bomb roll. |
 | 3 | Should the mode label be “Ultimate” or “Ultimate Tic Tac Boom”? | Use “Ultimate” in the selector and “Ultimate Tic Tac Boom” as the match subtitle. |

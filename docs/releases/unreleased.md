@@ -9,7 +9,7 @@ Tic Tac Boom is a static browser game for two people sharing one device. It incl
 ## Highlights
 
 - Classic 3x3 play with bomb hits and fizzles.
-- Ultimate nested-board play with routed moves and macro-board outcomes.
+- Ultimate nested-board play with mini-boards played to completion and macro-board outcomes.
 - Combined leaderboard totals across both modes.
 - JSON export and validated import.
 - Keyboard, mute, and reduced-motion support.

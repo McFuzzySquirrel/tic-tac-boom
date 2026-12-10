@@ -1,6 +1,7 @@
 import { type Mark } from "../game/board";
 import type { UltimateBoardState } from "../game/ultimate-board";
 import Board from "./Board";
+import { Mark as MarkVisual } from "./Mark";
 
 export interface UltimateBoardProps {
   state: UltimateBoardState;
@@ -69,15 +70,12 @@ export function UltimateBoardOverview({
                   {mark}
                 </span>
               ))}
+              {(result === "X" || result === "O") && (
+                <MarkVisual mark={result} className="ultimate-board__winner" />
+              )}
             </span>
             {result === "draw" ? (
               <span className="ultimate-board__mini-result">Draw</span>
-            ) : result === "X" || result === "O" ? (
-              <span
-                className={`ultimate-board__mini-result ultimate-board__mini-result--${result.toLowerCase()}`}
-              >
-                {result}
-              </span>
             ) : null}
           </button>
         );

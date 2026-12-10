@@ -34,7 +34,7 @@ describe("createUltimateMatch", () => {
 });
 
 describe("Ultimate turn sequencing", () => {
-  it("routes the next player and keeps the opening placement bomb-free", () => {
+  it("keeps the next player on the same board and the opening placement bomb-free", () => {
     let rolls = 0;
     let state = emptyMatch(() => {
       rolls += 1;
@@ -45,7 +45,7 @@ describe("Ultimate turn sequencing", () => {
     state = placeUltimateMark(state, 5);
 
     expect(state.activeMark).toBe("O");
-    expect(state.selectedMiniBoard).toBe(5);
+    expect(state.selectedMiniBoard).toBe(3);
     expect(state.phase).toBe("awaiting-roll");
     expect(rolls).toBe(0);
 
@@ -54,7 +54,7 @@ describe("Ultimate turn sequencing", () => {
     expect(state.phase).toBe("awaiting-placement");
   });
 
-  it("requires a free-board choice before rolling when the routed board is closed", () => {
+  it("requires a free-board choice before rolling after a board closes", () => {
     const base = emptyMatch();
     const results: MiniBoardResult[] = ["X", null, null, null, null, null, null, null, null];
     const state: UltimateMatchState = {
@@ -62,7 +62,7 @@ describe("Ultimate turn sequencing", () => {
       board: {
         ...base.board,
         miniBoardResults: results,
-        targetMiniBoard: 0,
+        targetMiniBoard: null,
       },
       activeMark: "O",
       phase: "awaiting-board-choice",
@@ -86,7 +86,7 @@ describe("Ultimate turn sequencing", () => {
     state = rollForUltimateTurn(state);
     expect(state.phase).toBe("awaiting-bomb");
     expect(state.pendingBomb).toEqual({
-      miniBoard: 2,
+      miniBoard: 0,
       event: { square: 3, outcome: "fizzle" },
     });
     expect(() => placeUltimateMark(state, 0)).toThrow(/pending/i);
@@ -114,19 +114,8 @@ describe("Ultimate turn sequencing", () => {
       return samples.shift() ?? 0.9;
     });
 
-    const moves = [
-      [1, 2],
-      [2, 1],
-      [1, 0],
-      [0, 4],
-      [4, 3],
-      [3, 2],
-      [2, 4],
-    ] as const;
-    for (const [miniBoard, square] of moves) {
-      if (state.phase === "awaiting-board-choice") {
-        state = chooseUltimateMiniBoard(state, miniBoard);
-      }
+    state = chooseUltimateMiniBoard(state, 4);
+    for (const square of [2, 1, 0, 4]) {
       if (state.phase === "awaiting-roll") {
         state = rollForUltimateTurn(state);
       }
@@ -134,16 +123,16 @@ describe("Ultimate turn sequencing", () => {
     }
 
     expect(state.selectedMiniBoard).toBe(4);
-    samples.push(0, 0.4);
+    samples.push(0, 0.3);
     detonateNow = true;
     state = rollForUltimateTurn(state);
     expect(state.pendingBomb).toEqual({
       miniBoard: 4,
-      event: { square: 3, outcome: "hit", mark: "X" },
+      event: { square: 2, outcome: "hit", mark: "X" },
     });
 
     state = resolveUltimatePendingBomb(state);
-    expect(state.board.miniBoards[4]?.[3]).toBeNull();
+    expect(state.board.miniBoards[4]?.[2]).toBeNull();
     expect(state.bombStats).toEqual({
       X: { blownUp: 1, survived: 0 },
       O: { blownUp: 0, survived: 1 },

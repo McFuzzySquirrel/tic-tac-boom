@@ -44,4 +44,44 @@ describe("UltimateBoard", () => {
     expect(screen.getByRole("button", { name: "Mini-board 5, open" }).getAttribute("aria-pressed"))
       .toBe("true");
   });
+
+  it("overlays claimed boards while retaining their moves and neutral draws", () => {
+    const empty = createUltimateBoard();
+    render(
+      <UltimateBoard
+        state={{
+          ...empty,
+          miniBoards: [
+            ["X", "X", "X", "O", "O", null, null, null, null],
+            ["O", "X", "X", "O", "X", null, "O", null, null],
+            ["X", "O", "X", "X", "O", "O", "O", "X", "X"],
+            ...empty.miniBoards.slice(3),
+          ],
+          miniBoardResults: ["X", "O", "draw", ...empty.miniBoardResults.slice(3)],
+        }}
+        activeMark="X"
+        selectedMiniBoard={null}
+        canChooseMiniBoard
+        onChooseMiniBoard={vi.fn()}
+        onPlace={vi.fn()}
+      />,
+    );
+
+    for (const [number, mark] of [[1, "X"], [2, "O"]] as const) {
+      const board = screen.getByRole("button", { name: `Mini-board ${number}, claimed by ${mark}` });
+      expect(board.hasAttribute("disabled")).toBe(true);
+      expect(board.querySelector(`[data-mark-symbol="${mark}"]`)).toBeTruthy();
+      const grid = board.querySelector(".ultimate-board__mini-grid");
+      expect(grid?.getAttribute("aria-hidden")).toBe("true");
+      expect(grid?.querySelectorAll(":scope > span")).toHaveLength(9);
+      expect(grid?.textContent).toContain("X");
+      expect(grid?.textContent).toContain("O");
+    }
+
+    const draw = screen.getByRole("button", { name: "Mini-board 3, closed, draw" });
+    expect(draw.textContent).toContain("Draw");
+    expect(draw.querySelector("[data-mark-symbol]")).toBeNull();
+    expect(screen.getByRole("button", { name: "Mini-board 4, open" })
+      .querySelector("[data-mark-symbol]")).toBeNull();
+  });
 });

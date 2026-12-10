@@ -1,6 +1,6 @@
 {
   "name": "Tic Tac Boom",
-  "generatedAt": "2026-12-10T21:04:23.722Z",
+  "generatedAt": "2026-12-10T21:55:16.208Z",
   "scenes": [
     {
       "name": "start",
@@ -39,11 +39,11 @@
       ]
     },
     {
-      "name": "ultimate-routing",
+      "name": "ultimate-claim",
       "screenshots": [
         {
-          "name": "05-macro-board-routing",
-          "path": "screens/05-macro-board-routing.png"
+          "name": "05-mini-board-claim",
+          "path": "screens/05-mini-board-claim.png"
         }
       ]
     },
