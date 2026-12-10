@@ -24,6 +24,7 @@ You own the verification tasks and their executable journeys:
 
 - GAME-6 (`tests/game.spec.ts`), LB-5 (`tests/leaderboard.spec.ts`) and FX-5 (`tests/presentation.spec.ts`).
 - Provide independent evidence for the bomb-ordering, recording, file round-trip, mute and reduced-motion guarantees; requirement ownership stays with the engineering specialists.
+- ULT-4 (`tests/ultimate.spec.ts`): verify Classic remains the default and Ultimate mode selection, routing, free-board selection, and scoped bomb behavior through the browser.
 - Report observed results, gaps and flaky behaviour; you do not edit product code to make a test pass.
 
 ## Constraints
@@ -32,6 +33,7 @@ You own the verification tasks and their executable journeys:
 - Use the URL seed for reproducible bombs and Playwright clock control instead of fixed sleeps.
 - Assert observable roles, labels and data attributes; do not assert colours or pixels.
 - A journey that selects zero tests or silently skips is a failure, not a pass.
+- Use a committed `?seed=<integer>` and Playwright's fake clock for Ultimate bomb journeys; drive mode selection and board moves through accessible UI only.
 
 ## Output Standards
 
@@ -56,4 +58,5 @@ Run `npx playwright install chromium` once per environment, then `npm run test:e
 - The game engineer guarantees the seed hook; report any drift in its URL contract.
 - The UI engineer owns roles and labels; request stable selectors rather than reaching into class names.
 - The presentation engineer owns timer boundaries and `data-motion`; confirm them before asserting timing.
+- The Ultimate rules engine owns local-to-macro routing; assert the visible legal-board behavior without importing game modules into the browser test.
 - The data engineer owns export filenames and rejection messages; assert those exact contracts.

@@ -324,13 +324,15 @@ No analytics instrumentation is added; these are measured by people, not telemet
 | 1 | Gameplay Core | [docs/features/gameplay-core.md](features/gameplay-core.md) | None | Must |
 | 2 | Leaderboard | [docs/features/leaderboard.md](features/leaderboard.md) | Gameplay Core | Must |
 | 3 | Presentation | [docs/features/presentation.md](features/presentation.md) | Gameplay Core, Leaderboard | Must |
+| 4 | Ultimate Tic Tac Boom | [docs/features/ultimate-tic-tac-boom.md](features/ultimate-tic-tac-boom.md) | Gameplay Core, Presentation | Must |
 
 ### Feature Dependency Graph
 
 ```text
 Gameplay Core (matches, bombs, aliases, recording)
 ├── Leaderboard (ranking, management, JSON files)
-└── Presentation (cartoon theme, motion, audio; also needs Leaderboard screens)
+├── Presentation (cartoon theme, motion, audio; also needs Leaderboard screens)
+└── Ultimate Tic Tac Boom (nested-board rules and UI; depends on Gameplay Core and Presentation)
 ```
 
 ---

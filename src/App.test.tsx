@@ -77,6 +77,31 @@ describe("App", () => {
       (screen.getByRole("button", { name: "Start match" }) as HTMLButtonElement).disabled,
     ).toBe(false);
   });
+
+  it("starts Ultimate only when selected and remembers the mode when returning to setup", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    expect(
+      (screen.getByRole("radio", { name: /classic/i }) as HTMLInputElement).checked,
+    ).toBe(true);
+    await user.click(screen.getByRole("radio", { name: /ultimate/i }));
+    await user.type(screen.getByLabelText("Player 1 (X)"), "Alice");
+    await user.type(screen.getByLabelText("Player 2 (O)"), "Bob");
+    await user.click(screen.getByRole("button", { name: "Start match" }));
+
+    expect(screen.getByText("Ultimate mode")).toBeTruthy();
+    expect(screen.getByRole("status").textContent).toContain("choose an open mini-board");
+
+    await user.click(screen.getByRole("button", { name: "Quit match" }));
+    await user.click(screen.getByRole("button", { name: "Quit" }));
+
+    expect((screen.getByRole("radio", { name: /ultimate/i }) as HTMLInputElement).checked).toBe(
+      true,
+    );
+    expect((screen.getByLabelText("Player 1 (X)") as HTMLInputElement).value).toBe("Alice");
+    expect((screen.getByLabelText("Player 2 (O)") as HTMLInputElement).value).toBe("Bob");
+  });
 });
 
 describe("App ledger wiring", () => {

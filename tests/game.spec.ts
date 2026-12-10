@@ -140,6 +140,9 @@ async function openApp(page: Page): Promise<void> {
 /** Enter both aliases and start the match with Tab, typing and Enter only. */
 async function startMatchWithKeyboard(page: Page): Promise<void> {
   await page.keyboard.press("Tab");
+  await expect(page.getByRole("radio", { name: /classic/i })).toBeFocused();
+  await expect(page.getByRole("radio", { name: /classic/i })).toBeChecked();
+  await page.keyboard.press("Tab");
   await expect(page.getByLabel("Player 1 (X)")).toBeFocused();
   await page.keyboard.type(ALIAS_X);
   await page.keyboard.press("Tab");

@@ -1,19 +1,20 @@
 {
   "version": "1.0",
-  "generatedAt": "2026-12-08T22:28:54.814Z",
+  "generatedAt": "2026-12-10T20:20:39.273Z",
   "granularity": "fine",
   "sourceLayout": "features",
-  "repoRoot": "/home/mcfuzzysquirrel/Projects/tic-tac-boom",
+  "repoRoot": "/home/mcsquirrel/projects/personal/copilot-worktrees/tic-tac-boom/mcfuzzysquirrel-musical-succotash",
   "harnessRoot": ".agents",
-  "prdPath": "/home/mcfuzzysquirrel/Projects/tic-tac-boom/docs/PRD.md",
-  "visionPath": "/home/mcfuzzysquirrel/Projects/tic-tac-boom/docs/PRD.md",
+  "prdPath": "/home/mcsquirrel/projects/personal/copilot-worktrees/tic-tac-boom/mcfuzzysquirrel-musical-succotash/docs/PRD.md",
+  "visionPath": "/home/mcsquirrel/projects/personal/copilot-worktrees/tic-tac-boom/mcfuzzysquirrel-musical-succotash/docs/PRD.md",
   "featureOrder": [
     "Gameplay Core",
     "Leaderboard",
-    "Presentation"
+    "Presentation",
+    "Ultimate Tic Tac Boom"
   ],
-  "progressPath": "/home/mcfuzzysquirrel/Projects/tic-tac-boom/docs/PROGRESS.md",
-  "auditPath": "/home/mcfuzzysquirrel/Projects/tic-tac-boom/docs/EXECUTION-AUDIT.jsonl",
+  "progressPath": "/home/mcsquirrel/projects/personal/copilot-worktrees/tic-tac-boom/mcfuzzysquirrel-musical-succotash/docs/PROGRESS.md",
+  "auditPath": "/home/mcsquirrel/projects/personal/copilot-worktrees/tic-tac-boom/mcfuzzysquirrel-musical-succotash/docs/EXECUTION-AUDIT.jsonl",
   "validationCommands": [],
   "approvalGates": {
     "preflight": true,
@@ -1249,14 +1250,375 @@
           ]
         }
       ]
+    },
+    {
+      "id": "ULTIMATE-TIC-TAC-BOOM-1",
+      "title": "Phase 1: Ultimate Board Rules",
+      "feature": "Ultimate Tic Tac Boom",
+      "description": "```forge-task {   \"id\": \"ULT-1\",",
+      "ownerAgents": [
+        "game-engineer"
+      ],
+      "dependencies": [
+        "GAMEPLAY-CORE-3",
+        "PRESENTATION-3"
+      ],
+      "approvalRequired": true,
+      "completionPolicy": "strict",
+      "requiredOutputs": [
+        "src/game/ultimate-board.ts",
+        "src/game/ultimate-board.test.ts"
+      ],
+      "validationCommands": [],
+      "tasks": [
+        {
+          "id": "ULT-1",
+          "title": "Implement Ultimate nested-board rules",
+          "description": "Implement an immutable model for nine 3x3 mini-boards. Calculate the forced next mini-board from the prior local cell, permit free choice when that destination is closed, close a mini-board on a local win or full-board neutral draw, and detect macro-board wins and the all-boards-closed draw. Keep the module pure and separate from turn timing, bombs, React, and storage.",
+          "ownerAgent": "game-engineer",
+          "dependencies": [
+            "GAME-2"
+          ],
+          "required": true,
+          "expectedOutputs": [
+            "src/game/ultimate-board.ts",
+            "src/game/ultimate-board.test.ts"
+          ],
+          "validationCommands": [
+            "npm test -- src/game/ultimate-board.test.ts",
+            "npm run typecheck"
+          ],
+          "contract": {
+            "version": 1,
+            "kind": "implementation",
+            "requirements": [
+              "FT-ULT-FR-02: Represent Ultimate play as nine mini-boards, each using the existing 3×3 mark rules. X starts and may choose any open mini-board and empty cell. After a placement in local cell 0–8, the next player is routed to mini-board 0–8 at that same index if it is open; otherwise the next player may choose any open mini-board.",
+              "FT-ULT-FR-03: Claim a mini-board as soon as one mark completes a row, column, or diagonal in it; close a full mini-board with no winner as neutral. End the match immediately when a mark claims three mini-boards in a row, column, or diagonal. If every mini-board is closed without a macro-board winner, end in a draw."
+            ],
+            "acceptanceCriteria": [
+              "Tests prove moves are routed by local cell index and any open board is legal when the routed board is closed",
+              "A local line claims its mini-board and a full local board without a line closes as neutral",
+              "A line of three claimed mini-boards wins for that mark",
+              "A draw is reported only when all mini-boards are closed and there is no macro-board winner",
+              "Every operation leaves the input board unchanged"
+            ],
+            "constraints": [
+              "Use the existing `Mark` and 3x3 board conventions",
+              "Do not change Classic rules or files",
+              "PRD-CON-01: Use React 19.3.1, TypeScript 7.0.2, Vite 8.4.2, Vitest 5.1.2 and Playwright 1.65.2 at the versions in Section 6.1; add no runtime dependency beyond React and React DOM without explicit approval."
+            ],
+            "references": [
+              "docs/features/gameplay-core.md#GAME-FR-01",
+              "docs/features/gameplay-core.md#GAME-FR-02",
+              "docs/features/ultimate-tic-tac-boom.md#FT-ULT-FR-02",
+              "docs/features/ultimate-tic-tac-boom.md#FT-ULT-FR-03",
+              "docs/PRD.md#PRD-CON-01"
+            ]
+          },
+          "requiredCapabilities": [
+            "repository-tools"
+          ],
+          "approvalRequired": false,
+          "sourceLines": [],
+          "produces": "work.ult-1",
+          "inputs": [
+            "work.game-2",
+            "work.game-6",
+            "work.fx-5",
+            "work.fx-review"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ULTIMATE-TIC-TAC-BOOM-2",
+      "title": "Phase 2: Ultimate Match and Application Flow",
+      "feature": "Ultimate Tic Tac Boom",
+      "description": "```forge-task {   \"id\": \"ULT-2\",",
+      "ownerAgents": [
+        "game-engineer",
+        "ui-engineer"
+      ],
+      "dependencies": [
+        "ULTIMATE-TIC-TAC-BOOM-1"
+      ],
+      "approvalRequired": true,
+      "completionPolicy": "strict",
+      "requiredOutputs": [
+        "src/game/ultimate-match.ts",
+        "src/game/ultimate-match.test.ts",
+        "src/App.tsx",
+        "src/App.test.tsx",
+        "src/ui/StartScreen.tsx",
+        "src/ui/StartScreen.test.tsx",
+        "src/ui/UltimateBoard.tsx",
+        "src/ui/UltimateBoard.test.tsx",
+        "src/ui/UltimateMatchScreen.tsx",
+        "src/ui/UltimateMatchScreen.test.tsx"
+      ],
+      "validationCommands": [],
+      "tasks": [
+        {
+          "id": "ULT-2",
+          "title": "Implement Ultimate match sequencing and bombs",
+          "description": "Implement the pure Ultimate match state machine over ULT-1. X chooses any open mini-board for the opening move; later turns begin with the forced open board or require a board choice when the route is closed. After a free-choice board is selected, roll exactly once with the existing 0.25 chance, target a local cell only in that open board, commit hit or fizzle before placement, and check local and macro outcomes immediately after placement. Return the existing match-result shape and counters. Keep RNG injected and keep React, timers, promises, and storage out of the rules layer.",
+          "ownerAgent": "game-engineer",
+          "dependencies": [
+            "ULT-1",
+            "GAME-3"
+          ],
+          "required": true,
+          "expectedOutputs": [
+            "src/game/ultimate-match.ts",
+            "src/game/ultimate-match.test.ts"
+          ],
+          "validationCommands": [
+            "npm test -- src/game/ultimate-match.test.ts",
+            "npm run typecheck"
+          ],
+          "contract": {
+            "version": 1,
+            "kind": "implementation",
+            "requirements": [
+              "FT-ULT-FR-04: Keep a claimed or neutral mini-board closed and immune to bombs. A turn with a forced open mini-board starts there; when the route points to a closed mini-board, require the player to choose an open mini-board before that turn's bomb roll.",
+              "FT-ULT-FR-05: Keep the first placement bomb-free. At the start of every later turn, roll once with the existing 0.25 constant. The bomb targets one of the nine local cells in the turn's selected open mini-board, including empty cells; resolve a hit or fizzle before that player places. Use the existing injected RNG and reject further actions after the match ends.",
+              "FT-ULT-FR-06: Record each Ultimate win or draw exactly once through the existing match-result and ledger path; combine plays, wins, draws, losses, blown-up, and survived totals with Classic results for the same aliases. Abandoned matches are not recorded."
+            ],
+            "acceptanceCriteria": [
+              "The opening placement never rolls; each later turn rolls exactly once after any required free-choice board selection",
+              "Bomb targets and commits are confined to the selected open mini-board, and placement is refused while a bomb is pending",
+              "A fizzle and a hit update blownUp and survived counters according to the existing glossary",
+              "A macro-board win ends the match before any later bomb roll; finished or abandoned matches reject further actions",
+              "A completed result has the shape accepted by the existing ledger and is unavailable for an abandoned match"
+            ],
+            "constraints": [
+              "Use an explicit sequence RNG in bomb tests; the strict detonation boundary remains 0.25",
+              "Do not modify `src/game/match.ts` or the Classic match contract"
+            ],
+            "references": [
+              "docs/features/gameplay-core.md#GAME-FR-03",
+              "docs/features/gameplay-core.md#GAME-FR-05",
+              "docs/features/gameplay-core.md#GAME-FR-07",
+              "docs/features/gameplay-core.md#6. Testing Strategy",
+              "docs/PRD.md#6.5 Randomness",
+              "docs/features/ultimate-tic-tac-boom.md#FT-ULT-FR-04",
+              "docs/features/ultimate-tic-tac-boom.md#FT-ULT-FR-05",
+              "docs/features/ultimate-tic-tac-boom.md#FT-ULT-FR-06"
+            ]
+          },
+          "requiredCapabilities": [
+            "repository-tools"
+          ],
+          "approvalRequired": false,
+          "sourceLines": [],
+          "produces": "work.ult-2",
+          "inputs": [
+            "work.ult-1",
+            "work.game-3"
+          ]
+        },
+        {
+          "id": "ULT-3",
+          "title": "Integrate Ultimate mode into the app",
+          "description": "Add a Classic-default mode selector to StartScreen and route the selected mode through App.tsx to the existing Classic MatchScreen or a new UltimateMatchScreen. Build a macro-board overview and a focused 3x3 playable mini-board so phone targets remain usable; when a player has a free board choice, let them choose an open mini-board before its bomb roll. Reuse existing alias validation, Board keyboard interaction, BombSequence, audio/mute controls, quit flow, and ledger callback. Rematches retain the selected mode, results are recorded once, and no new ledger fields are introduced.",
+          "ownerAgent": "ui-engineer",
+          "dependencies": [
+            "ULT-2",
+            "GAME-4",
+            "GAME-5",
+            "FX-3",
+            "FX-4"
+          ],
+          "required": true,
+          "expectedOutputs": [
+            "src/App.tsx",
+            "src/App.test.tsx",
+            "src/ui/StartScreen.tsx",
+            "src/ui/StartScreen.test.tsx",
+            "src/ui/UltimateBoard.tsx",
+            "src/ui/UltimateBoard.test.tsx",
+            "src/ui/UltimateMatchScreen.tsx",
+            "src/ui/UltimateMatchScreen.test.tsx"
+          ],
+          "validationCommands": [
+            "npm test -- src/App.test.tsx src/ui/StartScreen.test.tsx src/ui/UltimateBoard.test.tsx src/ui/UltimateMatchScreen.test.tsx",
+            "npm run typecheck"
+          ],
+          "contract": {
+            "version": 1,
+            "kind": "implementation",
+            "requirements": [
+              "FT-ULT-FR-01: Offer Classic and Ultimate on the start screen, default to Classic, and pass the selected mode with the existing validated aliases into a match. Rematches stay in the same mode; changing players returns to the mode selector with aliases prefilled.",
+              "FT-ULT-FR-06: Record each Ultimate win or draw exactly once through the existing match-result and ledger path; combine plays, wins, draws, losses, blown-up, and survived totals with Classic results for the same aliases. Abandoned matches are not recorded.",
+              "FT-ULT-FR-07: Keep the Ultimate match keyboard-completable with visible focus and polite status announcements for the active player, required or selectable mini-board, bomb, and result. Keep interactive targets at least 44 by 44 CSS pixels where the phone layout permits, and retain visible bomb/fizzle labels with reduced motion and sound off.",
+              "FT-ULT-FR-08: Use the existing bomb sequence and synthesized cues without adding external assets, network requests, or runtime dependencies; presentation must not change engine outcomes or bomb timing.",
+              "PRD-ACC-01: A full match, including alias entry, placement, bomb resolution, quit confirmation and rematch, is completable using only the keyboard.",
+              "PRD-ACC-02: Every interactive control shows a visible focus indicator and follows a logical focus order; the board uses roving focus with arrow keys and Enter or Space to place.",
+              "PRD-ACC-04: Every interactive target is at least 44 by 44 CSS pixels on a phone viewport, with at least 8 pixels between adjacent board targets where space allows.",
+              "PRD-NFR-02: After the first load the game makes zero outbound network requests: no remote fonts, images, audio files, analytics or error reporting. All assets are bundled or generated in code."
+            ],
+            "acceptanceCriteria": [
+              "The start screen defaults to Classic, passes the selected mode with validated aliases, and exposes Ultimate",
+              "Ultimate shows routed or selectable open boards with accessible status; the focused placement surface supports pointer and roving-keyboard input",
+              "The active mini-board's bomb target, fizzle, hit, and input lock are visible and use the existing timing/mute/reduced-motion behavior",
+              "Ultimate win, draw, quit, change-player, rematch, and leaderboard actions follow the existing lifecycle",
+              "The existing Classic screen and Classic match recording continue to work through App.tsx tests",
+              "Each finished Ultimate result reaches the existing ledger exactly once with combined per-alias totals"
+            ],
+            "constraints": [
+              "All interactive controls meet the existing 44px target and focus requirements",
+              "No runtime dependency, network asset, or storage schema change"
+            ],
+            "references": [
+              "docs/features/gameplay-core.md#4. UI / Interaction Design",
+              "docs/features/presentation.md#4. UI / Interaction Design",
+              "docs/features/leaderboard.md#LB-FR-07",
+              "docs/features/ultimate-tic-tac-boom.md#FT-ULT-FR-01",
+              "docs/features/ultimate-tic-tac-boom.md#FT-ULT-FR-06",
+              "docs/features/ultimate-tic-tac-boom.md#FT-ULT-FR-07",
+              "docs/features/ultimate-tic-tac-boom.md#FT-ULT-FR-08",
+              "docs/PRD.md#PRD-ACC-01",
+              "docs/PRD.md#PRD-ACC-02",
+              "docs/PRD.md#PRD-ACC-04",
+              "docs/PRD.md#PRD-NFR-02"
+            ]
+          },
+          "requiredCapabilities": [
+            "repository-tools"
+          ],
+          "approvalRequired": false,
+          "sourceLines": [],
+          "produces": "work.ult-3",
+          "inputs": [
+            "work.ult-2",
+            "work.game-4",
+            "work.game-5",
+            "work.fx-3",
+            "work.fx-4",
+            "work.ult-1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ULTIMATE-TIC-TAC-BOOM-3",
+      "title": "Phase 3: Browser Verification",
+      "feature": "Ultimate Tic Tac Boom",
+      "description": "```forge-task {   \"id\": \"ULT-4\",",
+      "ownerAgents": [
+        "qa-engineer"
+      ],
+      "dependencies": [
+        "ULTIMATE-TIC-TAC-BOOM-2"
+      ],
+      "approvalRequired": true,
+      "completionPolicy": "strict",
+      "requiredOutputs": [
+        "tests/ultimate.spec.ts"
+      ],
+      "validationCommands": [],
+      "tasks": [
+        {
+          "id": "ULT-4",
+          "title": "Verify Ultimate mode in a browser journey",
+          "description": "Add a Playwright journey that starts with the existing aliases, confirms Classic remains the default, selects Ultimate, plays the opening move, and verifies the opponent is routed to the matching open mini-board. Exercise the free-choice path after routing to a closed board and verify the bomb sequence visibly stays on the selected open board. Use a committed URL seed and fake clock for reproducibility; drive the UI only and do not write local storage directly.",
+          "ownerAgent": "qa-engineer",
+          "dependencies": [
+            "ULT-3",
+            "GAME-6"
+          ],
+          "required": true,
+          "expectedOutputs": [
+            "tests/ultimate.spec.ts"
+          ],
+          "validationCommands": [
+            "npm run test:e2e -- tests/ultimate.spec.ts"
+          ],
+          "contract": {
+            "version": 1,
+            "kind": "implementation",
+            "requirements": [
+              "FT-ULT-FR-01: Offer Classic and Ultimate on the start screen, default to Classic, and pass the selected mode with the existing validated aliases into a match. Rematches stay in the same mode; changing players returns to the mode selector with aliases prefilled.",
+              "FT-ULT-FR-02: Represent Ultimate play as nine mini-boards, each using the existing 3×3 mark rules. X starts and may choose any open mini-board and empty cell. After a placement in local cell 0–8, the next player is routed to mini-board 0–8 at that same index if it is open; otherwise the next player may choose any open mini-board.",
+              "FT-ULT-FR-04: Keep a claimed or neutral mini-board closed and immune to bombs. A turn with a forced open mini-board starts there; when the route points to a closed mini-board, require the player to choose an open mini-board before that turn's bomb roll.",
+              "FT-ULT-FR-05: Keep the first placement bomb-free. At the start of every later turn, roll once with the existing 0.25 constant. The bomb targets one of the nine local cells in the turn's selected open mini-board, including empty cells; resolve a hit or fizzle before that player places. Use the existing injected RNG and reject further actions after the match ends.",
+              "FT-ULT-FR-07: Keep the Ultimate match keyboard-completable with visible focus and polite status announcements for the active player, required or selectable mini-board, bomb, and result. Keep interactive targets at least 44 by 44 CSS pixels where the phone layout permits, and retain visible bomb/fizzle labels with reduced motion and sound off."
+            ],
+            "acceptanceCriteria": [
+              "The browser journey executes at least one test and proves Classic remains the default start mode",
+              "After a move, the next player can place only in the routed open mini-board",
+              "When the routed board is closed, the journey can select another open board and the turn's bomb does not target a different board",
+              "The journey uses a committed seed and controlled clock rather than wall-clock sleeps"
+            ],
+            "constraints": [
+              "Use accessible roles and labels rather than CSS selectors",
+              "Do not change existing Playwright journeys"
+            ],
+            "references": [
+              "docs/features/gameplay-core.md#6. Testing Strategy",
+              "docs/features/presentation.md#6. Testing Strategy",
+              "docs/features/ultimate-tic-tac-boom.md#FT-ULT-FR-01",
+              "docs/features/ultimate-tic-tac-boom.md#FT-ULT-FR-02",
+              "docs/features/ultimate-tic-tac-boom.md#FT-ULT-FR-04",
+              "docs/features/ultimate-tic-tac-boom.md#FT-ULT-FR-05",
+              "docs/features/ultimate-tic-tac-boom.md#FT-ULT-FR-07"
+            ]
+          },
+          "requiredCapabilities": [
+            "repository-tools"
+          ],
+          "approvalRequired": false,
+          "sourceLines": [],
+          "produces": "work.ult-4",
+          "inputs": [
+            "work.ult-3",
+            "work.game-6",
+            "work.ult-2"
+          ]
+        }
+      ]
     }
   ],
   "warnings": [
+    "Manifest reconciliation: 4 new task(s) start pending.",
+    "Manifest reconciliation: 1 existing task(s) changed; review their preserved state before running.",
     "Team validation: file 'src/App.tsx' is owned by multiple agents (ui-engineer, data-engineer, presentation-engineer).",
     "Team validation: file 'src/ui/StartScreen.tsx' is owned by multiple agents (ui-engineer, presentation-engineer).",
     "Team validation: file 'src/ui/MatchScreen.tsx' is owned by multiple agents (ui-engineer, presentation-engineer).",
     "Team validation: file 'src/ui/Board.tsx' is owned by multiple agents (ui-engineer, presentation-engineer).",
     "Team validation: file 'src/ui/LeaderboardScreen.tsx' is owned by multiple agents (ui-engineer, presentation-engineer)."
   ],
-  "responsibilityMatrixPath": "/home/mcfuzzysquirrel/Projects/tic-tac-boom/docs/agent-responsibility-matrix.md"
+  "reconciliation": {
+    "previousGeneratedAt": "2026-12-08T22:28:54.814Z",
+    "preservedTaskIds": [
+      "GAME-1",
+      "GAME-2",
+      "GAME-3",
+      "GAME-4",
+      "GAME-5",
+      "GAME-6",
+      "LB-1",
+      "LB-2",
+      "LB-3",
+      "LB-4",
+      "LB-5",
+      "FX-1",
+      "FX-2",
+      "FX-3",
+      "FX-4",
+      "FX-5",
+      "FX-REVIEW"
+    ],
+    "newTaskIds": [
+      "ULT-1",
+      "ULT-2",
+      "ULT-3",
+      "ULT-4"
+    ],
+    "removedTaskIds": [],
+    "changedTaskIds": [
+      "FX-REVIEW"
+    ]
+  },
+  "responsibilityMatrixPath": "/home/mcsquirrel/projects/personal/copilot-worktrees/tic-tac-boom/mcfuzzysquirrel-musical-succotash/docs/agent-responsibility-matrix.md"
 }

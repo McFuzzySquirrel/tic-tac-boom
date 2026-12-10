@@ -8,11 +8,17 @@ export interface AliasSlots {
   O: string;
 }
 
+export type GameMode = "classic" | "ultimate";
+
 export interface StartScreenProps {
   /** Last aliases used in each mark slot, supplied by the caller. */
   rememberedAliases?: AliasSlots | undefined;
+  /** Selected mode; omitted callers default to Classic. */
+  selectedMode?: GameMode | undefined;
+  /** Optional controlled-mode callback for app navigation state. */
+  onModeChange?: ((mode: GameMode) => void) | undefined;
   /** Receives trimmed, validated aliases. */
-  onStart: (aliasX: string, aliasO: string) => void;
+  onStart: (aliasX: string, aliasO: string, mode: GameMode) => void;
   /** Opens the leaderboard; omitted only by callers that do not offer it. */
   onOpenLeaderboard?: (() => void) | undefined;
 }
@@ -64,12 +70,16 @@ interface Touched {
  */
 export default function StartScreen({
   rememberedAliases,
+  selectedMode,
+  onModeChange,
   onStart,
   onOpenLeaderboard,
 }: StartScreenProps) {
   const [aliasX, setAliasX] = useState(rememberedAliases?.X ?? "");
   const [aliasO, setAliasO] = useState(rememberedAliases?.O ?? "");
   const [touched, setTouched] = useState<Touched>({ X: false, O: false });
+  const [localMode, setLocalMode] = useState<GameMode>(selectedMode ?? "classic");
+  const mode = selectedMode ?? localMode;
 
   const errorX = aliasError(aliasX);
   const errorO = aliasError(aliasO);
@@ -102,12 +112,19 @@ export default function StartScreen({
     setTouched({ X: true, O: true });
   }
 
+  function chooseMode(nextMode: GameMode): void {
+    if (selectedMode === undefined) {
+      setLocalMode(nextMode);
+    }
+    onModeChange?.(nextMode);
+  }
+
   function handleSubmit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
     if (!canStart) {
       return;
     }
-    onStart(normalizeAlias(aliasX), normalizeAlias(aliasO));
+    onStart(normalizeAlias(aliasX), normalizeAlias(aliasO), mode);
   }
 
   return (
@@ -125,6 +142,40 @@ export default function StartScreen({
       </header>
 
       <form className="start-screen__form" onSubmit={handleSubmit} noValidate>
+        <fieldset className="mode-picker">
+          <legend className="field__label">Game mode</legend>
+          <label
+            className={`mode-picker__option ${mode === "classic" ? "mode-picker__option--selected" : ""}`}
+          >
+            <input
+              type="radio"
+              name="game-mode"
+              value="classic"
+              checked={mode === "classic"}
+              onChange={() => chooseMode("classic")}
+            />
+            <span>
+              <strong>Classic</strong>
+              <small>One 3×3 board</small>
+            </span>
+          </label>
+          <label
+            className={`mode-picker__option ${mode === "ultimate" ? "mode-picker__option--selected" : ""}`}
+          >
+            <input
+              type="radio"
+              name="game-mode"
+              value="ultimate"
+              checked={mode === "ultimate"}
+              onChange={() => chooseMode("ultimate")}
+            />
+            <span>
+              <strong>Ultimate</strong>
+              <small>Nine routed mini-boards</small>
+            </span>
+          </label>
+        </fieldset>
+
         <div className="field">
           <label className="field__label" htmlFor="alias-x">
             Player 1 (X)

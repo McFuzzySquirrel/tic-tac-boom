@@ -11,7 +11,8 @@ import BoardPreview from "./ui/BoardPreview";
 import LeaderboardScreen from "./ui/LeaderboardScreen";
 import MatchScreen from "./ui/MatchScreen";
 import Notice from "./ui/Notice";
-import StartScreen, { type AliasSlots } from "./ui/StartScreen";
+import StartScreen, { type AliasSlots, type GameMode } from "./ui/StartScreen";
+import UltimateMatchScreen from "./ui/UltimateMatchScreen";
 import "./styles/theme.css";
 import "./ui/ui.css";
 
@@ -27,9 +28,9 @@ export interface AppProps {
 }
 
 type View =
-  | { kind: "start"; aliases: AliasSlots }
-  | { kind: "match"; aliases: AliasSlots }
-  | { kind: "leaderboard"; aliases: AliasSlots };
+  | { kind: "start"; aliases: AliasSlots; selectedMode: GameMode }
+  | { kind: "match"; aliases: AliasSlots; mode: GameMode }
+  | { kind: "leaderboard"; aliases: AliasSlots; selectedMode: GameMode };
 
 interface Boot {
   store: LedgerStore;
@@ -79,39 +80,44 @@ function GameApp({
   store: storeProp,
 }: AppProps) {
   const [booted] = useState(() => boot(storeProp, rememberedAliases));
-  const [view, setView] = useState<View>({ kind: "start", aliases: booted.slots });
+  const [view, setView] = useState<View>({
+    kind: "start",
+    aliases: booted.slots,
+    selectedMode: "classic",
+  });
   const [notice, setNotice] = useState<string | null>(booted.notice);
   // The same finished-match object is handed over at most once, even if a
   // caller re-renders or the completion effect is observed twice.
   const recordedRef = useRef<MatchResult | null>(null);
 
-  function returnToStart(aliases: AliasSlots): void {
-    setView({ kind: "start", aliases });
+  function returnToStart(aliases: AliasSlots, selectedMode: GameMode): void {
+    setView({ kind: "start", aliases, selectedMode });
   }
 
-  function openLeaderboard(aliases: AliasSlots): void {
-    setView({ kind: "leaderboard", aliases });
+  function openLeaderboard(aliases: AliasSlots, selectedMode: GameMode): void {
+    setView({ kind: "leaderboard", aliases, selectedMode });
   }
 
   /**
    * Leave the leaderboard through the store rather than the view's stale copy
    * of the slots, so a reset clears the alias fields it just removed.
    */
-  function closeLeaderboard(aliases: AliasSlots): void {
+  function closeLeaderboard(aliases: AliasSlots, selectedMode: GameMode): void {
     const loaded = booted.store.load();
     setView({
       kind: "start",
+      selectedMode,
       aliases: loaded.status === "ok" ? { ...loaded.ledger.slots } : aliases,
     });
   }
 
-  function startMatch(aliasX: string, aliasO: string): void {
+  function startMatch(aliasX: string, aliasO: string, mode: GameMode): void {
     const slots = { X: aliasX, O: aliasO };
     const saved = booted.store.saveSlots(slots);
     if (!saved.ok) {
       setNotice(saved.reason);
     }
-    setView({ kind: "match", aliases: slots });
+    setView({ kind: "match", aliases: slots, mode });
   }
 
   function finishMatch(result: MatchResult): void {
@@ -138,23 +144,41 @@ function GameApp({
       {view.kind === "start" ? (
         <StartScreen
           rememberedAliases={view.aliases}
+          selectedMode={view.selectedMode}
+          onModeChange={(selectedMode) =>
+            setView((current) =>
+              current.kind === "start" ? { ...current, selectedMode } : current,
+            )
+          }
           onStart={startMatch}
-          onOpenLeaderboard={() => openLeaderboard(view.aliases)}
+          onOpenLeaderboard={() => openLeaderboard(view.aliases, view.selectedMode)}
         />
       ) : view.kind === "match" ? (
-        <MatchScreen
-          aliasX={view.aliases.X}
-          aliasO={view.aliases.O}
-          onQuit={() => returnToStart(view.aliases)}
-          onChangePlayers={() => returnToStart(view.aliases)}
-          onOpenLeaderboard={() => openLeaderboard(view.aliases)}
-          onMatchFinished={finishMatch}
-          rng={rng}
-        />
+        view.mode === "classic" ? (
+          <MatchScreen
+            aliasX={view.aliases.X}
+            aliasO={view.aliases.O}
+            onQuit={() => returnToStart(view.aliases, view.mode)}
+            onChangePlayers={() => returnToStart(view.aliases, view.mode)}
+            onOpenLeaderboard={() => openLeaderboard(view.aliases, view.mode)}
+            onMatchFinished={finishMatch}
+            rng={rng}
+          />
+        ) : (
+          <UltimateMatchScreen
+            aliasX={view.aliases.X}
+            aliasO={view.aliases.O}
+            onQuit={() => returnToStart(view.aliases, view.mode)}
+            onChangePlayers={() => returnToStart(view.aliases, view.mode)}
+            onOpenLeaderboard={() => openLeaderboard(view.aliases, view.mode)}
+            onMatchFinished={finishMatch}
+            rng={rng}
+          />
+        )
       ) : (
         <LeaderboardScreen
           store={booted.store}
-          onBack={() => closeLeaderboard(view.aliases)}
+          onBack={() => closeLeaderboard(view.aliases, view.selectedMode)}
         />
       )}
     </>
