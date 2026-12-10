@@ -171,7 +171,7 @@ export default function StartScreen({
             />
             <span>
               <strong>Ultimate</strong>
-              <small>Nine routed mini-boards</small>
+              <small>Nine mini-boards, played one at a time</small>
             </span>
           </label>
         </fieldset>

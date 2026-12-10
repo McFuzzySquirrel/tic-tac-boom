@@ -44,7 +44,7 @@ async function place(page: Page, boardNumber: number, squareNumber: number) {
   await square.click();
 }
 
-test("Ultimate mode routes moves and confines a free-choice bomb", async ({ page }) => {
+test("Ultimate mode completes one mini-board before choosing another and confines bombs", async ({ page }) => {
   const errors = await openApp(page);
 
   await expect(page.getByRole("radio", { name: /classic/i })).toBeChecked();
@@ -55,24 +55,28 @@ test("Ultimate mode routes moves and confines a free-choice bomb", async ({ page
   await expect(page.getByText("Ultimate mode")).toBeVisible();
 
   await page.getByRole("button", { name: "Mini-board 1, open" }).click();
-  await place(page, 1, 2);
+  await place(page, 1, 3);
   await expect(page.getByRole("status")).toContainText(`${ALIAS_O} (O)`);
-  await expect(page.getByRole("status")).toContainText("mini-board 2");
+  await expect(page.getByRole("status")).toContainText("mini-board 1");
   await expect(
-    page.getByRole("group", { name: "Mini-board 2 placement board" }),
+    page.getByRole("group", { name: "Mini-board 1 placement board" })
+      .getByRole("button", { name: "Square 3, X" }),
   ).toBeVisible();
 
-  // X claims mini-board 1 in a column; O then routes the next turn to that closed board.
-  await place(page, 2, 1);
+  await place(page, 1, 4);
+  await place(page, 1, 2);
   await place(page, 1, 5);
-  await place(page, 5, 1);
-  await place(page, 1, 8);
+  await place(page, 1, 1);
   await expect(page.getByRole("button", { name: "Mini-board 1, claimed by X" })).toBeDisabled();
-  await place(page, 8, 1);
+  await expect(
+    page.getByRole("button", { name: "Mini-board 1, claimed by X" })
+      .locator('[data-mark-symbol="X"]'),
+  ).toBeVisible();
   await expect(page.getByRole("status")).toContainText("choose an open mini-board");
 
-  // Seed 19 misses five turn rolls, then detonates at the first free-choice turn.
+  // Seed 19 misses five turn rolls, then detonates on the following turn.
   await page.getByRole("button", { name: "Mini-board 6, open" }).click();
+  await place(page, 6, 1);
   await expect(page.getByRole("status")).toContainText(
     "bomb incoming on mini-board 6, square 8",
   );

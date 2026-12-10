@@ -17,7 +17,7 @@ export type UltimateOutcome = Mark | "draw";
 export interface UltimateBoardState {
   readonly miniBoards: readonly Board[];
   readonly miniBoardResults: readonly MiniBoardResult[];
-  /** The next board is chosen by the local square just played, even if closed. */
+  /** The active mini-board, or null when the next player chooses one. */
   readonly targetMiniBoard: number | null;
   readonly outcome: UltimateOutcome | null;
 }
@@ -95,7 +95,7 @@ export function canPlayUltimateMove(
   );
 }
 
-/** Place a mark, update the local result, and route the next move. */
+/** Place a mark and keep the mini-board active until it closes. */
 export function playUltimateMove(
   state: UltimateBoardState,
   miniBoard: number,
@@ -124,7 +124,7 @@ export function playUltimateMove(
   return {
     miniBoards,
     miniBoardResults,
-    targetMiniBoard: outcome === null ? square : null,
+    targetMiniBoard: outcome === null && miniBoardResults[miniBoard] === null ? miniBoard : null,
     outcome,
   };
 }

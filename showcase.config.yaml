@@ -69,10 +69,16 @@ scenes:
       - fill: { role: textbox, name: Player 2 (O), value: Sol }
       - click: { role: button, name: Start match }
       - click: { role: button, name: "Mini-board 1, open" }
-      - waitFor: { role: heading, name: "Mini-board 1" }
+      - click: { role: button, name: "Square 1, empty" }
+      - click: { role: button, name: "Square 4, empty" }
+      - click: { role: button, name: "Square 2, empty" }
+      - click: { role: button, name: "Square 5, empty" }
+      - click: { role: button, name: "Square 3, empty" }
+      - waitFor: { role: button, name: "Mini-board 1, claimed by X" }
+      - click: { role: button, name: "Mini-board 2, open" }
       - screenshot: 04-ultimate-board
 
-  - name: ultimate-routing
+  - name: ultimate-claim
     viewport: desktop
     steps:
       - goto: /?seed=19
@@ -82,14 +88,13 @@ scenes:
       - fill: { role: textbox, name: Player 2 (O), value: Sol }
       - click: { role: button, name: Start match }
       - click: { role: button, name: "Mini-board 1, open" }
+      - click: { role: button, name: "Square 1, empty" }
+      - click: { role: button, name: "Square 4, empty" }
       - click: { role: button, name: "Square 2, empty" }
-      - click: { role: button, name: "Square 1, empty" }
       - click: { role: button, name: "Square 5, empty" }
-      - click: { role: button, name: "Square 1, empty" }
-      - click: { role: button, name: "Square 8, empty" }
-      - click: { role: button, name: "Square 1, empty" }
+      - click: { role: button, name: "Square 3, empty" }
       - waitFor: { role: status }
-      - screenshot: 05-macro-board-routing
+      - screenshot: 05-mini-board-claim
 
   - name: bomb-telegraph
     viewport: gameplay
@@ -101,13 +106,13 @@ scenes:
       - fill: { role: textbox, name: Player 2 (O), value: Sol }
       - click: { role: button, name: Start match }
       - click: { role: button, name: "Mini-board 1, open" }
+      - click: { role: button, name: "Square 1, empty" }
+      - click: { role: button, name: "Square 4, empty" }
       - click: { role: button, name: "Square 2, empty" }
-      - click: { role: button, name: "Square 1, empty" }
       - click: { role: button, name: "Square 5, empty" }
-      - click: { role: button, name: "Square 1, empty" }
-      - click: { role: button, name: "Square 8, empty" }
-      - click: { role: button, name: "Square 1, empty" }
+      - click: { role: button, name: "Square 3, empty" }
       - click: { role: button, name: "Mini-board 6, open" }
+      - click: { role: button, name: "Square 1, empty" }
       - waitFor: { role: status }
       - screenshot: 06-board-scoped-bomb
 
@@ -139,7 +144,13 @@ scenes:
       - fill: { role: textbox, name: Player 2 (O), value: Sol }
       - click: { role: button, name: Start match }
       - click: { role: button, name: "Mini-board 1, open" }
-      - waitFor: { role: heading, name: "Mini-board 1" }
+      - click: { role: button, name: "Square 1, empty" }
+      - click: { role: button, name: "Square 4, empty" }
+      - click: { role: button, name: "Square 2, empty" }
+      - click: { role: button, name: "Square 5, empty" }
+      - click: { role: button, name: "Square 3, empty" }
+      - waitFor: { role: button, name: "Mini-board 1, claimed by X" }
+      - click: { role: button, name: "Mini-board 2, open" }
       - screenshot: { name: 08-mobile-ultimate, fullPage: true }
 
 gif:
@@ -159,17 +170,17 @@ gif:
     - caption: [2, "Ultimate mode", "Nine mini-boards become one strategic map"]
     - wait: 2000
     - click: { role: button, name: "Mini-board 1, open" }
-    - click: { role: button, name: "Square 2, empty" }
-    - caption: [3, "Moves set the route", "The square you play selects your opponent's next board"]
+    - click: { role: button, name: "Square 1, empty" }
+    - caption: [3, "Play the mini-board", "Both players stay on the board until it closes"]
     - wait: 2000
-    - click: { role: button, name: "Square 1, empty" }
+    - click: { role: button, name: "Square 4, empty" }
+    - click: { role: button, name: "Square 2, empty" }
     - click: { role: button, name: "Square 5, empty" }
-    - click: { role: button, name: "Square 1, empty" }
-    - click: { role: button, name: "Square 8, empty" }
-    - click: { role: button, name: "Square 1, empty" }
-    - caption: [4, "Claim a board", "Close a mini-board and force a free choice"]
+    - click: { role: button, name: "Square 3, empty" }
+    - caption: [4, "Claim a board", "A large mark shows who claimed the mini-board"]
     - wait: 2000
     - click: { role: button, name: "Mini-board 6, open" }
+    - click: { role: button, name: "Square 1, empty" }
     - caption: [5, "Bombs follow your choice", "The fuse stays scoped to the selected mini-board"]
     - wait: 2000
     - click: { role: button, name: Mute sound }

@@ -1,6 +1,6 @@
 # tic-tac-boom
 
-A browser-based pass-and-play tic-tac-toe for two players sharing one device. Bombs can remove marks between turns, and an optional Ultimate mode adds nested-board routing.
+A browser-based pass-and-play tic-tac-toe for two players sharing one device. Bombs can remove marks between turns, and an optional Ultimate mode adds nine nested boards.
 
 **Play:** https://mcfuzzysquirrel.github.io/tic-tac-boom/
 
@@ -31,7 +31,7 @@ Tic Tac Boom is a local, two-player game with no accounts or networked opponents
 | Feature | Description |
 |---|---|
 | Classic mode | Standard 3x3 tic-tac-toe with a 25% chance of a bomb before turns after the opening placement. |
-| Ultimate mode | Nine nested 3x3 boards with routed moves, local-board closure, and macro-board wins or draws. |
+| Ultimate mode | Nine nested 3x3 boards played one at a time, with macro-board wins or draws. |
 | Bomb theatre | Bomb targets and outcomes are telegraphed before resolution, with synthesized sound and reduced-motion support. |
 | Leaderboard | Stores alias aggregates, ranks players, supports deletion and reset, and exports/imports a validated JSON file. |
 | Browser portability | Settings and leaderboard totals persist in local storage; JSON export moves records between devices. |

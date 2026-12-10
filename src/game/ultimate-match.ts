@@ -185,7 +185,7 @@ export function resolveUltimatePendingBomb(
   };
 }
 
-/** Place in the selected mini-board, then route or request the next choice. */
+/** Place in the selected mini-board, then continue it or request the next choice. */
 export function placeUltimateMark(
   state: UltimateMatchState,
   square: number,

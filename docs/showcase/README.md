@@ -22,9 +22,9 @@ A screenshot and motion showcase of Classic and Ultimate pass-and-play modes.
 
 ![ultimate-board 04-ultimate-board](screens/04-ultimate-board.png)
 
-## ultimate-routing
+## ultimate-claim
 
-![ultimate-routing 05-macro-board-routing](screens/05-macro-board-routing.png)
+![ultimate-claim 05-mini-board-claim](screens/05-mini-board-claim.png)
 
 ## bomb-telegraph
 
