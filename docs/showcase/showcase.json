@@ -1,0 +1,80 @@
+{
+  "name": "Tic Tac Boom",
+  "generatedAt": "2026-12-10T21:04:23.722Z",
+  "scenes": [
+    {
+      "name": "start",
+      "screenshots": [
+        {
+          "name": "01-start-screen",
+          "path": "screens/01-start-screen.png"
+        }
+      ]
+    },
+    {
+      "name": "classic-match",
+      "screenshots": [
+        {
+          "name": "02-classic-match",
+          "path": "screens/02-classic-match.png"
+        }
+      ]
+    },
+    {
+      "name": "classic-result",
+      "screenshots": [
+        {
+          "name": "03-classic-result",
+          "path": "screens/03-classic-result.png"
+        }
+      ]
+    },
+    {
+      "name": "ultimate-board",
+      "screenshots": [
+        {
+          "name": "04-ultimate-board",
+          "path": "screens/04-ultimate-board.png"
+        }
+      ]
+    },
+    {
+      "name": "ultimate-routing",
+      "screenshots": [
+        {
+          "name": "05-macro-board-routing",
+          "path": "screens/05-macro-board-routing.png"
+        }
+      ]
+    },
+    {
+      "name": "bomb-telegraph",
+      "screenshots": [
+        {
+          "name": "06-board-scoped-bomb",
+          "path": "screens/06-board-scoped-bomb.png"
+        }
+      ]
+    },
+    {
+      "name": "leaderboard",
+      "screenshots": [
+        {
+          "name": "07-leaderboard",
+          "path": "screens/07-leaderboard.png"
+        }
+      ]
+    },
+    {
+      "name": "mobile-ultimate",
+      "screenshots": [
+        {
+          "name": "08-mobile-ultimate",
+          "path": "screens/08-mobile-ultimate.png"
+        }
+      ]
+    }
+  ],
+  "gif": "ultimate-mode-tour.gif",
+  "video": "ultimate-mode-tour.webm"
+}

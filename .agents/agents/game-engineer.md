@@ -23,6 +23,7 @@ You own these canonical requirements and the tasks that implement them:
 - GAME-FR-01, GAME-FR-02, GAME-FR-03, GAME-FR-04, GAME-FR-05 and GAME-FR-09.
 - GAME-2 (board and bomb rules) under `src/game/board.ts`, `src/game/bomb.ts`, `src/game/rng.ts` and their tests.
 - GAME-3 (match state machine) under `src/game/match.ts` and `src/game/match.test.ts`.
+- FT-ULT-FR-02 through FT-ULT-FR-05; ULT-1 (nested-board rules) and ULT-2 (Ultimate match sequencing) under `src/game/ultimate-board.ts` and `src/game/ultimate-match.ts` and their tests.
 
 Deliver a `MatchResult` that carries the outcome, every detonation and the per-player blownUp and survived counters, so the ledger store and the presentation layer never recompute rules.
 
@@ -32,6 +33,7 @@ Deliver a `MatchResult` that carries the outcome, every detonation and the per-p
 - Read the bomb chance from one exported constant fixed at 0.25; never inline a probability at a call site.
 - Fix a bomb's target and outcome at roll time, apply the removal only on commit, and reject placement while a bomb is pending.
 - Check a win immediately after a placement and refuse every later action, so a completed line can never be undone.
+- Keep Ultimate rules in separate modules; preserve the Classic engine contract and confine Ultimate bombs to the selected open mini-board.
 
 ## Output Standards
 
@@ -55,3 +57,4 @@ Run `npm test -- src/game/board.test.ts src/game/bomb.test.ts src/game/rng.test.
 - The data engineer consumes your `MatchResult` to update the ledger; do not write storage.
 - The presentation engineer consumes the pending bomb and the resolved event; never move timing into the rules.
 - The QA engineer builds seeded browser journeys on your RNG hook; keep the seed entry point stable.
+- The UI engineer consumes the Ultimate state machine; expose legal-board, pending-bomb, and finished-result state without UI concerns.

@@ -1,0 +1,204 @@
+name: Tic Tac Boom
+outDir: docs/showcase
+build: npm run build -- --base /
+
+server:
+  mode: static
+  dir: dist
+  port: 4173
+  spa: true
+
+reset:
+  localStorage:
+    - tictacboom.ledger.v1
+    - tictacboom.settings.v1
+
+context:
+  locale: en-US
+  timezoneId: UTC
+  fixedTime: "2026-12-10T12:00:00Z"
+  reducedMotion: no-preference
+
+viewports:
+  desktop: { width: 1440, height: 900 }
+  gameplay: { width: 1440, height: 1300 }
+  mobile: { width: 430, height: 932 }
+
+scenes:
+  - name: start
+    viewport: desktop
+    steps:
+      - goto: /?seed=19
+      - waitFor: { role: heading, name: Tic Tac Boom }
+      - screenshot: 01-start-screen
+
+  - name: classic-match
+    viewport: desktop
+    steps:
+      - goto: /?seed=19
+      - waitFor: { role: heading, name: Tic Tac Boom }
+      - fill: { role: textbox, name: Player 1 (X), value: Rin }
+      - fill: { role: textbox, name: Player 2 (O), value: Sol }
+      - click: { role: button, name: Start match }
+      - waitFor: { role: status }
+      - screenshot: 02-classic-match
+
+  - name: classic-result
+    viewport: desktop
+    steps:
+      - goto: /?seed=19
+      - waitFor: { role: heading, name: Tic Tac Boom }
+      - fill: { role: textbox, name: Player 1 (X), value: Rin }
+      - fill: { role: textbox, name: Player 2 (O), value: Sol }
+      - click: { role: button, name: Start match }
+      - click: { role: button, name: "Square 1, empty" }
+      - click: { role: button, name: "Square 4, empty" }
+      - click: { role: button, name: "Square 2, empty" }
+      - click: { role: button, name: "Square 5, empty" }
+      - click: { role: button, name: "Square 3, empty" }
+      - waitFor: { role: heading, name: Rin wins! }
+      - screenshot: 03-classic-result
+
+  - name: ultimate-board
+    viewport: gameplay
+    steps:
+      - goto: /?seed=19
+      - waitFor: { role: heading, name: Tic Tac Boom }
+      - click: { role: radio, name: Ultimate }
+      - fill: { role: textbox, name: Player 1 (X), value: Rin }
+      - fill: { role: textbox, name: Player 2 (O), value: Sol }
+      - click: { role: button, name: Start match }
+      - click: { role: button, name: "Mini-board 1, open" }
+      - waitFor: { role: heading, name: "Mini-board 1" }
+      - screenshot: 04-ultimate-board
+
+  - name: ultimate-routing
+    viewport: desktop
+    steps:
+      - goto: /?seed=19
+      - waitFor: { role: heading, name: Tic Tac Boom }
+      - click: { role: radio, name: Ultimate }
+      - fill: { role: textbox, name: Player 1 (X), value: Rin }
+      - fill: { role: textbox, name: Player 2 (O), value: Sol }
+      - click: { role: button, name: Start match }
+      - click: { role: button, name: "Mini-board 1, open" }
+      - click: { role: button, name: "Square 2, empty" }
+      - click: { role: button, name: "Square 1, empty" }
+      - click: { role: button, name: "Square 5, empty" }
+      - click: { role: button, name: "Square 1, empty" }
+      - click: { role: button, name: "Square 8, empty" }
+      - click: { role: button, name: "Square 1, empty" }
+      - waitFor: { role: status }
+      - screenshot: 05-macro-board-routing
+
+  - name: bomb-telegraph
+    viewport: gameplay
+    steps:
+      - goto: /?seed=19
+      - waitFor: { role: heading, name: Tic Tac Boom }
+      - click: { role: radio, name: Ultimate }
+      - fill: { role: textbox, name: Player 1 (X), value: Rin }
+      - fill: { role: textbox, name: Player 2 (O), value: Sol }
+      - click: { role: button, name: Start match }
+      - click: { role: button, name: "Mini-board 1, open" }
+      - click: { role: button, name: "Square 2, empty" }
+      - click: { role: button, name: "Square 1, empty" }
+      - click: { role: button, name: "Square 5, empty" }
+      - click: { role: button, name: "Square 1, empty" }
+      - click: { role: button, name: "Square 8, empty" }
+      - click: { role: button, name: "Square 1, empty" }
+      - click: { role: button, name: "Mini-board 6, open" }
+      - waitFor: { role: status }
+      - screenshot: 06-board-scoped-bomb
+
+  - name: leaderboard
+    viewport: desktop
+    steps:
+      - goto: /?seed=19
+      - waitFor: { role: heading, name: Tic Tac Boom }
+      - fill: { role: textbox, name: Player 1 (X), value: Rin }
+      - fill: { role: textbox, name: Player 2 (O), value: Sol }
+      - click: { role: button, name: Start match }
+      - click: { role: button, name: "Square 1, empty" }
+      - click: { role: button, name: "Square 4, empty" }
+      - click: { role: button, name: "Square 2, empty" }
+      - click: { role: button, name: "Square 5, empty" }
+      - click: { role: button, name: "Square 3, empty" }
+      - waitFor: { role: heading, name: Rin wins! }
+      - click: { role: button, name: Leaderboard }
+      - waitFor: { role: heading, name: Leaderboard }
+      - screenshot: 07-leaderboard
+
+  - name: mobile-ultimate
+    viewport: mobile
+    steps:
+      - goto: /?seed=19
+      - waitFor: { role: heading, name: Tic Tac Boom }
+      - click: { role: radio, name: Ultimate }
+      - fill: { role: textbox, name: Player 1 (X), value: Rin }
+      - fill: { role: textbox, name: Player 2 (O), value: Sol }
+      - click: { role: button, name: Start match }
+      - click: { role: button, name: "Mini-board 1, open" }
+      - waitFor: { role: heading, name: "Mini-board 1" }
+      - screenshot: { name: 08-mobile-ultimate, fullPage: true }
+
+gif:
+  name: ultimate-mode-tour.gif
+  viewport: { width: 1280, height: 1300 }
+  size: { width: 960, height: 975 }
+  fps: 8
+  steps:
+    - goto: /?seed=19
+    - waitFor: { role: heading, name: Tic Tac Boom }
+    - caption: [1, "Tic Tac Boom", "Classic or Ultimate — every turn carries a bomb risk"]
+    - wait: 2000
+    - click: { role: radio, name: Ultimate }
+    - fill: { role: textbox, name: Player 1 (X), value: Rin }
+    - fill: { role: textbox, name: Player 2 (O), value: Sol }
+    - click: { role: button, name: Start match }
+    - caption: [2, "Ultimate mode", "Nine mini-boards become one strategic map"]
+    - wait: 2000
+    - click: { role: button, name: "Mini-board 1, open" }
+    - click: { role: button, name: "Square 2, empty" }
+    - caption: [3, "Moves set the route", "The square you play selects your opponent's next board"]
+    - wait: 2000
+    - click: { role: button, name: "Square 1, empty" }
+    - click: { role: button, name: "Square 5, empty" }
+    - click: { role: button, name: "Square 1, empty" }
+    - click: { role: button, name: "Square 8, empty" }
+    - click: { role: button, name: "Square 1, empty" }
+    - caption: [4, "Claim a board", "Close a mini-board and force a free choice"]
+    - wait: 2000
+    - click: { role: button, name: "Mini-board 6, open" }
+    - caption: [5, "Bombs follow your choice", "The fuse stays scoped to the selected mini-board"]
+    - wait: 2000
+    - click: { role: button, name: Mute sound }
+    - caption: [6, "Sound is optional", "Mute audio instantly without interrupting play"]
+    - wait: 2000
+    - click: { role: button, name: Unmute sound }
+    - caption: [7, "Pass-and-play", "Both players share one screen and one changing board"]
+    - wait: 2000
+    - click: { role: button, name: Quit match }
+    - click: { role: button, name: Keep playing }
+    - caption: [8, "Ready for another turn", "Continue your match or pass the phone"]
+    - wait: 2000
+    - click: { role: button, name: Mute sound }
+
+video:
+  enabled: true
+  name: ultimate-mode-tour.webm
+  size: { width: 1280, height: 1300 }
+
+readme:
+  title: Tic Tac Boom visual tour
+  intro: A screenshot and motion showcase of Classic and Ultimate pass-and-play modes.
+
+gallery:
+  title: Tic Tac Boom showcase
+
+overlay:
+  background: "rgba(35, 26, 18, 0.94)"
+  accent: "#ffc62f"
+  font: "ui-rounded, system-ui, sans-serif"
+  offsetX: 24
+  offsetY: 24

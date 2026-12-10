@@ -69,7 +69,23 @@ describe("StartScreen alias validation", () => {
     await user.click(startButton);
 
     expect(onStart).toHaveBeenCalledTimes(1);
-    expect(onStart).toHaveBeenCalledWith("Alice", "Bob");
+    expect(onStart).toHaveBeenCalledWith("Alice", "Bob", "classic");
+  });
+
+  it("defaults to Classic and passes the selected Ultimate mode with the aliases", async () => {
+    const { user, inputX, inputO, startButton, onStart } = renderStart();
+    const classic = screen.getByRole("radio", { name: /classic/i }) as HTMLInputElement;
+    const ultimate = screen.getByRole("radio", { name: /ultimate/i }) as HTMLInputElement;
+
+    expect(classic.checked).toBe(true);
+    expect(ultimate.checked).toBe(false);
+
+    await user.click(ultimate);
+    await user.type(inputX, "Alice");
+    await user.type(inputO, "Bob");
+    await user.click(startButton);
+
+    expect(onStart).toHaveBeenCalledWith("Alice", "Bob", "ultimate");
   });
 
   it("accepts Unicode letters", async () => {
