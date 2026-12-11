@@ -11,7 +11,11 @@ import BoardPreview from "./ui/BoardPreview";
 import LeaderboardScreen from "./ui/LeaderboardScreen";
 import MatchScreen from "./ui/MatchScreen";
 import Notice from "./ui/Notice";
-import StartScreen, { type AliasSlots, type GameMode } from "./ui/StartScreen";
+import StartScreen, {
+  type AliasSlots,
+  type GameMode,
+  type SoloMatchOptions,
+} from "./ui/StartScreen";
 import UltimateMatchScreen from "./ui/UltimateMatchScreen";
 import "./styles/theme.css";
 import "./ui/ui.css";
@@ -29,7 +33,13 @@ export interface AppProps {
 
 type View =
   | { kind: "start"; aliases: AliasSlots; selectedMode: GameMode }
-  | { kind: "match"; aliases: AliasSlots; mode: GameMode }
+  | {
+      kind: "match";
+      aliases: AliasSlots;
+      startAliases: AliasSlots;
+      mode: GameMode;
+      solo: SoloMatchOptions | null;
+    }
   | { kind: "leaderboard"; aliases: AliasSlots; selectedMode: GameMode };
 
 interface Boot {
@@ -111,13 +121,23 @@ function GameApp({
     });
   }
 
-  function startMatch(aliasX: string, aliasO: string, mode: GameMode): void {
+  function startMatch(
+    aliasX: string,
+    aliasO: string,
+    mode: GameMode,
+    solo?: SoloMatchOptions,
+  ): void {
     const slots = { X: aliasX, O: aliasO };
+    const startAliases = view.kind === "start" ? view.aliases : booted.slots;
+    if (solo !== undefined) {
+      setView({ kind: "match", aliases: slots, startAliases, mode, solo });
+      return;
+    }
     const saved = booted.store.saveSlots(slots);
     if (!saved.ok) {
       setNotice(saved.reason);
     }
-    setView({ kind: "match", aliases: slots, mode });
+    setView({ kind: "match", aliases: slots, startAliases: slots, mode, solo: null });
   }
 
   function finishMatch(result: MatchResult): void {
@@ -158,20 +178,22 @@ function GameApp({
           <MatchScreen
             aliasX={view.aliases.X}
             aliasO={view.aliases.O}
-            onQuit={() => returnToStart(view.aliases, view.mode)}
-            onChangePlayers={() => returnToStart(view.aliases, view.mode)}
-            onOpenLeaderboard={() => openLeaderboard(view.aliases, view.mode)}
-            onMatchFinished={finishMatch}
+            solo={view.solo ?? undefined}
+            onQuit={() => returnToStart(view.startAliases, view.mode)}
+            onChangePlayers={() => returnToStart(view.startAliases, view.mode)}
+            onOpenLeaderboard={() => openLeaderboard(view.startAliases, view.mode)}
+            onMatchFinished={view.solo === null ? finishMatch : undefined}
             rng={rng}
           />
         ) : (
           <UltimateMatchScreen
             aliasX={view.aliases.X}
             aliasO={view.aliases.O}
-            onQuit={() => returnToStart(view.aliases, view.mode)}
-            onChangePlayers={() => returnToStart(view.aliases, view.mode)}
-            onOpenLeaderboard={() => openLeaderboard(view.aliases, view.mode)}
-            onMatchFinished={finishMatch}
+            solo={view.solo ?? undefined}
+            onQuit={() => returnToStart(view.startAliases, view.mode)}
+            onChangePlayers={() => returnToStart(view.startAliases, view.mode)}
+            onOpenLeaderboard={() => openLeaderboard(view.startAliases, view.mode)}
+            onMatchFinished={view.solo === null ? finishMatch : undefined}
             rng={rng}
           />
         )

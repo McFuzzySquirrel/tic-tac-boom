@@ -45,7 +45,7 @@
 
 - Changing Classic board rules, bomb behavior, appearance, or match flow.
 - New bomb types, a different probability, or bombs that affect a board other than the selected playable mini-board.
-- Separate leaderboards, match history, online play, AI, undo, or new runtime dependencies.
+- Separate leaderboards, match history, online play, AI within Ultimate mode, undo, or new runtime dependencies.
 - Reopening or unclaiming a closed mini-board.
 
 ## 4. User Stories
@@ -110,7 +110,7 @@ None. Use the existing React, TypeScript, Vitest, and Playwright stack and no ne
 ```
 
 ```forge-requirement
-{"id":"FT-ULT-FR-06","kind":"requirement","text":"Record each Ultimate win or draw exactly once through the existing match-result and ledger path; combine plays, wins, draws, losses, blown-up, and survived totals with Classic results for the same aliases. Abandoned matches are not recorded."}
+{"id":"FT-ULT-FR-06","kind":"requirement","text":"Record each two-player Ultimate win or draw exactly once through the existing match-result and ledger path; combine plays, wins, draws, losses, blown-up, and survived totals with Classic results for the same aliases. Abandoned and solo matches are not recorded."}
 ```
 
 ```forge-requirement

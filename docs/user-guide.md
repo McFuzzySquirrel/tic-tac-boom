@@ -2,7 +2,7 @@
 
 ## Who This Is For
 
-This guide is for two people sharing one browser, plus anyone carrying the local leaderboard to another device.
+This guide is for solo players, two people sharing one browser, and anyone carrying the local leaderboard to another device.
 
 ## Before You Begin
 
@@ -10,15 +10,23 @@ Open the live app or a locally served copy. The app requires a current browser w
 
 ## Choose a Mode and Start
 
-1. Enter a 1-16 character alias for X and another for O.
-2. Choose **Classic** or **Ultimate**.
-3. Select **Start match**.
+1. Choose **Two players** or **Play solo**.
+2. Enter one 1-16 character alias for solo play, or a distinct alias for each player.
+3. Choose **Classic** or **Ultimate**.
+4. In solo setup, choose whether you or the computer starts.
+5. Select **Start match** or **Start solo game**.
 
-Aliases may use letters, numbers, spaces, hyphens, and underscores. Remembered aliases prefill the start screen after the first match.
+Aliases may use letters, numbers, spaces, hyphens, and underscores. Remembered two-player aliases prefill the start screen after a two-player match.
+
+## Solo Workflow
+
+Choose **Play solo**, enter your alias, and select who starts. You are X if you start; otherwise the computer is X and you play O. The built-in computer uses a deterministic tactical strategy and works offline in either game mode. It respects the existing bomb sequence and only plays after a bomb resolves.
+
+Solo matches do not update the leaderboard or change the aliases remembered for two-player matches. Rematch keeps the same opponent and starting player.
 
 ## Classic Workflow
 
-X makes the first placement. Players then alternate. The first placement is always bomb-free. Before each later turn, the app may roll a bomb with a 25% chance:
+X makes the first placement. Players then alternate, or the computer responds on its turns in solo mode. The first placement is always bomb-free. Before each later turn, the app may roll a bomb with a 25% chance:
 
 - **Hit:** the telegraphed square loses the existing mark and returns it to empty.
 - **Fizzle:** the telegraphed square has no mark and is unchanged.
@@ -27,9 +35,9 @@ Placement is blocked while the bomb sequence is pending. A placement completing 
 
 ## Ultimate Workflow
 
-Ultimate play uses nine nested boards. X chooses any open mini-board for the opening move.
+Ultimate play uses nine nested boards. X chooses any open mini-board for the opening move; in solo play, the computer makes that choice when it starts.
 
-- Both players take turns on that mini-board until it is won or filled.
+- Players take turns on that mini-board until it is won or filled; in solo play, the computer takes its own turns.
 - Once it closes, the next player chooses any remaining open mini-board.
 - Winning three mini-boards in a row, column, or diagonal wins the match.
 - The match is a draw when all mini-boards are closed without a macro-board win.
@@ -46,7 +54,7 @@ The same sound, motion, and keyboard behavior are used in both modes.
 
 Open the leaderboard from the start or completed-match screen. Each alias shows rank, plays, wins, draws, losses, marks blown up, bombs survived, and win rate.
 
-Winning or drawing a match records the result once. Ultimate and Classic matches contribute to the same alias totals. An abandoned match is not recorded.
+Winning or drawing a two-player match records the result once. Ultimate and Classic matches contribute to the same alias totals. Solo and abandoned matches are not recorded.
 
 Use **Delete** for one named alias or **Reset leaderboard** to clear every record and remembered alias slot. Both actions require confirmation. Reset does not change the mute setting.
 

@@ -1,10 +1,11 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
 import type { AudioEngine } from "../audio/audio";
 import type { MatchResult } from "../game/match";
 import type { Rng } from "../game/rng";
+import type { SoloMatchOptions } from "./StartScreen";
 import UltimateMatchScreen from "./UltimateMatchScreen";
 
 const noBomb: Rng = () => 0.9;
@@ -33,6 +34,8 @@ function renderUltimate(options: {
   rng?: Rng;
   bombLockMs?: number;
   onMatchFinished?: (result: MatchResult) => void;
+  solo?: SoloMatchOptions;
+  computerDelayMs?: number;
   user?: ReturnType<typeof userEvent.setup>;
 } = {}) {
   const user = options.user ?? userEvent.setup();
@@ -43,12 +46,14 @@ function renderUltimate(options: {
     <UltimateMatchScreen
       aliasX="Alice"
       aliasO="Bob"
+      solo={options.solo}
       onQuit={onQuit}
       onChangePlayers={onChangePlayers}
       onMatchFinished={onMatchFinished}
       rng={options.rng ?? noBomb}
       audioEngine={mockAudioEngine()}
       bombLockMs={options.bombLockMs}
+      computerDelayMs={options.computerDelayMs}
     />,
   );
   return { user, onQuit, onChangePlayers, onMatchFinished };
@@ -108,5 +113,72 @@ describe("UltimateMatchScreen", () => {
       timeout: 2000,
     });
     expect(screen.getByRole("button", { name: "Mini-board 1, open" }).textContent).toContain("X");
+  });
+
+  it("chooses a legal board and opening move when the computer starts", async () => {
+    renderUltimate({
+      solo: { humanMark: "O" },
+      computerDelayMs: 0,
+    });
+
+    expect(screen.getByRole("status").textContent).toContain("Computer (X) is thinking.");
+    await waitFor(() => {
+      expect(screen.getAllByRole("button", { name: /, X$/ })).toHaveLength(1);
+    });
+    expect(screen.getByRole("status").textContent).toContain(
+      "Bob (O), your turn on mini-board 1.",
+    );
+    expect(miniBoardChoice(1).disabled).toBe(true);
+  });
+
+  it("waits for a selected-board bomb burst before the computer places", async () => {
+    const { user } = renderUltimate({
+      solo: { humanMark: "X" },
+      rng: sequenceRng([0, 0.5]),
+      bombLockMs: 10,
+      computerDelayMs: 0,
+    });
+
+    await user.click(miniBoardChoice(1));
+    await user.click(screen.getByRole("button", { name: "Square 5, empty" }));
+    expect(screen.getByRole("status").textContent).toMatch(
+      /bomb incoming on mini-board 1, square 5/i,
+    );
+    await waitFor(() =>
+      expect(screen.getByRole("status").textContent).toMatch(
+        /please wait for the burst to settle/i,
+      ),
+    );
+    expect(screen.queryAllByRole("button", { name: /, O$/ })).toHaveLength(0);
+
+    await waitFor(() => {
+      expect(screen.getAllByRole("button", { name: /, O$/ })).toHaveLength(1);
+    });
+  });
+
+  it("cancels a scheduled computer move when the match is quit", async () => {
+    vi.useFakeTimers();
+    try {
+      const { onQuit } = renderUltimate({
+        solo: { humanMark: "X" },
+        computerDelayMs: 100,
+      });
+
+      fireEvent.click(miniBoardChoice(1));
+      fireEvent.click(screen.getByRole("button", { name: "Square 5, empty" }));
+      expect(screen.getByRole("status").textContent).toContain(
+        "Computer (O) is thinking.",
+      );
+      fireEvent.click(screen.getByRole("button", { name: "Quit match" }));
+      fireEvent.click(screen.getByRole("button", { name: /^Quit$/ }));
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(100);
+      });
+
+      expect(onQuit).toHaveBeenCalledTimes(1);
+      expect(screen.queryAllByRole("button", { name: /, O$/ })).toHaveLength(0);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

@@ -1,20 +1,21 @@
 {
   "version": "1.0",
-  "generatedAt": "2026-12-10T20:20:39.273Z",
+  "generatedAt": "2026-12-11T06:20:24.892Z",
   "granularity": "fine",
   "sourceLayout": "features",
-  "repoRoot": "/home/mcsquirrel/projects/personal/copilot-worktrees/tic-tac-boom/mcfuzzysquirrel-musical-succotash",
+  "repoRoot": "/workspaces/tic-tac-boom/McFuzzySquirrel/tic-tac-boom",
   "harnessRoot": ".agents",
-  "prdPath": "/home/mcsquirrel/projects/personal/copilot-worktrees/tic-tac-boom/mcfuzzysquirrel-musical-succotash/docs/PRD.md",
-  "visionPath": "/home/mcsquirrel/projects/personal/copilot-worktrees/tic-tac-boom/mcfuzzysquirrel-musical-succotash/docs/PRD.md",
+  "prdPath": "/workspaces/tic-tac-boom/McFuzzySquirrel/tic-tac-boom/docs/PRD.md",
+  "visionPath": "/workspaces/tic-tac-boom/McFuzzySquirrel/tic-tac-boom/docs/PRD.md",
   "featureOrder": [
     "Gameplay Core",
     "Leaderboard",
     "Presentation",
-    "Ultimate Tic Tac Boom"
+    "Ultimate Tic Tac Boom",
+    "Solo Play"
   ],
-  "progressPath": "/home/mcsquirrel/projects/personal/copilot-worktrees/tic-tac-boom/mcfuzzysquirrel-musical-succotash/docs/PROGRESS.md",
-  "auditPath": "/home/mcsquirrel/projects/personal/copilot-worktrees/tic-tac-boom/mcfuzzysquirrel-musical-succotash/docs/EXECUTION-AUDIT.jsonl",
+  "progressPath": "/workspaces/tic-tac-boom/McFuzzySquirrel/tic-tac-boom/docs/PROGRESS.md",
+  "auditPath": "/workspaces/tic-tac-boom/McFuzzySquirrel/tic-tac-boom/docs/EXECUTION-AUDIT.jsonl",
   "validationCommands": [],
   "approvalGates": {
     "preflight": true,
@@ -236,7 +237,7 @@
               "GAME-FR-02: Detect a win on any of the eight rows, columns and diagonals, and a draw when all nine squares hold marks with no line. Evaluate after every placement, end the match at once, and accept no further placement or bomb for that match.",
               "GAME-FR-03: At the start of every turn after the match's first placement, roll exactly once for a bomb with probability 0.25 taken from a single exported constant. The first placement of a match is always bomb-free.",
               "GAME-FR-05: Order each turn as roll, bomb resolution, placement, win/draw check. Fix the bomb target and outcome at roll time, apply the removal only when resolution is committed, and reject placements while a bomb is pending. A completed line is checked before the next turn's roll, so no bomb can undo a win.",
-              "GAME-FR-07: Record a match exactly once, only when it ends in a win or draw, applying the per-alias aggregates defined by LB-FR-07. Abandoned matches produce no record. A storage failure must never block play; show a dismissible notice that records are not being saved."
+              "GAME-FR-07: Record a two-player match exactly once, only when it ends in a win or draw, applying the per-alias aggregates defined by LB-FR-07. Abandoned matches and solo matches produce no record. A storage failure must never block play; show a dismissible notice that records are not being saved."
             ],
             "acceptanceCriteria": [
               "With a forced 1.0 RNG the first turn produces no bomb and the second turn does; with 0.0 no quarter-probability roll ever detonates",
@@ -293,7 +294,7 @@
             "version": 1,
             "kind": "implementation",
             "requirements": [
-              "GAME-FR-06: Require two aliases before a match: 1-16 characters after trimming, limited to Unicode letters, digits, space, hyphen and underscore, distinct when compared case-insensitively. Remember the last alias used in each mark slot, prefill them next time, and allow editing or swapping them on the start screen. Rematch reuses both aliases with a fresh board and X starting.",
+              "GAME-FR-06: For two-player matches require two aliases: 1-16 characters after trimming, limited to Unicode letters, digits, space, hyphen and underscore, distinct when compared case-insensitively. Remember the last alias used in each mark slot, prefill them next time, and allow editing or swapping them on the start screen. Rematch reuses both aliases with a fresh board and X starting. Solo setup follows the Solo Play feature.",
               "GAME-FR-08: Show both aliases with their marks at all times during a match, highlight the active player, and announce the active alias and mark through a polite live region on every turn change.",
               "PRD-ACC-01: A full match, including alias entry, placement, bomb resolution, quit confirmation and rematch, is completable using only the keyboard.",
               "PRD-ACC-02: Every interactive control shows a visible focus indicator and follows a logical focus order; the board uses roving focus with arrow keys and Enter or Space to place.",
@@ -357,8 +358,8 @@
             "version": 1,
             "kind": "implementation",
             "requirements": [
-              "GAME-FR-07: Record a match exactly once, only when it ends in a win or draw, applying the per-alias aggregates defined by LB-FR-07. Abandoned matches produce no record. A storage failure must never block play; show a dismissible notice that records are not being saved.",
-              "GAME-FR-06: Require two aliases before a match: 1-16 characters after trimming, limited to Unicode letters, digits, space, hyphen and underscore, distinct when compared case-insensitively. Remember the last alias used in each mark slot, prefill them next time, and allow editing or swapping them on the start screen. Rematch reuses both aliases with a fresh board and X starting.",
+              "GAME-FR-07: Record a two-player match exactly once, only when it ends in a win or draw, applying the per-alias aggregates defined by LB-FR-07. Abandoned matches and solo matches produce no record. A storage failure must never block play; show a dismissible notice that records are not being saved.",
+              "GAME-FR-06: For two-player matches require two aliases: 1-16 characters after trimming, limited to Unicode letters, digits, space, hyphen and underscore, distinct when compared case-insensitively. Remember the last alias used in each mark slot, prefill them next time, and allow editing or swapping them on the start screen. Rematch reuses both aliases with a fresh board and X starting. Solo setup follows the Solo Play feature.",
               "LB-FR-07: Define aggregation for a completed match: both aliases gain one play; the winner gains a win and the loser a loss, or both gain a draw; each removed own mark adds one blownUp to its owner and one bombsSurvived to the opponent; each fizzle adds one bombsSurvived to both. No other counter changes.",
               "LB-FR-09: Persist the ledger across reloads in this browser and keep no per-match history. Unreadable stored data, a missing aliases array or an unsupported stored schemaVersion starts an empty ledger with a non-blocking notice rather than an error.",
               "PRD-SEC-01: Collect no personal data beyond the aliases a player types; store them only in this browser's local storage; transmit nothing off the device. Export happens only when the player asks."
@@ -437,7 +438,7 @@
             "kind": "implementation",
             "requirements": [
               "GAME-FR-05: Order each turn as roll, bomb resolution, placement, win/draw check. Fix the bomb target and outcome at roll time, apply the removal only when resolution is committed, and reject placements while a bomb is pending. A completed line is checked before the next turn's roll, so no bomb can undo a win.",
-              "GAME-FR-07: Record a match exactly once, only when it ends in a win or draw, applying the per-alias aggregates defined by LB-FR-07. Abandoned matches produce no record. A storage failure must never block play; show a dismissible notice that records are not being saved.",
+              "GAME-FR-07: Record a two-player match exactly once, only when it ends in a win or draw, applying the per-alias aggregates defined by LB-FR-07. Abandoned matches and solo matches produce no record. A storage failure must never block play; show a dismissible notice that records are not being saved.",
               "PRD-ACC-01: A full match, including alias entry, placement, bomb resolution, quit confirmation and rematch, is completable using only the keyboard."
             ],
             "acceptanceCriteria": [
@@ -1292,7 +1293,7 @@
             "version": 1,
             "kind": "implementation",
             "requirements": [
-              "FT-ULT-FR-02: Represent Ultimate play as nine mini-boards, each using the existing 3×3 mark rules. X starts and may choose any open mini-board and empty cell. After a placement in local cell 0–8, the next player is routed to mini-board 0–8 at that same index if it is open; otherwise the next player may choose any open mini-board.",
+              "FT-ULT-FR-02: Represent Ultimate play as nine mini-boards, each using the existing 3×3 mark rules. X starts and may choose any open mini-board. Both players continue on that board until it is won or drawn, then the next player chooses any open mini-board.",
               "FT-ULT-FR-03: Claim a mini-board as soon as one mark completes a row, column, or diagonal in it; close a full mini-board with no winner as neutral. End the match immediately when a mark claims three mini-boards in a row, column, or diagonal. If every mini-board is closed without a macro-board winner, end in a draw."
             ],
             "acceptanceCriteria": [
@@ -1380,9 +1381,9 @@
             "version": 1,
             "kind": "implementation",
             "requirements": [
-              "FT-ULT-FR-04: Keep a claimed or neutral mini-board closed and immune to bombs. A turn with a forced open mini-board starts there; when the route points to a closed mini-board, require the player to choose an open mini-board before that turn's bomb roll.",
+              "FT-ULT-FR-04: Keep a claimed or neutral mini-board closed and immune to bombs. After a mini-board closes, require the next player to choose an open mini-board before that turn's bomb roll.",
               "FT-ULT-FR-05: Keep the first placement bomb-free. At the start of every later turn, roll once with the existing 0.25 constant. The bomb targets one of the nine local cells in the turn's selected open mini-board, including empty cells; resolve a hit or fizzle before that player places. Use the existing injected RNG and reject further actions after the match ends.",
-              "FT-ULT-FR-06: Record each Ultimate win or draw exactly once through the existing match-result and ledger path; combine plays, wins, draws, losses, blown-up, and survived totals with Classic results for the same aliases. Abandoned matches are not recorded."
+              "FT-ULT-FR-06: Record each two-player Ultimate win or draw exactly once through the existing match-result and ledger path; combine plays, wins, draws, losses, blown-up, and survived totals with Classic results for the same aliases. Abandoned and solo matches are not recorded."
             ],
             "acceptanceCriteria": [
               "The opening placement never rolls; each later turn rolls exactly once after any required free-choice board selection",
@@ -1449,7 +1450,7 @@
             "kind": "implementation",
             "requirements": [
               "FT-ULT-FR-01: Offer Classic and Ultimate on the start screen, default to Classic, and pass the selected mode with the existing validated aliases into a match. Rematches stay in the same mode; changing players returns to the mode selector with aliases prefilled.",
-              "FT-ULT-FR-06: Record each Ultimate win or draw exactly once through the existing match-result and ledger path; combine plays, wins, draws, losses, blown-up, and survived totals with Classic results for the same aliases. Abandoned matches are not recorded.",
+              "FT-ULT-FR-06: Record each two-player Ultimate win or draw exactly once through the existing match-result and ledger path; combine plays, wins, draws, losses, blown-up, and survived totals with Classic results for the same aliases. Abandoned and solo matches are not recorded.",
               "FT-ULT-FR-07: Keep the Ultimate match keyboard-completable with visible focus and polite status announcements for the active player, required or selectable mini-board, bomb, and result. Keep interactive targets at least 44 by 44 CSS pixels where the phone layout permits, and retain visible bomb/fizzle labels with reduced motion and sound off.",
               "FT-ULT-FR-08: Use the existing bomb sequence and synthesized cues without adding external assets, network requests, or runtime dependencies; presentation must not change engine outcomes or bomb timing.",
               "PRD-ACC-01: A full match, including alias entry, placement, bomb resolution, quit confirmation and rematch, is completable using only the keyboard.",
@@ -1539,8 +1540,8 @@
             "kind": "implementation",
             "requirements": [
               "FT-ULT-FR-01: Offer Classic and Ultimate on the start screen, default to Classic, and pass the selected mode with the existing validated aliases into a match. Rematches stay in the same mode; changing players returns to the mode selector with aliases prefilled.",
-              "FT-ULT-FR-02: Represent Ultimate play as nine mini-boards, each using the existing 3×3 mark rules. X starts and may choose any open mini-board and empty cell. After a placement in local cell 0–8, the next player is routed to mini-board 0–8 at that same index if it is open; otherwise the next player may choose any open mini-board.",
-              "FT-ULT-FR-04: Keep a claimed or neutral mini-board closed and immune to bombs. A turn with a forced open mini-board starts there; when the route points to a closed mini-board, require the player to choose an open mini-board before that turn's bomb roll.",
+              "FT-ULT-FR-02: Represent Ultimate play as nine mini-boards, each using the existing 3×3 mark rules. X starts and may choose any open mini-board. Both players continue on that board until it is won or drawn, then the next player chooses any open mini-board.",
+              "FT-ULT-FR-04: Keep a claimed or neutral mini-board closed and immune to bombs. After a mini-board closes, require the next player to choose an open mini-board before that turn's bomb roll.",
               "FT-ULT-FR-05: Keep the first placement bomb-free. At the start of every later turn, roll once with the existing 0.25 constant. The bomb targets one of the nine local cells in the turn's selected open mini-board, including empty cells; resolve a hit or fizzle before that player places. Use the existing injected RNG and reject further actions after the match ends.",
               "FT-ULT-FR-07: Keep the Ultimate match keyboard-completable with visible focus and polite status announcements for the active player, required or selectable mini-board, bomb, and result. Keep interactive targets at least 44 by 44 CSS pixels where the phone layout permits, and retain visible bomb/fizzle labels with reduced motion and sound off."
             ],
@@ -1577,11 +1578,253 @@
           ]
         }
       ]
+    },
+    {
+      "id": "SOLO-PLAY-1",
+      "title": "Phase 1: Computer Strategy",
+      "feature": "Solo Play",
+      "description": "```forge-task {   \"id\": \"SOLO-1\",",
+      "ownerAgents": [
+        "game-engineer"
+      ],
+      "dependencies": [
+        "GAMEPLAY-CORE-3",
+        "PRESENTATION-3",
+        "ULTIMATE-TIC-TAC-BOOM-3"
+      ],
+      "approvalRequired": true,
+      "completionPolicy": "strict",
+      "requiredOutputs": [
+        "src/game/computer.ts",
+        "src/game/computer.test.ts"
+      ],
+      "validationCommands": [],
+      "tasks": [
+        {
+          "id": "SOLO-1",
+          "title": "Implement computer move decisions",
+          "description": "Implement pure bounded computer move selection for Classic and Ultimate. Choose legal moves, prioritize immediate wins and blocks, respect selected or freely chosen Ultimate mini-boards, and do not consume the match bomb RNG. Do not change match rules, UI, or storage.",
+          "ownerAgent": "game-engineer",
+          "dependencies": [
+            "ULT-2"
+          ],
+          "required": true,
+          "expectedOutputs": [
+            "src/game/computer.ts",
+            "src/game/computer.test.ts"
+          ],
+          "validationCommands": [
+            "npm test -- src/game/computer.test.ts",
+            "npm run typecheck"
+          ],
+          "contract": {
+            "version": 1,
+            "kind": "implementation",
+            "requirements": [
+              "SOLO-FR-02: Use one reasonably challenging local computer level that chooses only legal moves, prioritizes immediate wins and blocks, and respects Ultimate's selected mini-board and macro-board rules. Do not consume the match bomb RNG to choose moves."
+            ],
+            "acceptanceCriteria": [
+              "Unit tests cover legal moves, immediate wins and blocks for both marks and Ultimate legal board choice",
+              "Selection does not mutate input or consume the match bomb RNG"
+            ],
+            "constraints": [
+              "Keep decision work bounded and independent of React, timers and storage"
+            ],
+            "references": [
+              "docs/features/ultimate-tic-tac-boom.md#FT-ULT-FR-02",
+              "docs/features/gameplay-core.md#GAME-FR-05",
+              "docs/features/solo-play.md#SOLO-FR-02"
+            ]
+          },
+          "requiredCapabilities": [
+            "repository-tools"
+          ],
+          "approvalRequired": false,
+          "sourceLines": [],
+          "produces": "work.solo-1",
+          "inputs": [
+            "work.ult-2",
+            "work.game-6",
+            "work.fx-5",
+            "work.fx-review",
+            "work.ult-4"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SOLO-PLAY-2",
+      "title": "Phase 2: Solo Integration",
+      "feature": "Solo Play",
+      "description": "```forge-task {   \"id\": \"SOLO-2\",",
+      "ownerAgents": [
+        "ui-engineer"
+      ],
+      "dependencies": [
+        "SOLO-PLAY-1"
+      ],
+      "approvalRequired": true,
+      "completionPolicy": "strict",
+      "requiredOutputs": [
+        "src/App.tsx",
+        "src/App.test.tsx",
+        "src/ui/StartScreen.tsx",
+        "src/ui/StartScreen.test.tsx",
+        "src/ui/MatchScreen.tsx",
+        "src/ui/MatchScreen.test.tsx",
+        "src/ui/UltimateMatchScreen.tsx",
+        "src/ui/UltimateMatchScreen.test.tsx",
+        "src/ui/ui.css"
+      ],
+      "validationCommands": [],
+      "tasks": [
+        {
+          "id": "SOLO-2",
+          "title": "Integrate solo setup and turns",
+          "description": "Add accessible solo setup and computer turn orchestration to Classic and Ultimate via App and the existing state machines. Preserve two-player defaults, bomb sequencing, quit, rematch, audio and reduced motion. Do not record solo results or modify remembered two-player slots.",
+          "ownerAgent": "ui-engineer",
+          "dependencies": [
+            "SOLO-1",
+            "ULT-3"
+          ],
+          "required": true,
+          "expectedOutputs": [
+            "src/App.tsx",
+            "src/App.test.tsx",
+            "src/ui/StartScreen.tsx",
+            "src/ui/StartScreen.test.tsx",
+            "src/ui/MatchScreen.tsx",
+            "src/ui/MatchScreen.test.tsx",
+            "src/ui/UltimateMatchScreen.tsx",
+            "src/ui/UltimateMatchScreen.test.tsx",
+            "src/ui/ui.css"
+          ],
+          "validationCommands": [
+            "npm test -- src/App.test.tsx src/ui/StartScreen.test.tsx src/ui/MatchScreen.test.tsx src/ui/UltimateMatchScreen.test.tsx",
+            "npm run typecheck"
+          ],
+          "contract": {
+            "version": 1,
+            "kind": "implementation",
+            "requirements": [
+              "SOLO-FR-01: Offer solo and two-player setup in Classic and Ultimate, preserving two-player as the default. Solo accepts one valid human alias and lets the player choose whether the human or computer is X and starts; identify the computer distinctly.",
+              "SOLO-FR-03: Run computer turns through existing match rules: choose an open Ultimate mini-board before its bomb roll when required, then choose a placement after the bomb resolves and its presentation finishes. Prevent human board actions during computer turns.",
+              "SOLO-FR-04: Do not record solo matches or modify remembered two-player alias slots. Rematches retain the mode, opponent and starting player; quitting or changing players cancels pending computer actions.",
+              "SOLO-FR-05: Keep computer turns and results visible and politely announced, with keyboard access, mute and reduced-motion behavior preserved. Existing two-player journeys remain unchanged.",
+              "PRD-ACC-01: A full match, including alias entry, placement, bomb resolution, quit confirmation and rematch, is completable using only the keyboard.",
+              "PRD-ACC-02: Every interactive control shows a visible focus indicator and follows a logical focus order; the board uses roving focus with arrow keys and Enter or Space to place.",
+              "PRD-ACC-06: Honour prefers-reduced-motion: disable screen shake, particle bursts and scaling celebrations, cap transitions at 150ms, and shorten the bomb telegraph to 250ms without removing the target highlight."
+            ],
+            "acceptanceCriteria": [
+              "App tests exercise both starting choices and prove solo results and aliases do not change stored two-player records",
+              "Both match screen tests cover computer moves after bomb sequence completion, input locking, cancellation and rematch",
+              "Existing two-player setup and match tests remain passing"
+            ],
+            "constraints": [
+              "Keep X as the first mark and retain the existing bomb timing and result contract",
+              "Add no storage schema or runtime dependency"
+            ],
+            "references": [
+              "docs/features/gameplay-core.md#GAME-FR-06",
+              "docs/features/gameplay-core.md#GAME-FR-07",
+              "docs/features/solo-play.md#SOLO-FR-01",
+              "docs/features/solo-play.md#SOLO-FR-03",
+              "docs/features/solo-play.md#SOLO-FR-04",
+              "docs/features/solo-play.md#SOLO-FR-05",
+              "docs/PRD.md#PRD-ACC-01",
+              "docs/PRD.md#PRD-ACC-02",
+              "docs/PRD.md#PRD-ACC-06"
+            ]
+          },
+          "requiredCapabilities": [
+            "repository-tools"
+          ],
+          "approvalRequired": false,
+          "sourceLines": [],
+          "produces": "work.solo-2",
+          "inputs": [
+            "work.solo-1",
+            "work.ult-3"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SOLO-PLAY-3",
+      "title": "Phase 3: Journey and Documentation",
+      "feature": "Solo Play",
+      "description": "```forge-task {   \"id\": \"SOLO-3\",",
+      "ownerAgents": [
+        "qa-engineer"
+      ],
+      "dependencies": [
+        "SOLO-PLAY-2"
+      ],
+      "approvalRequired": true,
+      "completionPolicy": "strict",
+      "requiredOutputs": [
+        "tests/solo.spec.ts",
+        "README.md"
+      ],
+      "validationCommands": [],
+      "tasks": [
+        {
+          "id": "SOLO-3",
+          "title": "Verify and document solo journeys",
+          "description": "Add deterministic browser journeys through solo Classic and Ultimate, including both starting choices, and document solo setup and leaderboard exclusion. Check that the existing two-player path remains reachable.",
+          "ownerAgent": "qa-engineer",
+          "dependencies": [
+            "SOLO-2"
+          ],
+          "required": true,
+          "expectedOutputs": [
+            "tests/solo.spec.ts",
+            "README.md"
+          ],
+          "validationCommands": [
+            "npm run test:e2e -- tests/solo.spec.ts"
+          ],
+          "contract": {
+            "version": 1,
+            "kind": "implementation",
+            "requirements": [
+              "SOLO-FR-01: Offer solo and two-player setup in Classic and Ultimate, preserving two-player as the default. Solo accepts one valid human alias and lets the player choose whether the human or computer is X and starts; identify the computer distinctly.",
+              "SOLO-FR-03: Run computer turns through existing match rules: choose an open Ultimate mini-board before its bomb roll when required, then choose a placement after the bomb resolves and its presentation finishes. Prevent human board actions during computer turns.",
+              "SOLO-FR-04: Do not record solo matches or modify remembered two-player alias slots. Rematches retain the mode, opponent and starting player; quitting or changing players cancels pending computer actions.",
+              "SOLO-FR-05: Keep computer turns and results visible and politely announced, with keyboard access, mute and reduced-motion behavior preserved. Existing two-player journeys remain unchanged."
+            ],
+            "acceptanceCriteria": [
+              "Playwright runs non-skipped journeys for both modes and starting choices using the UI and deterministic timing",
+              "README explains solo setup and that solo results are not recorded",
+              "The two-player start path remains available"
+            ],
+            "constraints": [
+              "Use seeded bombs and fake clock; do not write local storage directly"
+            ],
+            "references": [
+              "docs/features/gameplay-core.md#6. Testing Strategy",
+              "docs/features/solo-play.md#SOLO-FR-01",
+              "docs/features/solo-play.md#SOLO-FR-03",
+              "docs/features/solo-play.md#SOLO-FR-04",
+              "docs/features/solo-play.md#SOLO-FR-05"
+            ]
+          },
+          "requiredCapabilities": [
+            "repository-tools"
+          ],
+          "approvalRequired": false,
+          "sourceLines": [],
+          "produces": "work.solo-3",
+          "inputs": [
+            "work.solo-2"
+          ]
+        }
+      ]
     }
   ],
   "warnings": [
-    "Manifest reconciliation: 4 new task(s) start pending.",
-    "Manifest reconciliation: 1 existing task(s) changed; review their preserved state before running.",
+    "Manifest reconciliation: 3 new task(s) start pending.",
+    "Manifest reconciliation: 9 existing task(s) changed; review their preserved state before running.",
     "Team validation: file 'src/App.tsx' is owned by multiple agents (ui-engineer, data-engineer, presentation-engineer).",
     "Team validation: file 'src/ui/StartScreen.tsx' is owned by multiple agents (ui-engineer, presentation-engineer).",
     "Team validation: file 'src/ui/MatchScreen.tsx' is owned by multiple agents (ui-engineer, presentation-engineer).",
@@ -1589,7 +1832,7 @@
     "Team validation: file 'src/ui/LeaderboardScreen.tsx' is owned by multiple agents (ui-engineer, presentation-engineer)."
   ],
   "reconciliation": {
-    "previousGeneratedAt": "2026-12-08T22:28:54.814Z",
+    "previousGeneratedAt": "2026-12-10T20:20:39.273Z",
     "preservedTaskIds": [
       "GAME-1",
       "GAME-2",
@@ -1607,18 +1850,29 @@
       "FX-3",
       "FX-4",
       "FX-5",
-      "FX-REVIEW"
-    ],
-    "newTaskIds": [
+      "FX-REVIEW",
       "ULT-1",
       "ULT-2",
       "ULT-3",
       "ULT-4"
     ],
+    "newTaskIds": [
+      "SOLO-1",
+      "SOLO-2",
+      "SOLO-3"
+    ],
     "removedTaskIds": [],
     "changedTaskIds": [
-      "FX-REVIEW"
+      "GAME-3",
+      "GAME-4",
+      "GAME-5",
+      "GAME-6",
+      "FX-REVIEW",
+      "ULT-1",
+      "ULT-2",
+      "ULT-3",
+      "ULT-4"
     ]
   },
-  "responsibilityMatrixPath": "/home/mcsquirrel/projects/personal/copilot-worktrees/tic-tac-boom/mcfuzzysquirrel-musical-succotash/docs/agent-responsibility-matrix.md"
+  "responsibilityMatrixPath": "/workspaces/tic-tac-boom/McFuzzySquirrel/tic-tac-boom/docs/agent-responsibility-matrix.md"
 }

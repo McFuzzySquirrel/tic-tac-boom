@@ -1,12 +1,4 @@
 # Next actions
 
-Build complete: 17/17 tasks, 9/9 phases, human review approved.
-
-Run locally: `npm run dev`
-Production build: `npm run build` then `npm run preview`
-Full verification: `npm test && npm run typecheck && npm run build && npm run test:e2e`
-
-Optional follow-ups:
-- Add a feature: `/forge-build-feature-prd`
-- Audit project skills: `/forge-skill-review`
-- Retire the Forge lifecycle: `forge-launcher retire --repo .`
+Next: reconcile `docs/WORKFLOW-STATE.json` and `docs/PROGRESS.md` with the locally verified Ultimate and solo-play task outputs, preserving the recorded Copilot API/DNS failure history.
+Then: resume the MyForge workflow only when its configured runner can reach the Copilot API.
