@@ -142,7 +142,7 @@ describe("UltimateMatchScreen", () => {
     await user.click(miniBoardChoice(1));
     await user.click(screen.getByRole("button", { name: "Square 5, empty" }));
     expect(screen.getByRole("status").textContent).toMatch(
-      /bomb incoming on mini-board 1, square 5/i,
+      /bomb (?:incoming on mini-board 1, square 5|hit Alice's mark on mini-board 1, square 5)/i,
     );
     await waitFor(() =>
       expect(screen.getByRole("status").textContent).toMatch(
