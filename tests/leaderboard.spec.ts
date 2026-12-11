@@ -165,7 +165,18 @@ async function settlePendingBomb(page: Page): Promise<void> {
   if (!text.includes("The board is locked.")) {
     return;
   }
-  await page.clock.runFor(2_000);
+  const sequence = page.locator("[data-bomb-phase]");
+  await expect(sequence).toHaveAttribute("data-bomb-phase", "fuse");
+  const outcome = await sequence.getAttribute("data-bomb-outcome");
+  await page.clock.runFor(899);
+  await expect(sequence).toHaveAttribute("data-bomb-phase", "fuse");
+  await page.clock.runFor(1);
+  await expect(sequence).toHaveAttribute(
+    "data-bomb-phase",
+    outcome === "fizzle" ? "fizzle" : "burst",
+  );
+  await page.clock.runFor(400);
+  await expect(sequence).toHaveAttribute("data-bomb-phase", "idle");
   await expect(liveStatus(page)).not.toContainText("The board is locked.");
   await expect(board(page)).not.toHaveAttribute("data-disabled", "true");
 }

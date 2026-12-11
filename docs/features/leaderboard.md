@@ -18,7 +18,7 @@
 
 **Feature Name:** Leaderboard
 **ID Prefix:** LB
-**Summary:** The visible record of every finished match: a ranked view per alias, deletion and reset controls, and a versioned JSON file that can be exported and later imported to replace the board.
+**Summary:** The visible record of every finished two-player match: a ranked view per alias, deletion and reset controls, and a versioned JSON file that can be exported and later imported to replace the board. Solo matches are not recorded.
 **Dependencies:** Gameplay Core
 **Priority:** Must
 

@@ -14,6 +14,7 @@ import {
 } from "../audio/audio";
 import { WINNING_LINES, canPlace, type Mark } from "../game/board";
 import type { BombEvent } from "../game/bomb";
+import { chooseComputerMove } from "../game/computer";
 import {
   type MatchResult,
   type MatchState,
@@ -29,6 +30,7 @@ import Board, { useReducedMotion } from "./Board";
 import BombSequence, { BOMB_FUSE_MS } from "./BombSequence";
 import { Mark as MarkVisual } from "./Mark";
 import MuteToggle from "./MuteToggle";
+import type { SoloMatchOptions } from "./StartScreen";
 import "../styles/motion.css";
 
 /**
@@ -37,10 +39,12 @@ import "../styles/motion.css";
  * under reduced motion.
  */
 export const DEFAULT_BOMB_LOCK_MS = BOMB_FUSE_MS;
+export const DEFAULT_COMPUTER_DELAY_MS = 350;
 
 export interface MatchScreenProps {
   aliasX: string;
   aliasO: string;
+  solo?: SoloMatchOptions | undefined;
   /** Leave the match without a result; the caller returns to the start screen. */
   onQuit: () => void;
   /** Return to the start screen with the current aliases prefilled. */
@@ -53,6 +57,8 @@ export interface MatchScreenProps {
   rng?: Rng | undefined;
   /** Injected in tests; production uses the shared synthesized engine. */
   audioEngine?: AudioEngine | undefined;
+  /** Test-only delay override for scheduled computer turns. */
+  computerDelayMs?: number | undefined;
   /**
    * Test-only fuse override. Production leaves this unset so the sequence uses
    * 900ms, or 250ms when reduced motion is requested.
@@ -129,6 +135,7 @@ function bombSentence(event: BombEvent, aliasX: string, aliasO: string): string 
 export default function MatchScreen({
   aliasX,
   aliasO,
+  solo,
   onQuit,
   onChangePlayers,
   onOpenLeaderboard,
@@ -136,6 +143,7 @@ export default function MatchScreen({
   rng,
   audioEngine,
   bombLockMs,
+  computerDelayMs,
 }: MatchScreenProps) {
   const [match, dispatch] = useReducer(matchReducer, undefined, () =>
     createMatch({ aliasX, aliasO, rng: rng ?? rngFromLocation() }),
@@ -162,6 +170,7 @@ export default function MatchScreen({
 
   const pendingBomb = match.phase === "awaiting-bomb" ? match.pendingBomb : null;
   const finished = match.phase === "finished";
+  const computerTurn = solo !== undefined && match.activeMark !== solo.humanMark;
   const winningLine =
     match.outcome === "X" || match.outcome === "O"
       ? findWinningLine(match.board, match.outcome)
@@ -271,6 +280,28 @@ export default function MatchScreen({
     }
   }, [match, onMatchFinished]);
 
+  useEffect(() => {
+    if (
+      !computerTurn ||
+      match.phase !== "awaiting-placement" ||
+      sequenceRun !== null
+    ) {
+      return;
+    }
+
+    const timer = window.setTimeout(() => {
+      dispatch({ type: "place", square: chooseComputerMove(match.board, match.activeMark) });
+    }, computerDelayMs ?? DEFAULT_COMPUTER_DELAY_MS);
+    return () => window.clearTimeout(timer);
+  }, [
+    computerDelayMs,
+    computerTurn,
+    match.activeMark,
+    match.board,
+    match.phase,
+    sequenceRun,
+  ]);
+
   // Move focus to the result when the match ends so keyboard play continues
   // from the end screen rather than an inert board.
   useEffect(() => {
@@ -308,6 +339,8 @@ export default function MatchScreen({
     status = `${bombSentence(sequenceRun.event, aliasX, aliasO)} ${activeAlias} (${
       match.activeMark
     }), please wait for the burst to settle.`;
+  } else if (computerTurn) {
+    status = `Computer (${match.activeMark}) is thinking.`;
   } else {
     const bombPrefix =
       lastDetonation === undefined
@@ -317,7 +350,11 @@ export default function MatchScreen({
   }
 
   function handlePlace(square: number): void {
-    if (match.phase !== "awaiting-placement" || !canPlace(match.board, square)) {
+    if (
+      computerTurn ||
+      match.phase !== "awaiting-placement" ||
+      !canPlace(match.board, square)
+    ) {
       return;
     }
     // The click/keypress is a gesture: unlock here so the blip is audible.
@@ -430,7 +467,7 @@ export default function MatchScreen({
           <Board
             board={match.board}
             activeMark={match.activeMark}
-            disabled={pendingBomb !== null || sequenceRun !== null || finished}
+            disabled={computerTurn || pendingBomb !== null || sequenceRun !== null || finished}
             onPlace={handlePlace}
             focusKey={boardFocusKey}
             winningLine={winningLine}

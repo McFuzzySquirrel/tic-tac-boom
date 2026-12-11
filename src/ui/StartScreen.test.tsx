@@ -96,6 +96,27 @@ describe("StartScreen alias validation", () => {
 
     expect(startButton.disabled).toBe(false);
   });
+
+  it("starts solo with one human alias and supports the computer starting first", async () => {
+    const onStart = vi.fn();
+    const user = userEvent.setup();
+    render(<StartScreen rememberedAliases={{ X: "Alice", O: "Bob" }} onStart={onStart} />);
+
+    await user.click(screen.getByRole("radio", { name: /play solo/i }));
+    expect(screen.getByLabelText("Your alias")).toBeTruthy();
+    expect(screen.queryByLabelText("Player 1 (X)")).toBeNull();
+    expect(screen.queryByLabelText("Player 2 (O)")).toBeNull();
+    expect(
+      (screen.getByRole("button", { name: "Start solo game" }) as HTMLButtonElement).disabled,
+    ).toBe(true);
+
+    await user.type(screen.getByLabelText("Your alias"), "Casey");
+    await user.click(screen.getByRole("radio", { name: /computer starts as x/i }));
+    await user.click(screen.getByRole("radio", { name: /ultimate/i }));
+    await user.click(screen.getByRole("button", { name: "Start solo game" }));
+
+    expect(onStart).toHaveBeenCalledWith("Computer", "Casey", "ultimate", { humanMark: "O" });
+  });
 });
 
 describe("StartScreen remembered aliases", () => {

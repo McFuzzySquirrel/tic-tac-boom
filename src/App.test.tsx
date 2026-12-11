@@ -1,6 +1,6 @@
 import { StrictMode } from "react";
 
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -101,6 +101,71 @@ describe("App", () => {
     );
     expect((screen.getByLabelText("Player 1 (X)") as HTMLInputElement).value).toBe("Alice");
     expect((screen.getByLabelText("Player 2 (O)") as HTMLInputElement).value).toBe("Bob");
+  });
+
+  it("keeps solo play out of remembered aliases and the leaderboard", async () => {
+    const storage = new MemoryStorage();
+    const store = createLedgerStore(storage);
+    store.saveSlots({ X: "Old X", O: "Old O" });
+    storage.writes = 0;
+    const onMatchFinished = vi.fn();
+    const user = userEvent.setup();
+
+    render(
+      <App
+        store={store}
+        onMatchFinished={onMatchFinished}
+        rng={() => 0.9}
+      />,
+    );
+
+    await user.click(screen.getByRole("radio", { name: /play solo/i }));
+    await user.type(screen.getByLabelText("Your alias"), "Casey");
+    await user.click(screen.getByRole("button", { name: "Start solo game" }));
+
+    expect(screen.getByRole("list", { name: "Players" }).textContent).toContain("Casey");
+    expect(screen.getByRole("list", { name: "Players" }).textContent).toContain("Computer");
+    expect(storage.writes).toBe(0);
+    expect(store.load().ledger.slots).toEqual({ X: "Old X", O: "Old O" });
+    expect(store.load().ledger.entries).toEqual([]);
+    expect(onMatchFinished).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole("button", { name: "Quit match" }));
+    await user.click(screen.getByRole("button", { name: "Quit" }));
+    expect((screen.getByLabelText("Player 1 (X)") as HTMLInputElement).value).toBe("Old X");
+    expect((screen.getByLabelText("Player 2 (O)") as HTMLInputElement).value).toBe("Old O");
+  });
+
+  it("does not record a completed solo match or replace remembered aliases", async () => {
+    const storage = new MemoryStorage();
+    const store = createLedgerStore(storage);
+    store.saveSlots({ X: "Old X", O: "Old O" });
+    storage.writes = 0;
+    const onMatchFinished = vi.fn();
+    const user = userEvent.setup();
+
+    render(
+      <App
+        store={store}
+        onMatchFinished={onMatchFinished}
+        rng={() => 0.9}
+      />,
+    );
+
+    await user.click(screen.getByRole("radio", { name: /play solo/i }));
+    await user.type(screen.getByLabelText("Your alias"), "Casey");
+    await user.click(screen.getByRole("button", { name: "Start solo game" }));
+    await user.click(square(0));
+    await waitFor(() => expect(square(4).getAttribute("aria-label")).toBe("Square 5, O"));
+    await user.click(square(1));
+    await waitFor(() => expect(square(2).getAttribute("aria-label")).toBe("Square 3, O"));
+    await user.click(square(5));
+
+    expect(await screen.findByRole("heading", { name: "Computer wins!" })).toBeTruthy();
+    expect(onMatchFinished).not.toHaveBeenCalled();
+    expect(storage.writes).toBe(0);
+    expect(store.load().ledger.entries).toEqual([]);
+    expect(store.load().ledger.slots).toEqual({ X: "Old X", O: "Old O" });
   });
 });
 

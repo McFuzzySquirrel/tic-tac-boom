@@ -8,6 +8,10 @@ import {
 } from "../audio/audio";
 import { type Board as BoardState, type Mark } from "../game/board";
 import type { BombEvent } from "../game/bomb";
+import {
+  chooseComputerMiniBoard,
+  chooseComputerUltimateMove,
+} from "../game/computer";
 import type { MatchResult } from "../game/match";
 import {
   chooseUltimateMiniBoard,
@@ -24,12 +28,16 @@ import Board, { useReducedMotion } from "./Board";
 import BombSequence, { BOMB_FUSE_MS } from "./BombSequence";
 import { Mark as MarkVisual } from "./Mark";
 import MuteToggle from "./MuteToggle";
+import type { SoloMatchOptions } from "./StartScreen";
 import { UltimateBoardOverview } from "./UltimateBoard";
 import "../styles/motion.css";
+
+export const DEFAULT_COMPUTER_DELAY_MS = 350;
 
 export interface UltimateMatchScreenProps {
   aliasX: string;
   aliasO: string;
+  solo?: SoloMatchOptions | undefined;
   onQuit: () => void;
   onChangePlayers: () => void;
   onOpenLeaderboard?: (() => void) | undefined;
@@ -37,6 +45,8 @@ export interface UltimateMatchScreenProps {
   rng?: Rng | undefined;
   audioEngine?: AudioEngine | undefined;
   bombLockMs?: number | undefined;
+  /** Test-only delay override for scheduled computer turns. */
+  computerDelayMs?: number | undefined;
 }
 
 type UltimateMatchAction =
@@ -108,6 +118,7 @@ function bombSentence(
 export default function UltimateMatchScreen({
   aliasX,
   aliasO,
+  solo,
   onQuit,
   onChangePlayers,
   onOpenLeaderboard,
@@ -115,6 +126,7 @@ export default function UltimateMatchScreen({
   rng,
   audioEngine,
   bombLockMs,
+  computerDelayMs,
 }: UltimateMatchScreenProps) {
   const [match, dispatch] = useReducer(matchReducer, undefined, () =>
     createUltimateMatch({ aliasX, aliasO, rng: rng ?? rngFromLocation() }),
@@ -139,6 +151,7 @@ export default function UltimateMatchScreen({
   const notifiedResultRef = useRef<UltimateMatchState | null>(null);
   const pendingBomb = match.phase === "awaiting-bomb" ? match.pendingBomb : null;
   const finished = match.phase === "finished";
+  const computerTurn = solo !== undefined && match.activeMark !== solo.humanMark;
 
   useEffect(() => {
     audioRef.current?.setMuted(muted);
@@ -201,6 +214,49 @@ export default function UltimateMatchScreen({
   }, [match, onMatchFinished]);
 
   useEffect(() => {
+    if (
+      !computerTurn ||
+      sequenceRun !== null ||
+      (match.phase !== "awaiting-board-choice" && match.phase !== "awaiting-placement")
+    ) {
+      return;
+    }
+
+    const timer = window.setTimeout(() => {
+      if (match.phase === "awaiting-board-choice") {
+        const miniBoard = chooseComputerMiniBoard(match.board, match.activeMark);
+        let next = chooseUltimateMiniBoard(match, miniBoard);
+        if (next.phase === "awaiting-roll") {
+          next = rollForUltimateTurn(next);
+        }
+        dispatch({ type: "replace", state: next });
+        setBoardFocusKey((key) => key + 1);
+        return;
+      }
+
+      if (match.selectedMiniBoard === null) {
+        return;
+      }
+      const square = chooseComputerUltimateMove(
+        match.board,
+        match.selectedMiniBoard,
+        match.activeMark,
+      );
+      let next = placeUltimateMark(match, square);
+      if (next.phase === "awaiting-roll") {
+        next = rollForUltimateTurn(next);
+      }
+      dispatch({ type: "replace", state: next });
+    }, computerDelayMs ?? DEFAULT_COMPUTER_DELAY_MS);
+    return () => window.clearTimeout(timer);
+  }, [
+    computerDelayMs,
+    computerTurn,
+    match,
+    sequenceRun,
+  ]);
+
+  useEffect(() => {
     if (finished) {
       resultHeadingRef.current?.focus();
     }
@@ -232,6 +288,8 @@ export default function UltimateMatchScreen({
     status = `${bombSentence(sequenceRun.event, sequenceRun.miniBoard, aliasX, aliasO)} ${
       activeAlias
     } (${match.activeMark}), please wait for the burst to settle.`;
+  } else if (computerTurn) {
+    status = `Computer (${match.activeMark}) is thinking.`;
   } else if (match.phase === "awaiting-board-choice") {
     status = `${activeAlias} (${match.activeMark}), choose an open mini-board before placing.`;
   } else if (match.phase === "awaiting-placement" && match.selectedMiniBoard !== null) {
@@ -244,6 +302,7 @@ export default function UltimateMatchScreen({
 
   function handlePlace(square: number): void {
     if (
+      computerTurn ||
       match.phase !== "awaiting-placement" ||
       match.selectedMiniBoard === null ||
       sequenceRun !== null
@@ -261,7 +320,7 @@ export default function UltimateMatchScreen({
   }
 
   function handleChooseMiniBoard(miniBoard: number): void {
-    if (match.phase !== "awaiting-board-choice") {
+    if (computerTurn || match.phase !== "awaiting-board-choice") {
       return;
     }
     let next = chooseUltimateMiniBoard(match, miniBoard);
@@ -332,7 +391,10 @@ export default function UltimateMatchScreen({
   const selectedMiniBoard = match.selectedMiniBoard;
   const focusedBoard = getFocusedBoard(match);
   const boardDisabled =
-    match.phase !== "awaiting-placement" || pendingBomb !== null || sequenceRun !== null;
+    computerTurn ||
+    match.phase !== "awaiting-placement" ||
+    pendingBomb !== null ||
+    sequenceRun !== null;
   const bombEvent = sequenceRun?.event ?? pendingBomb?.event ?? null;
 
   return (
@@ -370,7 +432,7 @@ export default function UltimateMatchScreen({
             state={match.board}
             selectedMiniBoard={selectedMiniBoard}
             canChooseMiniBoard={match.phase === "awaiting-board-choice"}
-            disabled={finished || sequenceRun !== null}
+            disabled={computerTurn || finished || sequenceRun !== null}
             onChooseMiniBoard={handleChooseMiniBoard}
           />
           {focusedBoard === null ? (

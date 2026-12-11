@@ -1,6 +1,6 @@
 # tic-tac-boom
 
-A browser-based pass-and-play tic-tac-toe for two players sharing one device. Bombs can remove marks between turns, and an optional Ultimate mode adds nine nested boards.
+A browser-based tic-tac-toe game for two players sharing one device or one player facing the built-in computer opponent. Bombs can remove marks between turns, and an optional Ultimate mode adds nine nested boards.
 
 **Play:** https://mcfuzzysquirrel.github.io/tic-tac-boom/
 
@@ -24,7 +24,7 @@ A browser-based pass-and-play tic-tac-toe for two players sharing one device. Bo
 
 ## About
 
-Tic Tac Boom is a local, two-player game with no accounts or networked opponents. Enter two aliases, choose Classic or Ultimate, and play by taking turns on the same device. Finished matches update a browser-local leaderboard that can be exported and imported as JSON.
+Tic Tac Boom is an offline game with no accounts or remote opponents. Enter one alias to play solo against the computer, or enter two aliases for pass-and-play. Choose Classic or Ultimate. Finished two-player matches update a browser-local leaderboard that can be exported and imported as JSON; solo matches are not recorded.
 
 ## Features
 
@@ -32,8 +32,9 @@ Tic Tac Boom is a local, two-player game with no accounts or networked opponents
 |---|---|
 | Classic mode | Standard 3x3 tic-tac-toe with a 25% chance of a bomb before turns after the opening placement. |
 | Ultimate mode | Nine nested 3x3 boards played one at a time, with macro-board wins or draws. |
+| Solo play | Challenge a local tactical computer opponent in either mode, and choose who starts. |
 | Bomb theatre | Bomb targets and outcomes are telegraphed before resolution, with synthesized sound and reduced-motion support. |
-| Leaderboard | Stores alias aggregates, ranks players, supports deletion and reset, and exports/imports a validated JSON file. |
+| Leaderboard | Stores two-player match aggregates, ranks players, supports deletion and reset, and exports/imports a validated JSON file. |
 | Browser portability | Settings and leaderboard totals persist in local storage; JSON export moves records between devices. |
 
 ## Tech Stack
@@ -49,7 +50,7 @@ The app has no runtime dependency beyond React and React DOM.
 
 ## Architecture
 
-The app is a static single-page React application. `src/App.tsx` owns the in-memory start, match, and leaderboard views. Pure modules under `src/game/` implement board and match rules; `src/ui/` renders the screens and controls; `src/leaderboard/` owns ranking, local storage, and JSON import/export.
+The app is a static single-page React application. `src/App.tsx` owns the in-memory start, match, and leaderboard views. Pure modules under `src/game/` implement board, match, and computer strategy; `src/ui/` renders the screens and controls; `src/leaderboard/` owns ranking, local storage, and JSON import/export.
 
 ```mermaid
 flowchart LR
@@ -69,7 +70,7 @@ Durable implementation decisions are recorded in [Architecture Decision Records]
 
 ## Project Structure
 
-- `src/game/` - board, bomb, match, and Ultimate rules
+- `src/game/` - board, bomb, match, computer strategy, and Ultimate rules
 - `src/ui/` - start, match, Ultimate, leaderboard, controls, and presentation
 - `src/leaderboard/` - ranking, local persistence, and JSON file codec
 - `src/audio/` - synthesized game cues and mute behavior
@@ -90,7 +91,7 @@ npm ci
 npm run dev
 ```
 
-Open the URL printed by Vite. Enter two names to start the first match.
+Open the URL printed by Vite. Choose **Play solo** and enter one alias to face the computer, or enter two aliases for pass-and-play.
 
 Verify the implementation:
 

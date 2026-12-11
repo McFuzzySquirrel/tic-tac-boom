@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 
+import type { Mark as PlayerMark } from "../game/board";
 import { Bomb, Mark } from "./Mark";
 
 /** The two remembered alias slots, one per mark. */
@@ -9,6 +10,8 @@ export interface AliasSlots {
 }
 
 export type GameMode = "classic" | "ultimate";
+export type SoloMatchOptions = { humanMark: PlayerMark };
+type PlayerSetup = "two-player" | "solo";
 
 export interface StartScreenProps {
   /** Last aliases used in each mark slot, supplied by the caller. */
@@ -18,7 +21,12 @@ export interface StartScreenProps {
   /** Optional controlled-mode callback for app navigation state. */
   onModeChange?: ((mode: GameMode) => void) | undefined;
   /** Receives trimmed, validated aliases. */
-  onStart: (aliasX: string, aliasO: string, mode: GameMode) => void;
+  onStart: (
+    aliasX: string,
+    aliasO: string,
+    mode: GameMode,
+    solo?: SoloMatchOptions,
+  ) => void;
   /** Opens the leaderboard; omitted only by callers that do not offer it. */
   onOpenLeaderboard?: (() => void) | undefined;
 }
@@ -79,12 +87,20 @@ export default function StartScreen({
   const [aliasO, setAliasO] = useState(rememberedAliases?.O ?? "");
   const [touched, setTouched] = useState<Touched>({ X: false, O: false });
   const [localMode, setLocalMode] = useState<GameMode>(selectedMode ?? "classic");
+  const [playerSetup, setPlayerSetup] = useState<PlayerSetup>("two-player");
+  const [soloAlias, setSoloAlias] = useState("");
+  const [soloAliasTouched, setSoloAliasTouched] = useState(false);
+  const [humanStarts, setHumanStarts] = useState(true);
   const mode = selectedMode ?? localMode;
 
   const errorX = aliasError(aliasX);
   const errorO = aliasError(aliasO);
+  const soloError = aliasError(soloAlias);
   const duplicate = errorX === null && errorO === null && aliasesMatch(aliasX, aliasO);
-  const canStart = errorX === null && errorO === null && !duplicate;
+  const canStart =
+    playerSetup === "solo"
+      ? soloError === null
+      : errorX === null && errorO === null && !duplicate;
 
   const showErrorX = touched.X && errorX !== null;
   const showErrorO = touched.O && errorO !== null;
@@ -124,6 +140,17 @@ export default function StartScreen({
     if (!canStart) {
       return;
     }
+    if (playerSetup === "solo") {
+      const humanMark: PlayerMark = humanStarts ? "X" : "O";
+      const humanAlias = normalizeAlias(soloAlias);
+      onStart(
+        humanMark === "X" ? humanAlias : "Computer",
+        humanMark === "O" ? humanAlias : "Computer",
+        mode,
+        { humanMark },
+      );
+      return;
+    }
     onStart(normalizeAlias(aliasX), normalizeAlias(aliasO), mode);
   }
 
@@ -137,11 +164,45 @@ export default function StartScreen({
         </div>
         <h1 className="start-screen__title">Tic Tac Boom</h1>
         <p className="start-screen__tagline">
-          Pass-and-play tic-tac-toe with a bomb on every turn.
+          Tic-tac-toe with a bomb on every turn. Play a friend or the computer.
         </p>
       </header>
 
       <form className="start-screen__form" onSubmit={handleSubmit} noValidate>
+        <fieldset className="mode-picker">
+          <legend className="field__label">Players</legend>
+          <label
+            className={`mode-picker__option ${playerSetup === "two-player" ? "mode-picker__option--selected" : ""}`}
+          >
+            <input
+              type="radio"
+              name="player-setup"
+              value="two-player"
+              checked={playerSetup === "two-player"}
+              onChange={() => setPlayerSetup("two-player")}
+            />
+            <span>
+              <strong>Two players</strong>
+              <small>Pass and play</small>
+            </span>
+          </label>
+          <label
+            className={`mode-picker__option ${playerSetup === "solo" ? "mode-picker__option--selected" : ""}`}
+          >
+            <input
+              type="radio"
+              name="player-setup"
+              value="solo"
+              checked={playerSetup === "solo"}
+              onChange={() => setPlayerSetup("solo")}
+            />
+            <span>
+              <strong>Play solo</strong>
+              <small>Challenge the computer</small>
+            </span>
+          </label>
+        </fieldset>
+
         <fieldset className="mode-picker">
           <legend className="field__label">Game mode</legend>
           <label
@@ -176,64 +237,133 @@ export default function StartScreen({
           </label>
         </fieldset>
 
-        <div className="field">
-          <label className="field__label" htmlFor="alias-x">
-            Player 1 (X)
-          </label>
-          <input
-            id="alias-x"
-            className="field__input"
-            type="text"
-            value={aliasX}
-            autoComplete="off"
-            autoCapitalize="words"
-            spellCheck={false}
-            aria-invalid={showErrorX || showDuplicate ? true : undefined}
-            aria-describedby={describedByX || undefined}
-            onChange={(event) => editX(event.target.value)}
-          />
-          {showErrorX ? (
-            <p className="field__error" id="alias-x-error" role="alert">
-              {errorX}
-            </p>
-          ) : null}
-        </div>
+        {playerSetup === "solo" ? (
+          <>
+            <div className="field">
+              <label className="field__label" htmlFor="solo-alias">
+                Your alias
+              </label>
+              <input
+                id="solo-alias"
+                className="field__input"
+                type="text"
+                value={soloAlias}
+                autoComplete="off"
+                autoCapitalize="words"
+                spellCheck={false}
+                aria-invalid={soloAliasTouched && soloError !== null ? true : undefined}
+                aria-describedby={
+                  soloAliasTouched && soloError !== null ? "solo-alias-error" : undefined
+                }
+                onChange={(event) => {
+                  setSoloAlias(event.target.value);
+                  setSoloAliasTouched(true);
+                }}
+              />
+              {soloAliasTouched && soloError !== null ? (
+                <p className="field__error" id="solo-alias-error" role="alert">
+                  {soloError}
+                </p>
+              ) : null}
+            </div>
+            <fieldset className="mode-picker">
+              <legend className="field__label">Who starts?</legend>
+              <label
+                className={`mode-picker__option ${humanStarts ? "mode-picker__option--selected" : ""}`}
+              >
+                <input
+                  type="radio"
+                  name="solo-starter"
+                  value="human"
+                  checked={humanStarts}
+                  onChange={() => setHumanStarts(true)}
+                />
+                <span>
+                  <strong>You start as X</strong>
+                  <small>Computer plays O</small>
+                </span>
+              </label>
+              <label
+                className={`mode-picker__option ${!humanStarts ? "mode-picker__option--selected" : ""}`}
+              >
+                <input
+                  type="radio"
+                  name="solo-starter"
+                  value="computer"
+                  checked={!humanStarts}
+                  onChange={() => setHumanStarts(false)}
+                />
+                <span>
+                  <strong>Computer starts as X</strong>
+                  <small>You play O</small>
+                </span>
+              </label>
+            </fieldset>
+          </>
+        ) : (
+          <>
+            <div className="field">
+              <label className="field__label" htmlFor="alias-x">
+                Player 1 (X)
+              </label>
+              <input
+                id="alias-x"
+                className="field__input"
+                type="text"
+                value={aliasX}
+                autoComplete="off"
+                autoCapitalize="words"
+                spellCheck={false}
+                aria-invalid={showErrorX || showDuplicate ? true : undefined}
+                aria-describedby={describedByX || undefined}
+                onChange={(event) => editX(event.target.value)}
+              />
+              {showErrorX ? (
+                <p className="field__error" id="alias-x-error" role="alert">
+                  {errorX}
+                </p>
+              ) : null}
+            </div>
 
-        <div className="field">
-          <label className="field__label" htmlFor="alias-o">
-            Player 2 (O)
-          </label>
-          <input
-            id="alias-o"
-            className="field__input"
-            type="text"
-            value={aliasO}
-            autoComplete="off"
-            autoCapitalize="words"
-            spellCheck={false}
-            aria-invalid={showErrorO || showDuplicate ? true : undefined}
-            aria-describedby={describedByO || undefined}
-            onChange={(event) => editO(event.target.value)}
-          />
-          {showErrorO ? (
-            <p className="field__error" id="alias-o-error" role="alert">
-              {errorO}
-            </p>
-          ) : null}
-        </div>
+            <div className="field">
+              <label className="field__label" htmlFor="alias-o">
+                Player 2 (O)
+              </label>
+              <input
+                id="alias-o"
+                className="field__input"
+                type="text"
+                value={aliasO}
+                autoComplete="off"
+                autoCapitalize="words"
+                spellCheck={false}
+                aria-invalid={showErrorO || showDuplicate ? true : undefined}
+                aria-describedby={describedByO || undefined}
+                onChange={(event) => editO(event.target.value)}
+              />
+              {showErrorO ? (
+                <p className="field__error" id="alias-o-error" role="alert">
+                  {errorO}
+                </p>
+              ) : null}
+            </div>
+          </>
+        )}
 
-        {showDuplicate ? (
+        {playerSetup === "two-player" && showDuplicate ? (
           <p className="form__error" id="alias-duplicate-error" role="alert">
             Use two different aliases.
           </p>
         ) : null}
 
         <div className="start-screen__actions">
-          <button className="button button--secondary" type="button" onClick={swapAliases}>
-            Swap players
-          </button>
+          {playerSetup === "two-player" ? (
+            <button className="button button--secondary" type="button" onClick={swapAliases}>
+              Swap players
+            </button>
+          ) : null}
           <button className="button button--primary" type="submit" disabled={!canStart}>
-            Start match
+            {playerSetup === "solo" ? "Start solo game" : "Start match"}
           </button>
         </div>
 
@@ -251,7 +381,9 @@ export default function StartScreen({
           Bombs land at the start of a turn after the first move.
         </p>
         <p className="start-screen__hint">
-          Aliases use 1–16 letters, digits, spaces, hyphens or underscores and must differ.
+          {playerSetup === "solo"
+            ? "Your alias uses 1–16 letters, digits, spaces, hyphens or underscores."
+            : "Aliases use 1–16 letters, digits, spaces, hyphens or underscores and must differ."}
         </p>
       </form>
     </main>

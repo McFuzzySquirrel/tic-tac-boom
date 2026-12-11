@@ -3,7 +3,7 @@
 ## 1. Overview
 
 **Product Name:** Tic Tac Boom
-**Summary:** A browser-based pass-and-play tic-tac-toe for two people sharing one device. Between turns a random bomb can erase a mark or fizzle in an empty square, and a local leaderboard tracks each alias across matches and travels between devices as a JSON file.
+**Summary:** A browser-based tic-tac-toe game for two people sharing one device or one person playing a local computer opponent. Between turns a random bomb can erase a mark or fizzle in an empty square, and a local leaderboard tracks aliases across two-player matches and travels between devices as a JSON file.
 **Target Platform:** Current desktop and mobile browsers; a static web build with no backend.
 **Key Constraints:** No accounts, no network calls, no telemetry; all state lives in browser local storage and in files the player explicitly exports. English only.
 **Historical Sources:** [docs/IDEA.md](IDEA.md) (sharpened through a grilling session). The planning documents are not execution inputs.
@@ -22,15 +22,15 @@
 
 ### 3.1 Goals
 
-- A match starts in under ten seconds with two typed aliases and no sign-up.
+- A match starts in under ten seconds with the required alias or aliases and no sign-up.
 - The bomb twist is understood from play alone: a mark disappears, or a bomb visibly fizzles, without anyone explaining a rulebook.
-- Rivalry persists: every finished match updates a per-alias record that survives reloads and can be carried to another device as a file.
+- Rivalry persists: every finished two-player match updates a per-alias record that survives reloads and can be carried to another device as a file.
 - The presentation is loud and cartoonish, and the whole game remains playable with sound off and motion reduced.
 
 ### 3.2 Non-Goals
 
 - Networked or online play, accounts, cloud sync.
-- An AI opponent; the game is pass-and-play only.
+- An external AI service or networked computer opponent.
 - Undo.
 - Bomb variants: blast radius, line-wipe, player-placed bombs, escalating odds.
 - Leaderboard merge or rename, and any per-game history view.
@@ -40,7 +40,7 @@
 ### 3.3 Shared Stories
 
 ```forge-requirement
-{"id":"US-01","kind":"story","text":"As a player, I want to begin a match with two aliases in seconds so that nothing stands between the group and the first turn."}
+{"id":"US-01","kind":"story","text":"As a player, I want to begin a match with the required alias or aliases in seconds so that nothing stands between us and the first turn."}
 ```
 
 ```forge-requirement
@@ -48,7 +48,7 @@
 ```
 
 ```forge-requirement
-{"id":"US-03","kind":"story","text":"As a player, I want the leaderboard to remember every finished match per alias so that repeated games build a rivalry."}
+{"id":"US-03","kind":"story","text":"As a player, I want the leaderboard to remember every finished two-player match per alias so that repeated games build a rivalry."}
 ```
 
 ```forge-requirement
@@ -67,6 +67,7 @@
 |---------|-------------|-----------|
 | Couch pair | Two friends or family members sharing a laptop or phone in the same room. | Instant start, readable board, short rounds, a reason for a rematch. |
 | Host with a phone | One person owns the device and the leaderboard, and plays with guests. | Remembered names, a board that does not get polluted by abandoned games, easy backup. |
+| Solo player | One person playing without another person present. | A capable offline opponent, a choice of who starts, and no effect on shared player records. |
 | Competitive duo | Two people who play repeatedly and compare records. | Fair ranking, clear stats, portability of the record between devices. |
 
 ---
@@ -178,11 +179,11 @@ interface LeaderboardFile {
 }
 ```
 
-Local storage keys: `tictacboom.ledger.v1` holds `{schemaVersion: 1, aliases: LedgerEntry[], slots: {X: string, O: string}}`; `tictacboom.settings.v1` holds `{muted: boolean}`. The ledger stores no match history, only aggregates.
+Local storage keys: `tictacboom.ledger.v1` holds `{schemaVersion: 1, aliases: LedgerEntry[], slots: {X: string, O: string}}`; `tictacboom.settings.v1` holds `{muted: boolean}`. The ledger stores no match history, only two-player aggregates. Solo setup and results do not alter it.
 
 ### 6.4 Views and Composition
 
-`src/main.tsx` mounts `src/App.tsx`, which owns the active view (`start`, `match`, `leaderboard`, plus a development-only `board-preview`). Starting a match passes two validated aliases into `MatchScreen`; finishing it hands a `MatchResult` to the ledger store before the end screen appears. The leaderboard is reachable from the start and end screens, never from an active match.
+`src/main.tsx` mounts `src/App.tsx`, which owns the active view (`start`, `match`, `leaderboard`, plus a development-only `board-preview`). Starting a two-player match passes two validated aliases into the selected match screen; finishing it hands a `MatchResult` to the ledger store before the end screen appears. Solo matches pass one human alias and a selected mark; the built-in computer uses pure strategy over the existing match rules. Solo results are not recorded. The leaderboard is reachable from the start and end screens, never from an active match.
 
 ### 6.5 Randomness
 
@@ -263,9 +264,9 @@ Production uses `Math.random`. A seeded PRNG is selected only when the URL carri
 
 ## 10. System States / Lifecycle
 
-- **App views:** start, match, leaderboard; the development-only board preview is reachable solely with `?preview=board` in a dev build.
-- **Match phases:** setup (aliases) → awaiting placement → bomb telegraph → bomb resolution → placement → win/draw check → finished. The first turn has no bomb phase.
-- **Match end:** the result is written to the ledger exactly once, then the end screen offers rematch, change players, and leaderboard.
+- **App views:** start (two-player or solo setup), match, leaderboard; the development-only board preview is reachable solely with `?preview=board` in a dev build.
+- **Match phases:** setup (one or two aliases) → awaiting placement → bomb telegraph → bomb resolution → placement → win/draw check → finished. The first turn has no bomb phase.
+- **Match end:** a two-player result is written to the ledger exactly once; a solo result is not recorded. The end screen offers rematch, change players, and leaderboard.
 - **Abandonment:** quitting or reloading mid-match discards it; a confirm dialog guards the quit action.
 - **Storage failure:** if local storage is unavailable or full, play continues and a dismissible notice says records will not be saved.
 - **Corrupt or newer stored ledger:** the app starts with an empty board and shows a non-blocking notice instead of crashing; exported files remain the backup.
@@ -325,6 +326,7 @@ No analytics instrumentation is added; these are measured by people, not telemet
 | 2 | Leaderboard | [docs/features/leaderboard.md](features/leaderboard.md) | Gameplay Core | Must |
 | 3 | Presentation | [docs/features/presentation.md](features/presentation.md) | Gameplay Core, Leaderboard | Must |
 | 4 | Ultimate Tic Tac Boom | [docs/features/ultimate-tic-tac-boom.md](features/ultimate-tic-tac-boom.md) | Gameplay Core, Presentation | Must |
+| 5 | Solo Play | [docs/features/solo-play.md](features/solo-play.md) | Gameplay Core, Presentation, Ultimate Tic Tac Boom | Must |
 
 ### Feature Dependency Graph
 
@@ -357,7 +359,7 @@ Gameplay Core (matches, bombs, aliases, recording)
 
 | # | Question | Default Assumption |
 |---|----------|--------------------|
-| 1 | Who starts each match? | X starts every match; players may swap aliases on the start screen |
+| 1 | Who starts each match? | X starts; solo players choose whether they or the computer is X |
 | 2 | Is X always drawn as X and O as O? | Yes; art may style them but their identity stays X and O |
 | 3 | Is 25% the right bomb chance? | Yes for v1; a single constant, revisited after playtest |
 | 4 | Are apostrophes allowed in aliases? | No; the agreed character set is letters, digits, space, hyphen and underscore |

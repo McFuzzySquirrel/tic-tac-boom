@@ -1,9 +1,10 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
 import type { MatchResult } from "../game/match";
 import type { Rng } from "../game/rng";
+import type { SoloMatchOptions } from "./StartScreen";
 import MatchScreen, { DEFAULT_BOMB_LOCK_MS } from "./MatchScreen";
 
 function sequenceRng(values: number[], fallback = 0.9): Rng {
@@ -20,6 +21,8 @@ const noBomb: Rng = () => 0.9;
 interface RenderOptions {
   rng?: Rng;
   bombLockMs?: number;
+  solo?: SoloMatchOptions;
+  computerDelayMs?: number;
   onMatchFinished?: (result: MatchResult) => void;
 }
 
@@ -32,11 +35,13 @@ function renderMatch(options: RenderOptions = {}) {
     <MatchScreen
       aliasX="Alice"
       aliasO="Bob"
+      solo={options.solo}
       onQuit={onQuit}
       onChangePlayers={onChangePlayers}
       onMatchFinished={options.onMatchFinished ?? onMatchFinished}
       rng={options.rng ?? noBomb}
       bombLockMs={options.bombLockMs ?? DEFAULT_BOMB_LOCK_MS}
+      computerDelayMs={options.computerDelayMs}
     />,
   );
   return { onQuit, onChangePlayers, onMatchFinished, user };
@@ -232,6 +237,81 @@ describe("MatchScreen end screen", () => {
     await user.click(square(0));
     expect(square(0).getAttribute("aria-label")).toBe("Square 1, X");
     expect(statusText()).toContain("Bob");
+  });
+});
+
+describe("MatchScreen computer opponent", () => {
+  it("takes a legal turn after the human and locks the board while thinking", async () => {
+    const { user } = renderMatch({
+      solo: { humanMark: "X" },
+      computerDelayMs: 100,
+    });
+
+    await user.click(square(0));
+    expect(statusText()).toContain("Computer (O) is thinking.");
+    expect(boardGroup().getAttribute("aria-disabled")).toBe("true");
+
+    await user.click(square(1));
+    expect(square(1).getAttribute("aria-label")).toBe("Square 2, empty");
+
+    await waitFor(() => {
+      expect(screen.getAllByRole("button", { name: /, O$/ })).toHaveLength(1);
+    });
+    expect(statusText()).toContain("Alice (X), your turn.");
+  });
+
+  it("lets the computer make the opening move when the human chooses O", async () => {
+    renderMatch({
+      solo: { humanMark: "O" },
+      computerDelayMs: 0,
+    });
+
+    expect(statusText()).toContain("Computer (X) is thinking.");
+    await waitFor(() => {
+      expect(screen.getAllByRole("button", { name: /, X$/ })).toHaveLength(1);
+    });
+    expect(statusText()).toContain("Bob (O), your turn.");
+  });
+
+  it("waits for the bomb burst to finish before the computer places", async () => {
+    const { user } = renderMatch({
+      solo: { humanMark: "X" },
+      rng: sequenceRng([0, 0.5]),
+      bombLockMs: 10,
+      computerDelayMs: 0,
+    });
+
+    await user.click(square(4));
+    expect(statusText()).toMatch(/bomb incoming on square 5/i);
+    await waitFor(() => expect(statusText()).toMatch(/please wait for the burst to settle/i));
+    expect(screen.queryAllByRole("button", { name: /, O$/ })).toHaveLength(0);
+
+    await waitFor(() => {
+      expect(screen.getAllByRole("button", { name: /, O$/ })).toHaveLength(1);
+    });
+  });
+
+  it("cancels a scheduled computer move when the match is quit", async () => {
+    vi.useFakeTimers();
+    try {
+      const { onQuit } = renderMatch({
+        solo: { humanMark: "X" },
+        computerDelayMs: 100,
+      });
+
+      fireEvent.click(square(0));
+      expect(statusText()).toContain("Computer (O) is thinking.");
+      fireEvent.click(screen.getByRole("button", { name: "Quit match" }));
+      fireEvent.click(screen.getByRole("button", { name: /^Quit$/ }));
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(100);
+      });
+
+      expect(onQuit).toHaveBeenCalledTimes(1);
+      expect(screen.queryAllByRole("button", { name: /, O$/ })).toHaveLength(0);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 

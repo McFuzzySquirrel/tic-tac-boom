@@ -61,11 +61,11 @@ The feature ends at a recorded result. Ranking, file export and leaderboard mana
 ```
 
 ```forge-requirement
-{"id":"GAME-FR-06","kind":"requirement","text":"Require two aliases before a match: 1-16 characters after trimming, limited to Unicode letters, digits, space, hyphen and underscore, distinct when compared case-insensitively. Remember the last alias used in each mark slot, prefill them next time, and allow editing or swapping them on the start screen. Rematch reuses both aliases with a fresh board and X starting."}
+{"id":"GAME-FR-06","kind":"requirement","text":"For two-player matches require two aliases: 1-16 characters after trimming, limited to Unicode letters, digits, space, hyphen and underscore, distinct when compared case-insensitively. Remember the last alias used in each mark slot, prefill them next time, and allow editing or swapping them on the start screen. Rematch reuses both aliases with a fresh board and X starting. Solo setup follows the Solo Play feature."}
 ```
 
 ```forge-requirement
-{"id":"GAME-FR-07","kind":"requirement","text":"Record a match exactly once, only when it ends in a win or draw, applying the per-alias aggregates defined by LB-FR-07. Abandoned matches produce no record. A storage failure must never block play; show a dismissible notice that records are not being saved."}
+{"id":"GAME-FR-07","kind":"requirement","text":"Record a two-player match exactly once, only when it ends in a win or draw, applying the per-alias aggregates defined by LB-FR-07. Abandoned matches and solo matches produce no record. A storage failure must never block play; show a dismissible notice that records are not being saved."}
 ```
 
 ```forge-requirement
